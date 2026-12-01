@@ -13413,7 +13413,7 @@ const PD_EV = [['forty','40-yard dash','Wait for GO, then tap as fast as you can
 let CMB = null, cmbRAF = null;
 const CONE_DIRS = ['←','→','↑','↓'];
 function pdEvents(){ const pos = pdMe().pos; return PD_EV.filter(e => !(e[0] === 'bench' && ['QB','K','P'].includes(pos))); }
-function pdStartCombine(){ if(CMB){ openModal('pdcombine'); return; } if(pdSlots() <= 0 || G.pd.comb) return; pdUse('Combine'); CMB = {ev:0, res:{}, pct:{}, s:null}; cmbInitEv(); save(); openModal('pdcombine'); }
+function pdStartCombine(){ if(CMB){ openModal('pdcombine'); return; } if(pdSlots() <= 0 || G.pd.comb) return; pdUse('Combine'); CMB = {ev:0, res:{}, pct:{}, s:null, tries:{}}; cmbInitEv(); save(); openModal('pdcombine'); }
 function cmbAth(){ const me = pdMe(); return (me.trueRating - 70)/25 + (G.pmOrigin && G.pmOrigin.bg === 'twosport' ? .6 : 0) - Math.max(0, G.pd.fat - 50)/80; }
 function cmbInitEv(){
   const k = pdEvents()[CMB.ev][0];
@@ -13439,9 +13439,14 @@ function cmbKick(){ if(!cmbRAF) cmbRAF = requestAnimationFrame(cmbLoop); }
 function cmbOsc(dt, per){ const x = (dt / per) % 2; return (x < 1 ? x : 2 - x) * 100; }
 function cmbAngle(dt){ return 10 + cmbOsc(dt, 900) * .7; }
 function cmbVertLevel(dt){ return dt >= 1800 ? 0 : Math.round(100 * Math.sin(Math.PI * dt / 1800)); }
-function cmbFinishEv(v, note){
-  const k = pdEvents()[CMB.ev][0]; CMB.res[k] = v; CMB.pct[k] = measPct({pos:pdMe().pos, meas:CMB.res}, k); CMB.s.ph = 'done'; CMB.s.note = note || ''; render();
+const CMB_LOWER = {forty:1, cone:1};
+function cmbFinishEv(v, note, skip){
+  const k = pdEvents()[CMB.ev][0]; CMB.tries = CMB.tries || {}; const tr = CMB.tries[k] = CMB.tries[k] || [];
+  tr.push({v, note: note || ''}); if(skip) CMB.skipped = Object.assign(CMB.skipped || {}, {[k]:1});
+  const best = tr.reduce((b, x) => b == null ? x.v : (CMB_LOWER[k] ? Math.min(b, x.v) : Math.max(b, x.v)), null);
+  CMB.res[k] = best; CMB.pct[k] = measPct({pos:pdMe().pos, meas:CMB.res}, k); CMB.s.ph = 'done'; CMB.s.note = note || ''; CMB.s.last = v; render();
 }
+function cmbRetry(){ const k = pdEvents()[CMB.ev][0]; if(((CMB.tries||{})[k]||[]).length >= 3) return; cmbInitEv(); render(); }
 /* 40 */
 function cmbForty(){
   const s = CMB.s, t = cmbNow();
@@ -13494,7 +13499,7 @@ function cmbNext(){
   }
   cmbInitEv(); render();
 }
-function cmbSkip(){ const k = pdEvents()[CMB.ev][0], b = COMBINE_BASE[pdMe().pos] || COMBINE_BASE.WR, i = {forty:0,vert:1,broad:2,cone:3,bench:4}[k]; G.pd.hype = clamp(G.pd.hype - 2, 0, 100); cmbFinishEv(b[i], 'Skipped. Scouts used your college numbers.'); }
+function cmbSkip(){ const k = pdEvents()[CMB.ev][0], b = COMBINE_BASE[pdMe().pos] || COMBINE_BASE.WR, i = {forty:0,vert:1,broad:2,cone:3,bench:4}[k]; G.pd.hype = clamp(G.pd.hype - 2, 0, 100); cmbFinishEv(b[i], 'Skipped. Scouts used your college numbers.', true); }
 function cmbFmt(k, v){ return v == null ? '-' : k === 'forty' || k === 'cone' ? v.toFixed(2) : k === 'vert' ? v+'"' : k === 'broad' ? Math.floor(v/12)+'\''+(v%12)+'"' : v; }
 function pdCombineHTML(){
   if(!CMB) return '<p class="sub">Combine finished.</p>';
@@ -13524,9 +13529,12 @@ function pdCombineHTML(){
       (s.ph !== 'done' ? '<button class="btn primary big cmb-tap" onpointerdown="event.preventDefault();cmbBench()">'+(s.ph==='ready'?'START':'PUSH')+'</button>' : '')+'</div></div>';
   }
   h += '</div>';
-  if(s.ph === 'done'){ const v = CMB.res[k], pc = CMB.pct[k];
-    h += '<div class="cmb-result"><b class="disp" style="color:'+(pc>=70?'#7fe0a1':pc>=40?'var(--gold)':'#ff8a8a')+'">'+cmbFmt(k, v)+'</b><span>'+pc+'th percentile<br><small class="sub">'+esc(s.note)+'</small></span><button class="btn primary" style="margin-left:auto" onclick="cmbNext()">'+(CMB.ev+1 >= evs.length ? 'Finish combine' : 'Next event')+'</button></div>';
-  } else h += '<div style="text-align:right;margin-top:4px"><button class="btn tiny" onclick="cmbSkip()">Skip event (avg, hype −2)</button></div>';
+  const tries = (CMB.tries||{})[k] || [], skipped = CMB.skipped && CMB.skipped[k];
+  if(s.ph === 'done'){ const v = CMB.res[k], pc = CMB.pct[k], left = 3 - tries.length;
+    h += '<div class="cmb-result"><span><small class="sub">This try</small><br><b class="disp" style="font-size:20px">'+cmbFmt(k, s.last)+'</b></span><span><small class="sub">Best · counts</small><br><b class="disp" style="color:'+(pc>=70?'#7fe0a1':pc>=40?'var(--gold)':'#ff8a8a')+'">'+cmbFmt(k, v)+'</b></span><span>'+pc+'th percentile<br><small class="sub">'+esc(s.note)+'</small></span>' +
+      '<span style="margin-left:auto;display:flex;gap:6px">'+(left > 0 && !skipped ? '<button class="btn" onclick="cmbRetry()">Try again ('+left+' left)</button>' : '')+'<button class="btn primary" onclick="cmbNext()">'+(CMB.ev+1 >= evs.length ? 'Finish combine' : 'Next event')+'</button></span></div>';
+  } else h += '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><span class="sub">Attempt '+(tries.length+1)+' of 3'+(tries.length ? ' · best so far '+cmbFmt(k, CMB.res[k]) : '')+'</span>'+(tries.length ? '' : '<button class="btn tiny" onclick="cmbSkip()">Skip event (avg, hype −2)</button>')+'</div>';
+  if(tries.length) h += '<div class="sub" style="font-size:10px;margin-top:2px">Tries: '+tries.map((x,i) => '<b style="color:'+(x.v===CMB.res[k]?'var(--gold)':'var(--chalk)')+'">'+(i+1)+': '+cmbFmt(k, x.v)+'</b>').join(' · ')+'</div>';
   h += '<div class="pd-res">'+evs.map(e => { const pc = CMB.pct[e[0]]; return '<div'+(e[0]===k?' class="cur"':'')+'><b class="disp">'+cmbFmt(e[0], CMB.res[e[0]])+'</b><small>'+e[1].split(' ')[0]+(pc!=null?' · '+pc+'th':'')+'</small></div>'; }).join('')+'</div>';
   setTimeout(cmbKick, 20);
   return h;
