@@ -1102,10 +1102,25 @@ table.tbl.lt-tbl td,table.tbl.lt-tbl th{padding:3px 4px}
 .pm-nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:4px}.pm-nums button{border:1px solid var(--line);border-radius:7px;background:rgba(0,0,0,.12);color:var(--chalk);font:700 13px Oswald,Arial,sans-serif;padding:3px 0;cursor:pointer}.pm-nums button.tk{opacity:.5}.pm-nums button.on{background:var(--gold);color:#14100a;opacity:1}.pm-nums small{display:block;font:600 8px Inter,sans-serif;color:var(--muted)}
 .pc-col > .pc-g:not(.flex){flex-shrink:0}
 .pm-hub{flex:1;min-height:0;display:grid;grid-template-columns:230px 1fr 1fr;gap:6px}
-.pm-days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.pm-days>*{border:1px solid var(--line);border-radius:6px;text-align:center;padding:2px 0;background:transparent;color:var(--chalk);font:inherit;cursor:pointer}.pm-days small{display:block;font-size:8px;color:var(--muted)}.pm-days b{font-size:10px}.pm-days .practice b{color:var(--gold)}.pm-days .rest b{color:#8fdcff}.pm-days .off b,.pm-days .na b{color:var(--muted)}.pm-days .gm{background:var(--gold);border-color:var(--gold);cursor:default}.pm-days .gm b,.pm-days .gm small{color:#14100a}.pm-days .na{opacity:.4;cursor:default}
+.pm-days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.pm-days>*{border:1px solid var(--line);border-radius:6px;text-align:center;padding:2px 0;background:transparent;color:var(--chalk);font:inherit;cursor:pointer}.pm-days small{display:block;font-size:7.5px;color:var(--muted)}.pm-days b{font-size:9.5px}.pm-hub .pc-acts2{margin-top:3px;gap:3px}.pm-hub .pc-acts2 .btn.tiny{padding:2px 7px;font-size:10px}.pm-hub .pm-gsel select{padding:1px 4px}.pm-hub .pm-gsel{margin-bottom:2px}.pm-days .d-practice{border-color:var(--gold)}.pm-days .d-practice b{color:var(--gold)}.pm-days .d-rest b{color:#8fdcff}.pm-days .d-off b,.pm-days .na b{color:var(--muted)}.pm-days .gm{background:var(--gold);border-color:var(--gold);cursor:default}.pm-days .gm b,.pm-days .gm small{color:#14100a}.pm-days .na{opacity:.4;cursor:default}
 .pm-gopt{display:grid;grid-template-columns:34px repeat(3,1fr);gap:3px;align-items:stretch;margin-bottom:3px}.pm-gopt>span{font-size:10px;color:var(--muted);align-self:center}.pm-gopt button{border:1px solid var(--line);border-radius:6px;background:rgba(0,0,0,.12);color:var(--chalk);font:400 9.5px Inter,sans-serif;padding:2px 4px;text-align:left;cursor:pointer;line-height:1.2}.pm-gopt button b{display:block;font-size:9px;color:var(--muted)}.pm-gopt button.on{border-color:var(--gold);background:rgba(255,212,71,.12)}.pm-gopt button.on b{color:var(--gold)}
 .pm-goal{display:grid;grid-template-columns:1fr auto;gap:2px 6px;font-size:10.5px;padding:3px 0;border-bottom:1px solid var(--line)}.pm-goal i{grid-column:span 2;height:4px;border-radius:2px;background:rgba(0,0,0,.35);overflow:hidden}.pm-goal i u{display:block;height:100%}
 @media (max-width:700px){.pd-body,.pm-hub{grid-template-columns:190px 1fr 1fr}.pmb-body{grid-template-columns:190px 1fr}}
+.pmb-sk>i{position:relative}.pmb-sk>i u.add{position:absolute;top:0;bottom:0;background:#7fe0a1}.pmb-sk>i u:first-child{position:absolute;left:0;top:0;bottom:0}
+.pm-gsel{display:grid;grid-template-columns:36px 1fr;gap:5px;align-items:center;margin-bottom:4px}.pm-gsel>span{font-size:10px;color:var(--muted)}.pm-gsel select{width:100%;font-size:10.5px}
+.pc-tiles.sm b{font-size:15px}.pc-tiles.sm{gap:10px;margin-bottom:3px}
+.cmb-stage{min-height:120px;padding:4px 0}
+.cmb-track{position:relative;height:56px;border-radius:8px;background:linear-gradient(180deg,#1e7a3e,#165c2f);overflow:hidden}.cmb-track .ln{position:absolute;top:0;bottom:0;width:2px;background:#ffffff66}.cmb-track span{position:absolute;top:3px;font:700 10px Inter,sans-serif;color:#fff}.cmb-track .rn{position:absolute;top:16px;width:24px;height:24px;margin-left:-12px;border-radius:12px;background:var(--gold);box-shadow:0 0 8px rgba(0,0,0,.5);transition:left .06s linear}
+.cmb-go{font:700 20px Oswald,Arial,sans-serif;padding:4px 14px;border-radius:8px;background:rgba(0,0,0,.35);color:#ff8a8a;min-width:84px;text-align:center}.cmb-go.on{background:#7fe0a1;color:#14100a}
+.cmb-tap{padding:12px 26px!important;font-size:15px!important;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.cmb-vbar{position:relative;width:34px;height:120px;border-radius:8px;background:rgba(0,0,0,.4);border:1px solid var(--line);overflow:hidden}.cmb-vbar .fill{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(0deg,#F2A24A,#7fe0a1)}.cmb-vbar .pk{position:absolute;left:0;right:0;height:12%;background:rgba(127,224,161,.25);border-top:2px solid #7fe0a1}.cmb-vbar .mk{position:absolute;left:-2px;right:-2px;height:3px;background:#fff}
+.cmb-pbar{height:14px;border-radius:7px;background:rgba(0,0,0,.4);overflow:hidden;margin-top:3px;position:relative}.cmb-pbar div{height:100%;background:linear-gradient(90deg,#F2A24A,#7fe0a1)}
+.cmb-arrow{font:700 46px Inter,sans-serif;width:70px;height:70px;border-radius:12px;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;color:var(--gold)}.cmb-arrow.bad{animation:cmbBad .3s}@keyframes cmbBad{0%,100%{background:rgba(0,0,0,.35)}50%{background:#b8232c}}
+.cmb-pad{display:grid;grid-template-columns:repeat(4,52px);gap:6px}.cmb-pad button{height:52px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:#fff;font:700 24px Inter,sans-serif;touch-action:manipulation}
+.cmb-result{display:flex;align-items:center;gap:10px;margin:6px 0;padding:6px 10px;border:1px solid var(--gold);border-radius:9px;background:rgba(255,212,71,.08)}.cmb-result b{font-size:26px}
+.pd-res div.cur{border-color:var(--gold)}
+.ro-note{font:700 10px Inter,sans-serif;color:var(--gold);text-align:right;margin:0 6px -2px}.ro-off{opacity:.45!important;cursor:not-allowed!important}
+.pm-go{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.pm-go-t{font-size:10.5px;line-height:1.35;margin-bottom:5px}.pm-go .btn{align-self:flex-start}
 .icw{white-space:inherit}.i{width:1.05em;height:1.05em;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:inline-block;vertical-align:-.17em;flex:0 0 auto;overflow:visible}
 .dd-pop.wh{padding:0;width:270px;height:200px;max-height:none;overflow:hidden}
 .wh-band{position:absolute;left:5px;right:5px;top:5px;height:32px;border:1.5px solid var(--gold);border-radius:8px;background:rgba(255,212,71,.08);pointer-events:none;z-index:2}
@@ -5488,6 +5503,7 @@ function afterPreseasonGame(won, myScore, oppScore, liveBox){
     simAIPreseasonRound(round);
   }
   G.teams.forEach(t => t.roster.forEach(p => { if(p.injWeeks>0 && Math.random()<.5) p.injWeeks--; }));
+  if(G.mode === 'player'){ try { pmPreBoost(); } catch(e){ console.error(e); } }
   G.preWeek++;
   if(G.preWeek > 3) G.phase = 'cutdown';
   else G.phase = 'preseason';
@@ -9079,10 +9095,10 @@ function ensureSkills(p){
 }
 function potOf(p){ ensureSkills(p); return Math.max(p.pot || p.rating, p.rating); }
 function skillVal(p, i){ return clamp(Math.round(p.rating + (p.rf||0) + (p.skO ? p.skO[i] : 0)), 25, 99); }
-function skillPot(p, i){ return clamp(Math.max(skillVal(p,i), Math.round(potOf(p) + p.skO[i])), 25, 99); }
+function skillPot(p, i){ if(!p.skP || p.skP.length !== 6) p.skP = [0,1,2,3,4,5].map(j => Math.round(potOf(p) + (p.rf||0) + p.skO[j])); return clamp(Math.max(skillVal(p,i), p.skP[i]), 25, 99); }
 function skillsOf(p){ ensureSkills(p); const w = skW(p); return skNames(p).map((n,i) => ({n, i, v: skillVal(p,i), pot: skillPot(p,i), w: w[i]})); }
 function skShift(p, i, gain){ // raise one skill, keep the others, carry the OVR change
-  const w = skW(p); p.skO[i] += gain; const d = w[i]*gain; p.skO = p.skO.map(o => Math.round((o - d)*100)/100); p.rf = (p.rf||0) + d;
+  const w = skW(p); p.skO[i] += gain; const d = w[i]*gain; p.skO = p.skO.map(o => o - d); p.rf = (p.rf||0) + d;
   let up = 0; while(p.rf >= 1 && p.rating < 99){ p.rating++; p.rf--; up++; } if(p.rating >= 99) p.rf = Math.min(p.rf, .99);
   return up;
 }
@@ -9458,7 +9474,7 @@ function relBarHTML(v){
 }
 function goToHub(){ if(G.mode === 'coachgm' && !G.officeOff) G.phaseDesk = null; G.activePage = null; modalView = null; modalArg = null; modalBack = null; save(); render(); }
 function navHTML(){
-  const items = [['roster','📋 Rosters'],['depth','🏈 Depth Chart'],['staff','🧢 Staff'],['front','🏛️ Front Office'],['gm','🔭 Scouting'],['league','🏆 League']];
+  const items = [['roster','📋 Rosters'],['depth','🏈 Depth Chart'],['staff','🧢 Staff'],['front','🏛️ Front Office'],['gm', G.mode === 'player' ? '🏢 GM\'s Office' : '🔭 Scouting'],['league','🏆 League']];
   const offNav = G.mode === 'coachgm' && !G.officeOff && !G.unemployed;
   let s = '<div class="navbar"><button class="navbtn'+(!G.activePage?' on':'')+'" onclick="goToHub()">'+(offNav?'🏢 Office':'🏠 Hub')+'</button>';
   if(G.mode === 'coachgm' && G.officeOff) s += '<button class="navbtn" onclick="setOfficeView(true)">🏢 Office</button>';
@@ -11037,7 +11053,7 @@ function ovrInts(){
 }
 function render(){
   try { if(G && G.teams && !G.rkV2){ rkMigrate(); save(); } if(G && G.rkNotice && !G.rkNoticeSeen && !modalView && G.userTeam != null){ modalView = 'rknotice'; } else if(G && G.phase === 'offseason' && !G.activePage) rkMaybeAsk(); } catch(e){ console.error('rookie', e); }
-  renderCore(); try { whRestore(); } catch(e){ console.error(e); } }
+  renderCore(); try { whRestore(); } catch(e){ console.error(e); } try { roLock(); } catch(e){} }
 function renderCore(){
   migrateSpots();
   ovrInts();
@@ -11111,6 +11127,7 @@ function renderCore(){
     if(G.unemployed && G.phase!=='game' && G.phase!=='pregame' && G.activePage!=='league'){ if(modalView && !['team','jobnote','bringstaff'].includes(modalView)){ modalView=null; modalArg=null; } G.activePage=null; body = unemployedHTML(); }
     else if(canBrowsePages && G.activePage){
       body = pageChromeHTML(G.activePage);
+      if(G.mode === 'player' && ['staff','front'].includes(G.activePage)) body = '<div class="ro-page">'+body+'</div>';
     }
     else if(G.mode === 'owner' && G.phase !== 'fired' && G.phase !== 'game' && G.phase !== 'pregame' && !ownerHandsOnPhase()){
       body = timelineHTML() + '<div class="phase-body">' + ownerDashboardHTML() + '</div>';
@@ -11468,61 +11485,26 @@ function gmOfficeHTML(){
   return s;
 }
 function playerGMOfficeHTML(){
-  const myP = mePlayer();
-  const me = meT();
-  if(!myP || G.playerFreeAgent) return '<div class="panel"><p class="sub">Between teams right now — nothing to manage here.</p></div>';
-  let s = '';
-
-  // trade rumors — passive, informational
-  const interested = interestedTeams(myP);
-  s += '<div class="panel" style="margin-bottom:12px"><div class="hd disp">Trade Rumors</div>';
-  if(!interested.length) s += '<p class="sub">Nothing circulating right now — no clubs have shown real interest.</p>';
-  else {
-    s += '<p class="sub">Word is these clubs have checked in on you:</p>';
-    interested.forEach(idx => { const t = G.teams[idx]; s += '<div class="dash-fixrow"><span>'+esc(t.city+' '+t.name)+'</span><span class="sub">need at '+myP.spot+'</span></div>'; });
-  }
-  s += '</div>';
-
-  // request trade
-  s += '<div class="panel" style="margin-bottom:12px"><div class="hd disp">Request a Trade</div>' +
-    '<p class="sub">Ask your agent to make it known you\'d welcome a move. Doesn\'t force anything — it just makes '+esc(me.city)+' more likely to listen when a real offer comes in.</p>' +
-    (myP.onBlock
-      ? '<p class="sub" style="color:var(--gold);margin-top:6px">🎯 Your camp has already put the word out.</p>'
-      : '<button class="btn" style="margin-top:6px" onclick="requestTrade()">Put In a Trade Request</button>') +
-    '</div>';
-
-  // request release
-  s += '<div class="panel" style="margin-bottom:12px"><div class="hd disp">Request Your Release</div>' +
-    '<p class="sub">Walk away from what\'s left on your deal and hit the open market immediately. Teams know you left money on the table to do it — expect lighter offers than testing free agency the normal way.</p>' +
-    '<button class="btn danger" style="margin-top:6px" onclick="requestRelease()">Ask to Be Released</button></div>';
-
-  // request raise / renegotiation
-  const fairValue = marketFor(myP, 0);
-  const underpaid = fairValue > myP.salary * 1.05;
-  s += '<div class="panel" style="margin-bottom:12px"><div class="hd disp">Request a Raise</div>';
-  if(G.playerRaiseRequestUsed){
-    s += '<p class="sub">You\'ve already had your one contract conversation with management this season.</p>';
-  } else if(!underpaid){
-    s += '<p class="sub">Your current deal ('+money(myP.salary)+'/yr) is already close to your market value ('+money(fairValue)+'/yr) — not much of a case to make right now.</p>';
-  } else {
-    s += '<p class="sub">Your camp thinks you\'re underpaid — market value looks more like <b style="color:var(--gold)">'+money(fairValue)+'</b>/yr against your current '+money(myP.salary)+'/yr. Whether it lands depends on whether '+esc(me.city)+' has the cap room to make it work.</p>' +
-      '<button class="btn" style="margin-top:6px" onclick="requestRaise()">Ask For a Raise</button>';
-  }
-  s += '</div>';
-
-  // grievance
-  const isStarter = playerIsStarter(me, myP);
-  s += '<div class="panel"><div class="hd disp">File a Grievance</div>';
-  if(G.playerGrievanceUsed){
-    s += '<p class="sub">You\'ve already had your one conversation with management this season.</p>';
-  } else if(isStarter){
-    s += '<p class="sub">You\'re starting — nothing to grieve right now.</p>';
-  } else {
-    s += '<p class="sub">You\'re buried on the depth chart despite the work you\'ve put in. Take it to management — could get you a bigger role, could go nowhere.</p>' +
-      '<button class="btn" style="margin-top:6px" onclick="fileGrievance()">Request a Meeting</button>';
-  }
-  s += '</div>';
-  return s;
+  const myP = mePlayer(), me = meT();
+  if(!myP || G.playerFreeAgent) return '<div class="fit-page"><div class="pc-g"><p class="sub">Between teams right now. Nothing to manage here.</p></div></div>';
+  const fairValue = marketFor(myP, 0), underpaid = fairValue > myP.salary * 1.05, isStarter = playerIsStarter(me, myP), interested = interestedTeams(myP);
+  const gmName = me.gmName || (G.gm && G.gm.name) || 'the GM';
+  const deal = pcKV('Salary', money(myP.salary)+'/yr · '+Math.max(0,myP.years)+' yr'+(myP.years!==1?'s':'')+' left') + pcKV('Market value', money(fairValue)+'/yr', underpaid ? '#7fe0a1' : null) + pcKV('Role', isStarter ? 'Starter · '+myP.spot : depthRoleOf(myP, me)) + pcKV('Morale', Math.round((myP.rel && myP.rel.coach) || 50));
+  let raise;
+  if(G.playerRaiseRequestUsed) raise = '<p class="sub pm-go-t">Already had your contract talk this season.</p>';
+  else if(!underpaid) raise = '<p class="sub pm-go-t">Your deal is close to market value. Not much of a case right now.</p>';
+  else raise = '<p class="sub pm-go-t">Your camp says you are underpaid by about <b style="color:var(--gold)">'+money(Math.round((fairValue - myP.salary)*10)/10)+'</b>/yr. Whether it lands depends on how much they value you.</p><button class="btn tiny gold" onclick="requestRaise()">Ask for a raise</button>';
+  const rum = '<div class="pc-scroll">'+(interested.length ? interested.map(i => { const t = G.teams[i]; return '<div class="pk-kv"><span>'+esc(t.city+' '+t.name)+'</span><b>need at '+myP.spot+'</b></div>'; }).join('') : '<p class="sub pm-go-t">Nothing circulating. No clubs have shown real interest.</p>')+'</div>';
+  const trade = myP.onBlock ? '<p class="sub pm-go-t" style="color:var(--gold)">Your camp has already put the word out.</p>' : '<p class="sub pm-go-t">Let it be known you would welcome a move. Doesn\'t force anything. Makes '+esc(me.city)+' more likely to listen to offers.</p><button class="btn tiny" onclick="requestTrade()">Put in a trade request</button>';
+  let griev;
+  if(G.playerGrievanceUsed) griev = '<p class="sub pm-go-t">Already had your meeting this season.</p>';
+  else if(isStarter) griev = '<p class="sub pm-go-t">You are starting. Nothing to grieve right now.</p>';
+  else griev = '<p class="sub pm-go-t">Buried on the depth chart? Take it to management. Could get you a bigger role, could go nowhere.</p><button class="btn tiny" onclick="fileGrievance()">Request a meeting</button>';
+  const rel = '<p class="sub pm-go-t">Walk away from your deal and hit the market now. Teams know you left money on the table. Expect lighter offers.</p><button class="btn tiny danger" onclick="requestRelease()">Ask to be released</button>';
+  return '<div class="fit-page"><div class="pm-go">' +
+    '<div class="pc-col">'+pcBox('Your deal', esc(me.abbr), deal)+pcBox('Request a raise', 'once a season', raise, 'flex')+'</div>' +
+    '<div class="pc-col">'+pcBox('Trade rumors', interested.length+' team'+(interested.length!==1?'s':''), rum, 'flex')+pcBox('Request a trade', '', trade)+'</div>' +
+    '<div class="pc-col">'+pcBox('File a grievance', 'once a season', griev, 'flex')+pcBox('Request your release', 'cannot undo', rel, 'flex')+'</div></div></div>';
 }
 function playerIsStarter(t, p){
   const isOff = ['QB','RB','WR','TE','OL'].includes(p.pos);
@@ -12020,7 +12002,7 @@ function drawFace(ctx, seed, c1, c2, num){
   for(let i=0;i<10;i++){ P(cx-20-i, shTop+5+Math.floor(i*.5), shadeHex(c1,1.25)); P(cx+20+i, shTop+5+Math.floor(i*.5), shadeHex(c1,.6)); }
   // jersey number
   const ns = String(num).padStart(2,'0').slice(-2);
-  [ns[0], ns[1]].forEach((d,k) => { const g = FACE_FONT[d]; const ox = cx - 7 + k*8, oy = shTop + 9;
+  if(num != null && num !== '') [ns[0], ns[1]].forEach((d,k) => { const g = FACE_FONT[d]; if(!g) return; const ox = cx - 7 + k*8, oy = shTop + 9;
     g.forEach((row,yy) => row.split('').forEach((b,xx) => { if(b==='1'){ R(ox+xx*2, oy+yy*2, 2, 2, c2); } })); });
   // --- neck
   const neckW = Math.round(headW*.6);
@@ -13199,15 +13181,18 @@ const PM_BG = {
   bluechip:{n:'Five-star blue chip', lo:72, hi:80, pot:[3,8], potL:'Medium', spread:3, hype:72, rd:'Rd 1-2', perks:['Drafted Rd 1-2, bigger deal','Hype: fans +10','Media expects a lot']},
   sleeper:{n:'Small-school sleeper', lo:62, hi:70, pot:[8,14], potL:'High', spread:8, hype:30, rd:'Rd 4-7', perks:['Drafted Rd 4-7, cheap deal','Chip: morale +8 if picked late','Wider scout range']},
   walkon:{n:'Walk-on grinder', lo:58, hi:65, pot:[5,10], potL:'Medium', spread:6, hype:22, rd:'Rd 6-UDFA', perks:['Often undrafted','Discipline +15','Training +1 per session']},
-  bloomer:{n:'Late bloomer', lo:64, hi:71, pot:[10,16], potL:'Very high', spread:9, hype:35, rd:'Rd 3-6', perks:['Age 23-24 at draft','Big ceiling, grows fast','Thin résumé']},
+  bloomer:{n:'Late bloomer', lo:64, hi:71, pot:[10,16], potL:'Very high', spread:9, hype:35, rd:'Rd 3-6', perks:['Biggest ceiling','Older picks keep full upside','Thin résumé']},
   family:{n:'Football family', lo:66, hi:73, pot:[3,7], potL:'Medium', spread:4, hype:48, rd:'Rd 2-5', perks:['Mind skills +4','Discipline +8','Teams trust the name']},
   twosport:{n:'Two-sport athlete', lo:63, hi:72, pot:[7,12], potL:'High', spread:8, hype:50, rd:'Rd 3-5', perks:['Speed and burst +6','Technique −5','Elite combine numbers']}
 };
+const PM_PTS = {bluechip:6, sleeper:10, walkon:12, bloomer:10, family:8, twosport:8};
 const PM_TRAITS = {Leader:'Teammate bonds +10', 'Film junkie':'Mind skills +3, interviews land better', 'Iron man':'Injury risk −25%', Showman:'Fans +5, media goes your way more'};
 const PM_GOALS = {rings:'Win rings', paid:'Get paid', home:'Hometown hero'};
 const PM_GOAL_TXT = {rings:'Team goals pay 50% more.', paid:'Hit stat goals and your next contract asks +5% each.', home:'Draft interest from your home team +15. Fans love you there.'};
 const PM_FAMILY = ['Raised by grandma','Single mom, 3 sisters','Dad played in college','Military family, moved 6 times','Twin brother plays in college','Oldest of 5 kids','Both parents teachers','Uncle was an NGL lineman','First in family to go to college','Big church family','Mom ran track in college','Grew up on a farm'];
 const PM_WGT = {QB:[205,240], RB:[195,230], WR:[175,215], TE:[240,265], OL:[295,335], DL:[265,320], LB:[225,255], CB:[180,205], S:[195,215]};
+const PM_HGT_ALL = [66,82], PM_WGT_ALL = [160,350];
+const PM_HEAVY = ['Strength','Power','Anchor','Run block','Blocking','Run stop','Pass pro','Tackling','Press'], PM_TALL = ['Contested','Red zone','Ball skills','Pass rush','Vision','Hands'];
 const PM_FIRST = ['Marcus','Jalen','Tyler','DeAndre','Caleb','Malik','Brandon','Isaiah','Cole','Trey','Darius','Logan','Andre','Mason','Elijah'];
 const PM_LAST = ['Bell','Carter','Hayes','Brooks','Reed','Price','Walker','Simmons','Grant','Foster','Mitchell','Coleman','Ward','Porter','Hollis'];
 let PMB = null, pmStep = 1;
@@ -13215,13 +13200,15 @@ function pmTowns(){ const a = TEAM_DEFS.map(d => ({city:d.city, state:d.state}))
 function pmNewBuilder(){
   const pos = 'WR', r = HGT_RANGE[pos];
   PMB = {first:pick(PM_FIRST), last:pick(PM_LAST), pos, spot:SPOTS[pos][0], home:pick(pmTowns()), college:pick(COLLEGES), hgt:Math.round((r[0]+r[1])/2), wgt:Math.round((PM_WGT[pos][0]+PM_WGT[pos][1])/2),
-    bg:'sleeper', str:[], weak:null, style:'praise', trait:'Leader', goal:'rings', family:pick(PM_FAMILY)};
+    bg:'sleeper', pts:[0,0,0,0,0,0], age:22, style:'praise', trait:'Leader', goal:'rings', family:pick(PM_FAMILY)};
   pmStep = 1;
 }
 function openPlayerBuilder(){ pmNewBuilder(); titleFlow = 'position'; render(); }
 function pmSet(k, v){
   if(!PMB) pmNewBuilder();
-  if(k === 'pos'){ PMB.pos = v; PMB.spot = SPOTS[v][0]; const r = HGT_RANGE[v]; PMB.hgt = clamp(PMB.hgt, r[0], r[1]); const w = PM_WGT[v]; PMB.wgt = clamp(PMB.wgt, w[0], w[1]); PMB.str = []; PMB.weak = null; }
+  if(k === 'pos'){ PMB.pos = v; PMB.spot = SPOTS[v][0]; PMB.pts = [0,0,0,0,0,0]; }
+  else if(k === 'bg'){ PMB.bg = v; PMB.pts = [0,0,0,0,0,0]; }
+  else if(k === 'age'){ PMB.age = +v; }
   else if(k === 'home'){ PMB.home = pmTowns()[+v]; }
   else if(k === 'college'){ PMB.college = COLLEGES[+v]; }
   else if(k === 'hgt' || k === 'wgt'){ PMB[k] = +v; }
@@ -13229,17 +13216,16 @@ function pmSet(k, v){
   render();
 }
 function pmSetName(k, v){ if(PMB) PMB[k] = String(v).replace(/[<>]/g,'').slice(0,16); }
-function pmToggleSkill(i, kind){
-  if(kind === 'str'){ const j = PMB.str.indexOf(i); if(j >= 0) PMB.str.splice(j,1); else { if(PMB.weak === i) PMB.weak = null; PMB.str.push(i); if(PMB.str.length > 2) PMB.str.shift(); } }
-  else { PMB.weak = PMB.weak === i ? null : i; const j = PMB.str.indexOf(i); if(j >= 0) PMB.str.splice(j,1); }
-  render();
-}
+function pmPtsLeft(o){ return (PM_PTS[o.bg]||8) - o.pts.reduce((a,b) => a+b, 0); }
+function pmPt(i, d){ const o = PMB; if(d > 0 && (pmPtsLeft(o) <= 0 || o.pts[i] >= 5)) return; if(d < 0 && o.pts[i] <= 0) return; o.pts[i] += d; render(); }
+function pmWeights(pos){ const w = (SKILL_W[pos] || SKILL_W.WR), t = w.reduce((a,b) => a+b, 0); return w.map(x => x/t); }
+function pmPtsOVR(o){ const w = pmWeights(o.pos); return o.pts.reduce((a,v,i) => a + v*w[i], 0); }
 function pmRandomize(){
   const pos = pick(['QB','RB','WR','TE','OL','DL','LB','CB','S']);
   pmNewBuilder(); pmSet('pos', pos);
   PMB.home = pick(pmTowns()); PMB.college = pick(COLLEGES); const r = HGT_RANGE[pos], w = PM_WGT[pos];
-  PMB.hgt = RI(r[0], r[1]); PMB.wgt = RI(w[0], w[1]); PMB.bg = pick(Object.keys(PM_BG));
-  const ix = [0,1,2,3,4,5].sort(() => Math.random()-.5); PMB.str = [ix[0], ix[1]]; PMB.weak = ix[2];
+  PMB.hgt = RI(r[0], r[1]); PMB.wgt = RI(w[0], w[1]); PMB.bg = pick(Object.keys(PM_BG)); PMB.age = RI(21, 23);
+  PMB.pts = [0,0,0,0,0,0]; for(let k = 0; k < (PM_PTS[PMB.bg]||8); k++){ const i = RI(0,5); if(PMB.pts[i] < 5) PMB.pts[i]++; }
   PMB.style = pick(['praise','tough']); PMB.trait = pick(Object.keys(PM_TRAITS)); PMB.goal = pick(Object.keys(PM_GOALS));
   pmStep = 4; render();
 }
@@ -13249,7 +13235,9 @@ function pmSkillMods(o){
     if(o.bg === 'family' && SK_MIND.includes(n)) d += 4;
     if(o.trait === 'Film junkie' && SK_MIND.includes(n)) d += 3;
     if(o.bg === 'twosport'){ if(SK_FAST.includes(n)) d += 6; else if(!SK_MIND.includes(n)) d -= 5; }
-    if(o.str && o.str.includes(i)) d += 4; if(o.weak === i) d -= 6;
+    const r = HGT_RANGE[o.pos] || [70,76], wr = PM_WGT[o.pos] || [190,230], dh = o.hgt - (r[0]+r[1])/2, dw = (o.wgt - (wr[0]+wr[1])/2)/15;
+    if(PM_HEAVY.includes(n)) d += clamp(Math.round(dw*1.5), -6, 6); if(SK_FAST.includes(n)) d -= clamp(Math.round(dw*1.5), -6, 6);
+    if(PM_TALL.includes(n)) d += clamp(Math.round(dh*.8), -4, 4);
     return d; });
 }
 function pmStory(o){
@@ -13270,32 +13258,34 @@ function pmBuilderHTML(){
     '<button class="btn tiny" style="margin-left:auto" onclick="'+(pmStep>1?'pmStep--;render()':'backToModeSelect()')+'">Back</button>' +
     (pmStep < 4 ? '<button class="btn tiny gold" onclick="pmStep++;render()">Next</button>' : '<button class="btn tiny gold" onclick="pmStart()">Start pre-draft</button>')+'</div>';
   const chip = (k, v) => '<span>'+k+' <b>'+v+'</b></span>';
-  s += '<div class="pmb-body"><div class="pc-col"><div class="pc-g"><div class="pc-hd"><img class="pk-face" src="'+faceURL(7777, '#3A4A66', '#E8B84A', '')+'" alt=""><div style="min-width:0"><div class="pk-nm disp">'+esc((o.first+' '+o.last).toUpperCase())+'</div><div class="sub">'+o.pos+' · '+o.spot+' · '+ft+'\''+inch+'" '+o.wgt+'</div><div class="sub">Age '+(o.bg==='bloomer'?'23-24':'21-22')+' · '+esc(o.home.city)+', '+o.home.state+'</div></div></div>' +
-    pcKV('Projected OVR', bg.lo+'-'+bg.hi, 'var(--gold)') + pcKV('Potential', bg.potL) + pcKV('Draft range', bg.rd) + '</div>' +
+  s += '<div class="pmb-body"><div class="pc-col"><div class="pc-g"><div class="pc-hd"><img class="pk-face" src="'+faceURL(7777, '#3A4A66', '#E8B84A', null)+'" alt=""><div style="min-width:0"><div class="pk-nm disp">'+esc((o.first+' '+o.last).toUpperCase())+'</div><div class="sub">'+o.pos+' · '+o.spot+' · '+ft+'\''+inch+'" '+o.wgt+'</div><div class="sub">Age '+o.age+' · '+esc(o.home.city)+', '+o.home.state+'</div></div></div>' +
+    pcKV('Projected OVR', (bg.lo+Math.round(pmPtsOVR(o)))+'-'+(bg.hi+Math.round(pmPtsOVR(o))), 'var(--gold)') + pcKV('Potential', bg.potL) + pcKV('Draft range', bg.rd) + '</div>' +
     '<div class="pc-g flex"><div class="pc-h">Bio preview</div><div class="pc-scroll"><div class="pc-chips">'+chip('Home', esc(o.home.city)+', '+o.home.state)+chip('College', esc(o.college.name))+chip('Story', bg.n)+chip('Family', esc(o.family))+chip('Trait', o.trait)+chip('Coached by', o.style==='praise'?'praise':'push')+chip('Goal', PM_GOALS[o.goal])+'</div>' +
     '<p class="sub" style="font-size:10.5px;margin-top:5px;line-height:1.35">"'+esc(pmStory(o))+'"</p></div></div></div>';
   let R = '';
   if(pmStep === 1){
-    const towns = pmTowns(), hi = towns.findIndex(x => x.city === o.home.city && x.state === o.home.state), ci = COLLEGES.findIndex(x => x.name === o.college.name), hr = HGT_RANGE[o.pos], wr = PM_WGT[o.pos];
+    const towns = pmTowns(), hi = towns.findIndex(x => x.city === o.home.city && x.state === o.home.state), cols = COLLEGES.map((c,i) => [c,i]).sort((a,b) => a[0].name.localeCompare(b[0].name)), hr = PM_HGT_ALL, wr = PM_WGT_ALL;
     R = '<div class="pc-g flex"><div class="pc-h">Identity<em>family is rolled at random: '+esc(o.family)+'</em></div><div class="pmb-form">' +
       '<label>First name<input class="fselect" value="'+esc(o.first)+'" maxlength="16" oninput="pmSetName(\'first\',this.value)" onchange="render()"></label>' +
       '<label>Last name<input class="fselect" value="'+esc(o.last)+'" maxlength="16" oninput="pmSetName(\'last\',this.value)" onchange="render()"></label>' +
       '<label>Position<select class="fselect" onchange="pmSet(\'pos\',this.value)">'+['QB','RB','WR','TE','OL','DL','LB','CB','S'].map(p => '<option'+(p===o.pos?' selected':'')+'>'+p+'</option>').join('')+'</select></label>' +
       '<label>Spot<select class="fselect" onchange="pmSet(\'spot\',this.value)">'+SPOTS[o.pos].map(p => '<option'+(p===o.spot?' selected':'')+'>'+p+'</option>').join('')+'</select></label>' +
       '<label>Hometown<select class="fselect" onchange="pmSet(\'home\',this.value)">'+towns.map((x,i) => '<option value="'+i+'"'+(i===hi?' selected':'')+'>'+esc(x.city)+', '+x.state+'</option>').join('')+'</select></label>' +
-      '<label>College<select class="fselect" onchange="pmSet(\'college\',this.value)">'+COLLEGES.map((x,i) => '<option value="'+i+'"'+(i===ci?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select></label>' +
+      '<label>College<select class="fselect" onchange="pmSet(\'college\',this.value)">'+cols.map(x => '<option value="'+x[1]+'"'+(x[0].name===o.college.name?' selected':'')+'>'+esc(x[0].name)+'</option>').join('')+'</select></label>' +
+      '<label>Age at draft<select class="fselect" onchange="pmSet(\'age\',this.value)">'+[21,22,23,24].map(a => '<option'+(a===o.age?' selected':'')+'>'+a+'</option>').join('')+'</select></label><span></span>' +
       '<label>Height <b>'+ft+'\''+inch+'"</b><input type="range" min="'+hr[0]+'" max="'+hr[1]+'" value="'+o.hgt+'" onchange="pmSet(\'hgt\',this.value)"></label>' +
       '<label>Weight <b>'+o.wgt+' lb</b><input type="range" min="'+wr[0]+'" max="'+wr[1]+'" value="'+o.wgt+'" onchange="pmSet(\'wgt\',this.value)"></label></div>' +
-      '<p class="sub" style="font-size:10px;margin-top:auto">Height and weight feed your build bonus and combine numbers. Jersey number is picked after the draft.</p>' +
+      '<p class="sub" style="font-size:10px;margin-top:auto">Any build works. Heavier: more power, less speed. Taller: wins more jump balls. Older at the draft: a little less upside, unless you are a late bloomer. Jersey number is picked after the draft.</p>' +
       '<div><button class="btn tiny" onclick="PMB.family=pick(PM_FAMILY);render()">Reroll family</button> <button class="btn tiny" onclick="pmRandomize()">Randomize all</button></div></div>';
   } else if(pmStep === 2){
     R = '<div class="pc-g flex"><div class="pc-h">How did you get here?<em>sets starting OVR, potential, draft stock</em></div><div class="pmb-cards">' +
       Object.keys(PM_BG).map(k => { const b = PM_BG[k]; return '<button class="pmb-card'+(o.bg===k?' on':'')+'" onclick="pmSet(\'bg\',\''+k+'\')"><b>'+b.n+'</b><span class="r">OVR '+b.lo+'-'+b.hi+'</span> · pot '+b.potL.toLowerCase()+'<ul>'+b.perks.map(x => '<li>'+x+'</li>').join('')+'</ul></button>'; }).join('')+'</div></div>';
   } else if(pmStep === 3){
-    R = '<div class="pc-g flex"><div class="pc-h">Your game<em>pick 2 strengths (+4) and 1 weakness (−6)</em></div>' +
-      names.map((n,i) => { const v = clamp(mid + mods[i], 40, 99), isS = o.str.includes(i), isW = o.weak === i;
-        return '<div class="pmb-sk"><span>'+n+'</span><i><u style="width:'+v+'%;background:'+(isS?'#7fe0a1':isW?'#ff8a8a':'#8fa6d9')+'"></u></i><b style="color:'+(isS?'#7fe0a1':isW?'#ff8a8a':'var(--chalk)')+'">'+v+'</b><span class="pl-seg"><button class="'+(isS?'on':'')+'" onclick="pmToggleSkill('+i+',\'str\')">+</button><button class="'+(isW?'on':'')+'" onclick="pmToggleSkill('+i+',\'weak\')">−</button></span></div>'; }).join('') +
-      '<p class="sub" style="font-size:10px;margin-top:auto">Numbers show your shape at OVR '+mid+'. Your OVR roll stays the same, skills lean your way. Background bonuses already included.</p></div>';
+    const left = pmPtsLeft(o), w = pmWeights(o.pos);
+    R = '<div class="pc-g flex"><div class="pc-h">Your game<em><b style="color:var(--gold);font-size:11px">'+left+'</b> of '+(PM_PTS[o.bg]||8)+' points left · max +5 each</em></div>' +
+      names.map((n,i) => { const base = clamp(mid + mods[i], 40, 99), v = clamp(base + o.pts[i], 40, 99);
+        return '<div class="pmb-sk"><span>'+n+' <small class="sub">'+Math.round(w[i]*100)+'%</small></span><i><u style="width:'+base+'%;background:#8fa6d9"></u><u class="add" style="left:'+base+'%;width:'+(v-base)+'%"></u></i><b style="color:'+(o.pts[i]?'#7fe0a1':'var(--chalk)')+'">'+v+'</b><span class="pl-seg"><button onclick="pmPt('+i+',-1)">−</button><button class="'+(o.pts[i]?'on':'')+'" onclick="pmPt('+i+',1)">+'+(o.pts[i]||'')+'</button></span></div>'; }).join('') +
+      '<p class="sub" style="font-size:10px;margin-top:auto">Each point adds 1 to a skill. Skills with a bigger % count more toward OVR. Your points add <b style="color:#7fe0a1">+'+(Math.round(pmPtsOVR(o)*10)/10)+' OVR</b>. Background and build already shape the bars.</p></div>';
   } else {
     const seg = (k, opts) => '<span class="pl-seg">'+opts.map(x => '<button class="'+(o[k]===x[0]?'on':'')+'" onclick="pmSet(\''+k+'\',\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</span>';
     R = '<div class="pc-g flex"><div class="pc-h">Personality</div>' +
@@ -13418,53 +13408,128 @@ function pdTeamPickHTML(kind){
       return '<button class="pd-team" '+(done?'disabled':'')+' style="border-color:'+pdHeat(d.interest[i])+'" onclick="'+(kind==='visit'?'pdVisit':'pdInterview')+'('+i+')"><b>'+t.abbr+'</b><small>'+d.interest[i]+(done?' · done':'')+'</small></button>'; }).join('')+'</div>';
 }
 function pdHeat(v){ return v >= 75 ? '#7fe0a1' : v >= 60 ? '#cfe8a0' : v >= 48 ? '#FFD447' : v >= 36 ? '#F2A24A' : '#5a6a95'; }
-/* combine minigame */
-const PD_EV = [['forty','40-yard dash',3,'start, drive, finish'],['vert','Vertical jump',1,'release at the top'],['broad','Broad jump',1,'explode off the line'],['cone','3-cone drill',2,'plant and turn'],['bench','Bench press',3,'keep the rhythm']];
+/* combine minigames: each event plays differently and skill decides the number */
+const PD_EV = [['forty','40-yard dash','Wait for GO, then tap as fast as you can'],['vert','Vertical jump','Hold to load, let go at the top'],['broad','Broad jump','Lock the angle, then the power'],['cone','3-cone drill','Hit the arrows as they show up'],['bench','Bench press','Tap when the ring hits the gold band']];
 let CMB = null, cmbRAF = null;
-function pdStartCombine(){ if(CMB){ openModal('pdcombine'); return; } if(pdSlots() <= 0 || G.pd.comb) return; pdUse('Combine'); CMB = {ev:0, taps:[], res:{}, t0:performance.now(), zone:pdZone(), last:null}; save(); openModal('pdcombine'); }
+const CONE_DIRS = ['←','→','↑','↓'];
 function pdEvents(){ const pos = pdMe().pos; return PD_EV.filter(e => !(e[0] === 'bench' && ['QB','K','P'].includes(pos))); }
-function pdZone(){ const f = G.pd.fat, w = 16 * (f >= 70 ? .6 : f >= 45 ? .8 : 1); return {c: RI(30, 75), w}; }
-function cmbPos(){ if(!CMB) return 0; const t = (performance.now() - CMB.t0) / 900, x = t % 2; return (x < 1 ? x : 2 - x) * 100; }
-function cmbLoop(){ const el = document.getElementById('cmbMark'); if(!el || !CMB){ cmbRAF = null; return; } el.style.left = cmbPos() + '%'; cmbRAF = requestAnimationFrame(cmbLoop); }
-function cmbKick(){ if(!cmbRAF) cmbRAF = requestAnimationFrame(cmbLoop); }
-function cmbTap(){
-  if(!CMB || CMB.last) return; const ev = pdEvents()[CMB.ev], x = cmbPos(), z = CMB.zone, dd = Math.abs(x - z.c);
-  const q = dd <= z.w/6 ? 1 : dd <= z.w/2 ? .6 : dd <= z.w ? .25 : 0;
-  CMB.taps.push(q); CMB.zone = pdZone(); CMB.t0 = performance.now() - Math.random()*900;
-  if(CMB.taps.length >= ev[2]){
-    const me = pdMe(), b = COMBINE_BASE[me.pos] || COMBINE_BASE.WR, k = {forty:0,vert:1,broad:2,cone:3,bench:4}[ev[0]];
-    const qa = CMB.taps.reduce((a,v) => a+v, 0) / CMB.taps.length, ath = ((me.trueRating - 70)/20) + (G.pmOrigin && G.pmOrigin.bg === 'twosport' ? .7 : 0) + (qa - .5)*1.6;
-    let v = ev[0] === 'forty' ? Math.round((b[0] - ath*.09)*100)/100 : ev[0] === 'vert' ? Math.round((b[1] + ath*2.4)*2)/2 : ev[0] === 'broad' ? Math.round(b[2] + ath*5.5) : ev[0] === 'cone' ? Math.round((b[3] - ath*.13)*100)/100 : Math.max(5, Math.round(b[4] + ath*4));
-    CMB.res[ev[0]] = v; CMB.last = {ev, v, qa};
-  }
-  render();
+function pdStartCombine(){ if(CMB){ openModal('pdcombine'); return; } if(pdSlots() <= 0 || G.pd.comb) return; pdUse('Combine'); CMB = {ev:0, res:{}, pct:{}, s:null}; cmbInitEv(); save(); openModal('pdcombine'); }
+function cmbAth(){ const me = pdMe(); return (me.trueRating - 70)/25 + (G.pmOrigin && G.pmOrigin.bg === 'twosport' ? .6 : 0) - Math.max(0, G.pd.fat - 50)/80; }
+function cmbInitEv(){
+  const k = pdEvents()[CMB.ev][0];
+  CMB.s = k === 'forty' ? {ph:'ready', fs:0, taps:0} : k === 'vert' ? {ph:'ready'} : k === 'broad' ? {ph:'angle', t0:performance.now()} :
+    k === 'cone' ? {ph:'ready', seq:Array.from({length:8}, () => RI(0,3)), i:0, times:[], wrong:0} : {ph:'ready', reps:0, miss:0, per:1150};
 }
+function cmbNow(){ return performance.now(); }
+function cmbLoop(){
+  if(!CMB || !document.getElementById('cmbStage')){ cmbRAF = null; return; }
+  const k = pdEvents()[CMB.ev][0], s = CMB.s, t = cmbNow(), $ = id => document.getElementById(id);
+  if(k === 'forty'){
+    if(s.ph === 'set' && t >= s.goAt){ s.ph = 'go'; s.goT = t; const g = $('cmbGo'); if(g){ g.textContent = 'GO!'; g.className = 'cmb-go on'; } }
+    if(s.ph === 'run'){ const e = $('cmbClock'); if(e) e.textContent = ((t - s.t0)/1000).toFixed(2)+'s'; }
+  } else if(k === 'vert' && s.ph === 'hold'){ const lv = cmbVertLevel(t - s.t0), b = $('cmbBar'); if(b) b.style.height = lv + '%'; if(t - s.t0 > 1900) cmbVertRelease(); }
+  else if(k === 'broad'){
+    if(s.ph === 'angle'){ const a = cmbAngle(t - s.t0), n = $('cmbNeedle'); if(n) n.setAttribute('transform', 'rotate('+(-a)+' 20 100)'); }
+    if(s.ph === 'power'){ const p = cmbOsc(t - s.t1, 750), b = $('cmbPow'); if(b) b.style.width = p + '%'; }
+  } else if(k === 'cone' && s.ph === 'run'){ const e = $('cmbClock'); if(e) e.textContent = ((t - s.t0)/1000).toFixed(2)+'s'; }
+  else if(k === 'bench' && s.ph === 'run'){ const f = clamp(1 - (t - s.r0)/s.per, 0, 1), r = $('cmbRing'); if(r) r.setAttribute('r', (8 + f*42).toFixed(1)); if(f <= 0) cmbBenchMiss(); }
+  cmbRAF = requestAnimationFrame(cmbLoop);
+}
+function cmbKick(){ if(!cmbRAF) cmbRAF = requestAnimationFrame(cmbLoop); }
+function cmbOsc(dt, per){ const x = (dt / per) % 2; return (x < 1 ? x : 2 - x) * 100; }
+function cmbAngle(dt){ return 10 + cmbOsc(dt, 900) * .7; }
+function cmbVertLevel(dt){ return dt >= 1800 ? 0 : Math.round(100 * Math.sin(Math.PI * dt / 1800)); }
+function cmbFinishEv(v, note){
+  const k = pdEvents()[CMB.ev][0]; CMB.res[k] = v; CMB.pct[k] = measPct({pos:pdMe().pos, meas:CMB.res}, k); CMB.s.ph = 'done'; CMB.s.note = note || ''; render();
+}
+/* 40 */
+function cmbForty(){
+  const s = CMB.s, t = cmbNow();
+  if(s.ph === 'ready'){ s.ph = 'set'; s.goAt = t + RI(1200, 2600); render(); return; }
+  if(s.ph === 'set'){ s.fs++; s.ph = 'ready'; s.msg = s.fs >= 2 ? 'False start again. 0.05s penalty.' : 'False start! Reset and wait for GO.'; render(); return; }
+  if(s.ph === 'go'){ s.rt = (t - s.goT)/1000; s.ph = 'run'; s.t0 = t; s.taps = 1; render(); return; }
+  if(s.ph === 'run'){ s.taps++; const r = document.getElementById('cmbRunner'); if(r) r.style.left = (4 + s.taps/25*88) + '%';
+    if(s.taps >= 25){ const td = (t - s.t0)/1000, tps = 24/td, b = (COMBINE_BASE[pdMe().pos]||COMBINE_BASE.WR)[0];
+      const v = Math.round(clamp(b - cmbAth()*.06 + (s.rt - .25)*.45 - (tps - 7)*.05 + (s.fs >= 2 ? .05 : 0), b - .38, b + .45)*100)/100;
+      cmbFinishEv(v, 'Reaction '+s.rt.toFixed(2)+'s · '+tps.toFixed(1)+' taps/sec'); } }
+}
+/* vertical */
+function cmbVertDown(){ const s = CMB.s; if(s.ph !== 'ready') return; s.ph = 'hold'; s.t0 = cmbNow(); render(); }
+function cmbVertRelease(){ const s = CMB.s; if(s.ph !== 'hold') return; const lv = cmbVertLevel(cmbNow() - s.t0), b = (COMBINE_BASE[pdMe().pos]||COMBINE_BASE.WR)[1];
+  s.lv = lv; const v = Math.round((b + cmbAth()*1.4 + (lv/100 - .72)*15)*2)/2; cmbFinishEv(clamp(v, 18, 46), 'Released at '+lv+'% power'); }
+/* broad */
+function cmbBroad(){ const s = CMB.s, t = cmbNow();
+  if(s.ph === 'angle'){ s.ang = Math.round(cmbAngle(t - s.t0)); s.ph = 'power'; s.t1 = t; render(); return; }
+  if(s.ph === 'power'){ s.pow = Math.round(cmbOsc(t - s.t1, 750)); const aQ = clamp(1 - Math.abs(s.ang - 42)/40, 0, 1), q = aQ * s.pow/100, b = (COMBINE_BASE[pdMe().pos]||COMBINE_BASE.WR)[2];
+    cmbFinishEv(clamp(Math.round(b + cmbAth()*3 + (q - .62)*30), 85, 145), 'Angle '+s.ang+'° · power '+s.pow+'%'); } }
+/* 3-cone */
+function cmbCone(d){ const s = CMB.s, t = cmbNow();
+  if(s.ph === 'ready'){ s.ph = 'run'; s.t0 = t; s.ti = t; render(); return; }
+  if(s.ph !== 'run') return;
+  if(d !== s.seq[s.i]){ s.wrong++; const e = document.getElementById('cmbArrow'); if(e){ e.classList.remove('bad'); void e.offsetWidth; e.classList.add('bad'); } return; }
+  s.times.push((t - s.ti)/1000); s.ti = t; s.i++;
+  if(s.i >= s.seq.length){ const avg = s.times.reduce((a,b) => a+b, 0)/s.times.length, b = (COMBINE_BASE[pdMe().pos]||COMBINE_BASE.WR)[3];
+    cmbFinishEv(Math.round(clamp(b - cmbAth()*.08 + (avg - .55)*.8 + s.wrong*.04, b - .45, b + .6)*100)/100, 'Avg '+avg.toFixed(2)+'s per cut · '+s.wrong+' wrong'); return; }
+  const e = document.getElementById('cmbArrow'); if(e) e.textContent = CONE_DIRS[s.seq[s.i]];
+  const c = document.getElementById('cmbCount'); if(c) c.textContent = (s.i+1)+' / '+s.seq.length; }
+/* bench */
+function cmbBench(){ const s = CMB.s, t = cmbNow();
+  if(s.ph === 'ready'){ s.ph = 'run'; s.r0 = t; render(); return; }
+  if(s.ph !== 'run') return;
+  const f = clamp(1 - (t - s.r0)/s.per, 0, 1), r = 8 + f*42;
+  if(r >= 15 && r <= 22){ s.reps++; s.per = Math.max(420, s.per*.95); s.r0 = t; const e = document.getElementById('cmbReps'); if(e) e.textContent = s.reps; }
+  else cmbBenchMiss(); }
+function cmbBenchMiss(){ const s = CMB.s; s.miss++; s.r0 = cmbNow(); const e = document.getElementById('cmbMiss'); if(e) e.textContent = '✕'.repeat(s.miss);
+  if(s.miss >= 3){ const st = cmbAth(); cmbFinishEv(Math.max(4, s.reps + Math.round(st*2)), s.reps+' clean reps'); } }
 function cmbNext(){
-  CMB.last = null; CMB.taps = []; CMB.ev++;
+  CMB.ev++;
   if(CMB.ev >= pdEvents().length){
-    const me = pdMe(), m = Object.assign({}, CMB.res), pcts = Object.keys(m).map(k => measPct({pos:me.pos, meas:m}, k)).filter(x => x != null);
-    const avg = pcts.reduce((a,b) => a+b, 0) / Math.max(1, pcts.length), sh = Math.round((avg - 50)/8);
-    G.pd.comb = m; G.pd.combAvg = Math.round(avg); pdShift(sh); G.pd.hype = clamp(G.pd.hype + Math.round((avg - 50)/5), 0, 100);
-    if(m.forty != null) pdLog('Combine: '+m.forty.toFixed(2)+' forty. Average '+Math.round(avg)+'th percentile.');
+    const m = Object.assign({}, CMB.res), pcts = Object.values(CMB.pct).filter(x => x != null);
+    const avg = pcts.reduce((a,b) => a+b, 0) / Math.max(1, pcts.length), sh = Math.round((avg - 50)/6);
+    G.pd.comb = m; G.pd.combPct = Object.assign({}, CMB.pct); G.pd.combAvg = Math.round(avg); pdShift(sh); G.pd.hype = clamp(G.pd.hype + Math.round((avg - 50)/4), 0, 100);
+    if(avg >= 75) G.pd.interest = G.pd.interest.map(v => clamp(v + 3, 0, 100));
+    pdLog('Combine: '+(m.forty!=null?m.forty.toFixed(2)+' forty, ':'')+'average '+Math.round(avg)+'th percentile.'+(avg >= 80 ? ' Combine star.' : avg < 30 ? ' Rough day.' : ''));
     pdMove('Combine', 'Combine, avg '+Math.round(avg)+'th pct', (sh >= 0 ? '▲ ' : '▼ ')+Math.abs(sh));
     CMB = null; save(); closeModal(); return;
   }
-  CMB.zone = pdZone(); CMB.t0 = performance.now(); render();
+  cmbInitEv(); render();
 }
-function cmbSkip(){ if(!CMB) return; const me = pdMe(), b = COMBINE_BASE[me.pos] || COMBINE_BASE.WR, ev = pdEvents()[CMB.ev], k = {forty:0,vert:1,broad:2,cone:3,bench:4}[ev[0]];
-  CMB.res[ev[0]] = b[k]; CMB.last = {ev, v:b[k], qa:.5}; render(); }
+function cmbSkip(){ const k = pdEvents()[CMB.ev][0], b = COMBINE_BASE[pdMe().pos] || COMBINE_BASE.WR, i = {forty:0,vert:1,broad:2,cone:3,bench:4}[k]; G.pd.hype = clamp(G.pd.hype - 2, 0, 100); cmbFinishEv(b[i], 'Skipped. Scouts used your college numbers.'); }
+function cmbFmt(k, v){ return v == null ? '-' : k === 'forty' || k === 'cone' ? v.toFixed(2) : k === 'vert' ? v+'"' : k === 'broad' ? Math.floor(v/12)+'\''+(v%12)+'"' : v; }
 function pdCombineHTML(){
   if(!CMB) return '<p class="sub">Combine finished.</p>';
-  const evs = pdEvents(), ev = evs[CMB.ev], z = CMB.zone, fmt = (k, v) => v == null ? '-' : k === 'forty' || k === 'cone' ? v.toFixed(2) : k === 'vert' ? v+'"' : k === 'broad' ? Math.floor(v/12)+'\''+(v%12)+'"' : v;
-  let s = '<div class="sub" style="margin-bottom:6px">Event '+(CMB.ev+1)+' of '+evs.length+' · Fatigue '+G.pd.fat+(G.pd.fat >= 45 ? ': zone smaller' : ': zone normal')+'</div>';
-  s += '<div class="pc-h">'+ev[1]+'<em>tap '+(Math.min(CMB.taps.length+1, ev[2]))+' of '+ev[2]+': '+ev[3]+'</em></div>';
-  s += '<div class="cmb-meter"><div class="z" style="left:'+(z.c - z.w)+'%;width:'+(z.w*2)+'%"></div><div class="zp" style="left:'+(z.c - z.w/2)+'%;width:'+z.w+'%"></div><div class="zz" style="left:'+(z.c - z.w/6)+'%;width:'+(z.w/3)+'%"></div><div id="cmbMark" class="mk"></div></div>';
-  s += '<div class="sub" style="display:flex;justify-content:space-between;font-size:10px"><span>outer: ok</span><span>green: good · bright: perfect</span><span>miss: slow</span></div>';
-  if(CMB.last) s += '<div style="margin:8px 0;display:flex;gap:8px;align-items:center"><b class="disp" style="font-size:22px;color:var(--gold)">'+fmt(ev[0], CMB.last.v)+'</b><span class="sub">'+ev[1]+' · '+measPct({pos:pdMe().pos, meas:CMB.res}, ev[0])+'th percentile</span><button class="btn primary" style="margin-left:auto" onclick="cmbNext()">'+(CMB.ev+1 >= evs.length ? 'Finish combine' : 'Next event')+'</button></div>';
-  else s += '<div style="margin:8px 0;display:flex;gap:8px;align-items:center"><button class="btn primary big" style="padding:10px 34px" onclick="cmbTap()">TAP</button><span class="sub">Each perfect tap improves your number.</span><button class="btn tiny" style="margin-left:auto" onclick="cmbSkip()">Skip event (average)</button></div>';
-  s += '<div class="pd-res">'+evs.map(e => '<div><b class="disp">'+fmt(e[0], CMB.res[e[0]])+'</b><small>'+e[1].split(' ')[0]+'</small></div>').join('')+'</div>';
-  setTimeout(cmbKick, 30);
-  return s;
+  const evs = pdEvents(), ev = evs[CMB.ev], k = ev[0], s = CMB.s;
+  let h = '<div class="sub" style="margin-bottom:4px">Event '+(CMB.ev+1)+' of '+evs.length+' · Fatigue '+G.pd.fat+(G.pd.fat > 50 ? ' (slows you down)' : '')+'</div><div class="pc-h">'+ev[1]+'<em>'+ev[2]+'</em></div><div id="cmbStage" class="cmb-stage">';
+  if(k === 'forty'){
+    h += '<div class="cmb-track"><div class="ln" style="left:4%"></div><div class="ln" style="left:26%"></div><div class="ln" style="left:48%"></div><div class="ln" style="left:92%"></div><span style="left:25%">10</span><span style="left:47%">20</span><span style="left:90%">40</span><div id="cmbRunner" class="rn" style="left:'+(4 + (s.taps||0)/25*88)+'%"></div></div>';
+    h += '<div style="display:flex;gap:10px;align-items:center;margin-top:6px"><div id="cmbGo" class="cmb-go'+(s.ph==='go'?' on':'')+'">'+(s.ph==='ready'?'READY':s.ph==='set'?'SET...':s.ph==='go'?'GO!':s.ph==='run'?'RUN!':'DONE')+'</div><b id="cmbClock" class="disp" style="font-size:18px">'+(s.ph==='run'?'0.00s':'')+'</b>' +
+      (s.ph !== 'done' ? '<button class="btn primary big cmb-tap" onpointerdown="event.preventDefault();cmbForty()">'+(s.ph==='ready'?'GET SET':s.ph==='run'?'TAP TAP TAP':'GO')+'</button>' : '')+'</div>' + (s.msg && s.ph !== 'done' ? '<p class="sub" style="color:#ff8a8a">'+s.msg+'</p>' : '');
+  } else if(k === 'vert'){
+    const lv = s.ph === 'done' ? s.lv : 0;
+    h += '<div style="display:flex;gap:16px;align-items:flex-end"><div class="cmb-vbar"><div class="pk" style="bottom:88%"></div><div id="cmbBar" class="fill" style="height:'+lv+'%"></div>'+(s.ph==='done'?'<div class="mk" style="bottom:'+lv+'%"></div>':'')+'</div>' +
+      '<div><p class="sub" style="max-width:260px">Press and hold. The bar climbs, peaks, then drops. Let go at the very top. Holding too long means a weak jump.</p>' +
+      (s.ph !== 'done' ? '<button class="btn primary big cmb-tap" onpointerdown="event.preventDefault();cmbVertDown()" onpointerup="cmbVertRelease()" onpointerleave="cmbVertRelease()">'+(s.ph==='hold'?'LET GO AT THE TOP':'HOLD')+'</button>' : '')+'</div></div>';
+  } else if(k === 'broad'){
+    const ang = s.ang != null ? s.ang : 45, pw = s.pow != null ? s.pow : 0;
+    h += '<div style="display:flex;gap:14px;align-items:center"><svg viewBox="0 0 120 105" style="width:130px;height:110px"><path d="M20 100 L110 100 A90 90 0 0 0 20 10 Z" fill="rgba(0,0,0,.25)"/><path d="M20 100 L'+(20+90*Math.cos(34*Math.PI/180)).toFixed(1)+' '+(100-90*Math.sin(34*Math.PI/180)).toFixed(1)+' A90 90 0 0 0 '+(20+90*Math.cos(50*Math.PI/180)).toFixed(1)+' '+(100-90*Math.sin(50*Math.PI/180)).toFixed(1)+' Z" fill="rgba(127,224,161,.45)"/>' +
+      '<line id="cmbNeedle" x1="20" y1="100" x2="105" y2="100" stroke="#FFD447" stroke-width="3" transform="rotate('+(-ang)+' 20 100)"/></svg>' +
+      '<div style="flex:1"><div class="sub">Angle: sweet spot is the green wedge (around 42°)'+(s.ang!=null?' · locked <b style="color:var(--chalk)">'+s.ang+'°</b>':'')+'</div><div class="sub" style="margin-top:6px">Power'+(s.pow!=null?' · locked <b style="color:var(--chalk)">'+s.pow+'%</b>':'')+'</div><div class="cmb-pbar"><div id="cmbPow" style="width:'+pw+'%"></div></div>' +
+      (s.ph !== 'done' ? '<button class="btn primary big cmb-tap" style="margin-top:6px" onpointerdown="event.preventDefault();cmbBroad()">'+(s.ph==='angle'?'LOCK ANGLE':'LOCK POWER')+'</button>' : '')+'</div></div>';
+  } else if(k === 'cone'){
+    h += '<div style="display:flex;gap:14px;align-items:center"><div style="text-align:center"><div id="cmbArrow" class="cmb-arrow">'+(s.ph==='run'?CONE_DIRS[s.seq[s.i]]:s.ph==='done'?'✓':'?')+'</div><div class="sub"><span id="cmbCount">'+(s.ph==='run'?(s.i+1)+' / 8':'8 cuts')+'</span> · <b id="cmbClock">'+(s.ph==='run'?'0.00s':'')+'</b></div></div>' +
+      (s.ph === 'ready' ? '<button class="btn primary big cmb-tap" onpointerdown="event.preventDefault();cmbCone()">START</button>' : s.ph === 'run' ? '<div class="cmb-pad">'+[2,0,1,3].map(d => '<button onpointerdown="event.preventDefault();cmbCone('+d+')">'+CONE_DIRS[d]+'</button>').join('')+'</div>' : '')+'<p class="sub" style="max-width:200px">Tap the matching arrow fast. Wrong arrows cost time.</p></div>';
+  } else {
+    h += '<div style="display:flex;gap:14px;align-items:center"><svg viewBox="0 0 110 110" style="width:120px;height:120px"><circle cx="55" cy="55" r="18.5" fill="none" stroke="rgba(255,212,71,.5)" stroke-width="7"/><circle id="cmbRing" cx="55" cy="55" r="50" fill="none" stroke="#fff" stroke-width="2.5"/></svg>' +
+      '<div><div class="disp" style="font-size:26px;color:var(--gold)"><span id="cmbReps">'+(s.reps||0)+'</span> <small class="sub" style="font-size:11px">reps</small></div><div id="cmbMiss" style="color:#ff8a8a;font-weight:800">'+'✕'.repeat(s.miss||0)+'</div><p class="sub">Ring speeds up each rep. 3 misses ends the set.</p>' +
+      (s.ph !== 'done' ? '<button class="btn primary big cmb-tap" onpointerdown="event.preventDefault();cmbBench()">'+(s.ph==='ready'?'START':'PUSH')+'</button>' : '')+'</div></div>';
+  }
+  h += '</div>';
+  if(s.ph === 'done'){ const v = CMB.res[k], pc = CMB.pct[k];
+    h += '<div class="cmb-result"><b class="disp" style="color:'+(pc>=70?'#7fe0a1':pc>=40?'var(--gold)':'#ff8a8a')+'">'+cmbFmt(k, v)+'</b><span>'+pc+'th percentile<br><small class="sub">'+esc(s.note)+'</small></span><button class="btn primary" style="margin-left:auto" onclick="cmbNext()">'+(CMB.ev+1 >= evs.length ? 'Finish combine' : 'Next event')+'</button></div>';
+  } else h += '<div style="text-align:right;margin-top:4px"><button class="btn tiny" onclick="cmbSkip()">Skip event (avg, hype −2)</button></div>';
+  h += '<div class="pd-res">'+evs.map(e => { const pc = CMB.pct[e[0]]; return '<div'+(e[0]===k?' class="cur"':'')+'><b class="disp">'+cmbFmt(e[0], CMB.res[e[0]])+'</b><small>'+e[1].split(' ')[0]+(pc!=null?' · '+pc+'th':'')+'</small></div>'; }).join('')+'</div>';
+  setTimeout(cmbKick, 20);
+  return h;
 }
 function pdProDay(skip){
   const d = G.pd; if(d.proDay) return;
@@ -13517,10 +13582,11 @@ function pdHTML(){
   const wkN = ['Combine','Visits','Pro Day','Final'], cur = pdProject(), prev = d.mocks.length > 1 ? d.mocks[d.mocks.length-2] : d.mocks[0];
   const delta = prev ? Math.round((prev.ngl - cur.ngl)) : 0;
   let s = '<div class="fit-page"><div class="pd-wrap"><div class="pd-top"><b class="disp pmb-ttl">ROAD TO THE DRAFT</b><div class="pmb-steps">'+wkN.map((w,i) => '<button class="'+(d.wk===i+1?'on':d.wk>i+1?'dn':'')+'" disabled>Wk '+(i+1)+' '+w+'</button>').join('')+'<button class="'+(d.wk>4?'on':'dr')+'" disabled>Draft night</button></div>' +
-    (d.wk > 4 ? '<button class="btn tiny gold" style="margin-left:auto" onclick="beginDraftForReal()">Draft night</button>' : '<button class="btn tiny gold" style="margin-left:auto" '+(d.agent?'':'disabled')+' onclick="pdEndWeek()">End week</button>')+'</div>';
-  const face = '<img class="pk-face" src="'+faceURL(me.id, '#3A4A66', '#E8B84A', '')+'" alt="">';
+    '<span class="sub" style="margin-left:auto">Agent: <b style="color:var(--chalk)">'+(d.agent ? ({shark:'Shark',friend:'Family friend',big:'Big agency'})[d.agent] : 'none')+'</b></span>' +
+    (d.wk > 4 ? '<button class="btn tiny gold" onclick="beginDraftForReal()">Go to draft night</button>' : '<button class="btn tiny gold" '+(d.agent?'':'disabled')+' onclick="pdEndWeek()">End week</button>')+'</div>';
+  const face = '<img class="pk-face" src="'+faceURL(me.id, '#3A4A66', '#E8B84A', null)+'" alt="">';
   let L = '<div class="pc-g"><div class="pc-hd">'+face+'<div style="min-width:0"><div class="pk-nm disp" style="font-size:13.5px">'+esc(me.name.toUpperCase())+'</div><div class="sub">'+me.pos+' · '+esc(me.college.name)+' · '+me.age+'</div></div></div>' +
-    pcKV('Scout range', me.scoutLo+'-'+me.scoutHi, 'var(--gold)') + (d.agent ? pcKV('Agent', ({shark:'Shark',friend:'Family friend',big:'Big agency'})[d.agent]) : '') + pcKV('Projected', pdRd(cur.ngl)+' · #'+cur.ngl+(delta ? ' <span style="color:'+(delta>0?'#7fe0a1':'#ff8a8a')+'">'+(delta>0?'▲':'▼')+Math.abs(delta)+'</span>' : '')) +
+    pcKV('Scout range', me.scoutLo+'-'+me.scoutHi, 'var(--gold)') + pcKV('Projected', pdRd(cur.ngl)+' · #'+cur.ngl+(delta ? ' <span style="color:'+(delta>0?'#7fe0a1':'#ff8a8a')+'">'+(delta>0?'▲':'▼')+Math.abs(delta)+'</span>' : '')) +
     (d.comb ? pcKV('Combine', (d.comb.forty!=null?d.comb.forty.toFixed(2)+' 40 · ':'')+d.combAvg+'th pct') : '') + '</div>';
   L += '<div class="pc-g pc-bars">'+pcBar('Fatigue', d.fat, d.fat>=70?'#ff8a8a':'#F2A24A')+pcBar('Hype', d.hype, '#8fdcff')+pcBar('Red flags', d.flags*20, '#ff8a8a', d.flags)+'<div class="sub" style="font-size:9.5px">Fatigue 70+: injury risk at events.</div></div>';
   L += '<div class="pc-g flex"><div class="pc-h">Log</div><div class="pc-scroll">'+(d.log.length ? d.log.map(x => '<p class="sub" style="font-size:10px;margin-bottom:2px">'+esc(x)+'</p>').join('') : '<p class="sub" style="font-size:10px">Your story starts here.</p>')+'</div></div>';
@@ -13559,7 +13625,9 @@ function pmApplyOrigin(rook){
   if(o.trait === 'Iron man'){ rook.ironMan = true; rook.injProne = 1; }
   ensureSkills(rook);
   const mods = pmSkillMods(o), w = skW(rook); rook.skO = rook.skO.map((v,i) => v + mods[i]);
-  const wm = rook.skO.reduce((a,v,i) => a + v*w[i], 0); rook.skO = rook.skO.map(v => Math.round((v - wm)*10)/10);
+  const wm = rook.skO.reduce((a,v,i) => a + v*w[i], 0); rook.skO = rook.skO.map(v => v - wm);
+  const pts = o.pts || [0,0,0,0,0,0], pw = pts.reduce((a,v,i) => a + v*w[i], 0); rook.skO = rook.skO.map((v,i) => Math.round((v + pts[i] - pw)*10)/10);
+  rook.skP = null;
   if(G.pd && G.pd.comb) rook.meas = Object.assign({yr:G.year, combine:true}, G.pd.comb); else rook.meas = skMeasGen(rook);
   rook.rel = rook.rel || {coach:50, coaches:{}}; if(G.pd && G.pd.agent === 'friend') rook.rel.coach = clamp((rook.rel.coach||50) + 5, 0, 100);
   if(o.trait === 'Showman') G.fanApproval = clamp((G.fanApproval||50) + 5, 0, 100);
@@ -13570,9 +13638,19 @@ function pmApplyOrigin(rook){
   rook.history = (rook.history||[]); rook.history.unshift({y:G.year, k:'move', t:PM_BG[o.bg].n+' out of '+o.college.name, d:0});
 }
 /* jersey */
+const PM_NUMS = {QB:[[0,19]], RB:[[0,49]], WR:[[0,49],[80,89]], TE:[[0,49],[80,89]], OL:[[50,79]], DL:[[50,79],[90,99]], LB:[[0,59],[90,99]], CB:[[0,49]], S:[[0,49]], K:[[0,49],[90,99]], P:[[0,49],[90,99]], LS:[[0,59]]};
+function pmNumRange(pos){ const o = []; (PM_NUMS[pos] || [[0,99]]).forEach(r => { for(let n = r[0]; n <= r[1]; n++) o.push(n); }); return o; }
+function pmAssignNums(t){
+  const used = new Set(); t.roster.forEach(p => { if(p.num != null){ if(used.has(p.num) && p.id !== G.playerId) p.num = null; else used.add(p.num); } });
+  t.roster.slice().sort((a,b) => b.rating - a.rating).forEach(p => { if(p.num != null || p.id === G.playerId) return;
+    const opts = pmNumRange(p.pos).filter(n => !used.has(n)), pref = (JERSEY_RANGES[p.pos] || [1,99]), inPref = opts.filter(n => n >= pref[0] && n <= pref[1]);
+    const pool = inPref.length ? inPref : opts; if(!pool.length) return; const r = faceRng(p.id*7+3); p.num = pool[Math.floor(r()*pool.length)]; used.add(p.num); });
+}
 function pmJerseyHTML(){
   const me = mePlayer(), t = meT(); if(!me || !t) return '';
-  const r = JERSEY_RANGES[me.pos] || [1,99], nums = []; for(let n = r[0]; n <= r[1]; n++) nums.push(n);
+  pmAssignNums(t);
+  const nums = pmNumRange(me.pos);
+  if(me.num == null || t.roster.some(p => p !== me && p.num === me.num)){ const fr = nums.filter(n => !t.roster.some(p => p !== me && p.num === n)); me.num = fr.length ? fr[Math.floor(fr.length/3)] : nums[0]; }
   const own = {}; t.roster.forEach(p => { if(p !== me && p.num != null) own[p.num] = p; });
   const col = G.pmOrigin && G.pmOrigin.colNum;
   return '<div class="pc-h" style="margin-top:8px">Pick your number<em>greyed: taken · tap a taken number to ask the vet</em></div><div class="pm-nums">'+nums.map(n => { const o = own[n];
@@ -13583,43 +13661,56 @@ function pmPickNum(n){
   if(o){ if(G.pmNumAsked && G.pmNumAsked[n]){ G.pmNumMsg = o.name+' already said no.'; render(); return; }
     G.pmNumAsked = G.pmNumAsked || {}; G.pmNumAsked[n] = 1;
     const yes = Math.random() < (o.rating < me.rating ? .55 : .3);
-    if(yes){ const r = JERSEY_RANGES[o.pos] || [1,99]; let f = r[0]; while(t.roster.some(p => p.num === f) && f < r[1]) f++; o.num = f; me.num = n; G.pmNumMsg = o.name+' gave you #'+n+'. You owe him dinner.'; bumpRel(o, 'coach', 0); }
+    if(yes){ const free = pmNumRange(o.pos).filter(x => !t.roster.some(p => p.num === x)); o.num = free.length ? free[0] : o.num; me.num = n; G.pmNumMsg = o.name+' gave you #'+n+'. You owe him dinner.'; bumpRel(o, 'coach', 0); }
     else G.pmNumMsg = o.name+' said no. It\'s his number.';
   } else { me.num = n; G.pmNumMsg = '#'+n+' is yours.'; }
   save(); render();
 }
 /* ---------- season goals ---------- */
-const PM_STAT_BASE = {QB:['py',3600,'pass yds'], RB:['ry',850,'rush yds'], WR:['cy',800,'rec yds'], TE:['cy',550,'rec yds'], DL:['sk',6,'sacks'], LB:['tk',85,'tackles'], CB:['int',3,'INT'], S:['tk',70,'tackles'], OL:['pen',5,'penalties or fewer'], K:['fgm',24,'FG'], P:['pin',22,'inside 20'], LS:['gp',14,'games']};
+const PM_SB = {py:{QB:3600}, ptd:{QB:24}, ry:{QB:300, RB:850}, rtd:{RB:7, QB:3}, rec:{RB:40, WR:65, TE:45}, cy:{RB:300, WR:800, TE:550}, ctd:{RB:2, WR:6, TE:4},
+  tk:{DL:40, LB:85, CB:55, S:70}, sk:{DL:6, LB:3}, int:{LB:1, CB:3, S:2, DL:1}, ff:{DL:2, LB:2, CB:1, S:1}, dtd:{CB:1, S:1}, fgm:{K:24}, xpm:{K:35}, pu:{P:60}, pin:{P:22}};
 const PM_TIER = {safe:{n:'Safe', m:.7, tp:2, mor:3, fan:0}, solid:{n:'Solid', m:1, tp:4, mor:5, fan:3}, bold:{n:'Bold', m:1.3, tp:6, mor:6, fan:5}};
+function pmRoundT(v){ return v >= 400 ? Math.round(v/50)*50 : v >= 60 ? Math.round(v/5)*5 : Math.max(1, Math.round(v)); }
+function pmKeyRank(me, key){ const mine = (me.st && me.st[key]) || 0; let r = 1; G.teams.forEach(tt => tt.roster.forEach(q => { if(q !== me && q.pos === me.pos && q.st && (q.st[key]||0) > mine) r++; })); return r; }
 function pmGoalOpts(p){
-  const b = PM_STAT_BASE[p.pos] || PM_STAT_BASE.WR, sc = clamp((p.rating - 60)/15, .5, 1.4), inv = p.pos === 'OL';
-  const stat = t => { const tv = inv ? ({safe:8, solid:5, bold:3})[t] : Math.max(1, Math.round(b[1]*sc*PM_TIER[t].m / (b[1] >= 100 ? 50 : 1)) * (b[1] >= 100 ? 50 : 1)); return {slot:'stat', tier:t, key:b[0], target:tv, inv, label:(inv?'≤ ':'')+tv+' '+b[2]}; };
-  return { stat: ['safe','solid','bold'].map(stat),
-    role: [{slot:'role', tier:'safe', label:'Play in 12+ games'}, {slot:'role', tier:'solid', label:'Starter at season\'s end'}, {slot:'role', tier:'bold', label:'Top 5 in league: '+(b[2])}],
-    team: [{slot:'team', tier:'safe', label:'Team wins 7+'}, {slot:'team', tier:'solid', label:'Make the playoffs'}, {slot:'team', tier:'bold', label:'Win a playoff game'}] };
+  const sc = clamp((p.rating - 60)/15, .5, 1.4), out = {stat:[], role:[], team:[]};
+  (KS[p.pos] || KS.WR).forEach(k => { const base = PM_SB[k[0]] && PM_SB[k[0]][p.pos]; if(!base) return;
+    ['safe','solid','bold'].forEach(t => { const v = pmRoundT(base*sc*PM_TIER[t].m); out.stat.push({slot:'stat', tier:t, kind:'stat', key:k[0], target:v, label:v+' '+k[1]}); }); });
+  if(p.pos === 'OL'){ [['safe',8],['solid',5],['bold',3]].forEach(x => out.stat.push({slot:'stat', tier:x[0], kind:'pen', key:'pen', target:x[1], label:x[1]+' or fewer penalties'})); [['safe',12],['solid',15],['bold',17]].forEach(x => out.stat.push({slot:'stat', tier:x[0], kind:'gp', key:'gp', target:x[1], label:'Start '+x[1]+' games'})); }
+  const kk = (KS[p.pos] || KS.WR)[0];
+  out.role = [{tier:'safe', kind:'gp', target:12, label:'Play in 12+ games'}, {tier:'safe', kind:'morale', target:75, label:'Morale 75+ at season end'}, {tier:'solid', kind:'starter', label:'Starter at season\'s end'},
+    {tier:'solid', kind:'healthy', label:'No injuries all season'}, {tier:'solid', kind:'rank', key:kk[0], target:10, label:'Top 10 in league: '+kk[1]}, {tier:'bold', kind:'gp', target:17, label:'Play all 17 games'},
+    {tier:'bold', kind:'rank', key:kk[0], target:5, label:'Top 5 in league: '+kk[1]}, {tier:'bold', kind:'rank', key:kk[0], target:1, label:'Lead the league: '+kk[1]}].map(x => Object.assign({slot:'role'}, x));
+  out.team = [{tier:'safe', kind:'wins', target:7, label:'Team wins 7+'}, {tier:'safe', kind:'record', label:'Winning record'}, {tier:'solid', kind:'wins', target:10, label:'Team wins 10+'},
+    {tier:'solid', kind:'playoffs', label:'Make the playoffs'}, {tier:'bold', kind:'wins', target:12, label:'Team wins 12+'}, {tier:'bold', kind:'powin', label:'Win a playoff game'}, {tier:'bold', kind:'champ', label:'Win the championship'}].map(x => Object.assign({slot:'team'}, x));
+  return out;
 }
 function pmGoalsOpen(){ const me = mePlayer(); return me && G.mode === 'player' && (!G.pmGoals || G.pmGoals.year !== G.year) && ['preseason','cutdown','hub'].includes(G.phase) && (G.phase !== 'hub' || G.week <= 2); }
 let PMG = {stat:null, role:null, team:null};
-function pmGoalPick(slot, tier){ PMG[slot] = tier; render(); }
+function pmGoalPick(slot, i){ PMG[slot] = +i; render(); }
+function pmGoalDefault(list){ const i = list.findIndex(x => x.tier === 'solid'); return i < 0 ? 0 : i; }
 function pmGoalsLock(){
   const me = mePlayer(), op = pmGoalOpts(me);
-  G.pmGoals = {year:G.year, picks:['stat','role','team'].map(k => Object.assign({}, op[k].find(x => x.tier === (PMG[k] || 'solid')))), settled:false};
+  G.pmGoals = {year:G.year, picks:['stat','role','team'].map(k => Object.assign({}, op[k][Number.isInteger(PMG[k]) && PMG[k] >= 0 && PMG[k] < op[k].length ? PMG[k] : pmGoalDefault(op[k])])), settled:false};
   PMG = {stat:null, role:null, team:null}; save(); render();
 }
 function pmGoalProg(g, me){
-  const st = me.st || {}, t = meT();
-  if(g.slot === 'stat'){ const v = st[g.key]||0; return {v, done: g.inv ? (st.gp||0) >= 10 && v <= g.target : v >= g.target, pct: g.inv ? clamp(100 - v/g.target*50, 0, 100) : clamp(v/g.target*100, 0, 100), txt: v+''}; }
-  if(g.slot === 'role'){
-    if(g.tier === 'safe') return {v:st.gp||0, done:(st.gp||0) >= 12, pct:clamp((st.gp||0)/12*100,0,100), txt:(st.gp||0)+' gp'};
-    if(g.tier === 'solid'){ const s = playerIsStarter(t, me); return {v:s, done:s, pct:s?100:40, txt:s?'Starter':'Backup'}; }
-    const b = PM_STAT_BASE[me.pos] || PM_STAT_BASE.WR, mine = st[b[0]]||0; let rank = 1; G.teams.forEach(tt => tt.roster.forEach(q => { if(q !== me && q.pos === me.pos && q.st && (q.st[b[0]]||0) > mine) rank++; }));
-    return {v:rank, done:rank <= 5, pct:clamp(100 - (rank-1)*8, 0, 100), txt:'#'+rank};
+  const st = me.st || {}, t = meT(), gp = st.gp || 0;
+  switch(g.kind){
+    case 'stat': { const v = st[g.key]||0; return {done:v >= g.target, pct:clamp(v/g.target*100,0,100), txt:''+v}; }
+    case 'pen': { const v = st.pen||0; return {done:gp >= 10 && v <= g.target, pct:clamp(100 - v/Math.max(1,g.target)*50,0,100), txt:v+' pen'}; }
+    case 'gp': return {done:gp >= g.target, pct:clamp(gp/g.target*100,0,100), txt:gp+' gp'};
+    case 'morale': { const v = me.rel && me.rel.coach != null ? me.rel.coach : 50; return {done:v >= g.target, pct:clamp(v/g.target*100,0,100), txt:''+Math.round(v)}; }
+    case 'starter': { const s = playerIsStarter(t, me); return {done:s, pct:s?100:40, txt:s?'Starter':'Backup'}; }
+    case 'healthy': { const n = (me.history||[]).filter(e => e.k === 'inj' && e.y === G.year).length; return {done:n === 0 && G.phase !== 'preseason', pct:n?0:100, txt:n?n+' inj':'Healthy'}; }
+    case 'rank': { const r = pmKeyRank(me, g.key); return {done:r <= g.target && gp >= 6, pct:clamp(100 - (r - g.target)*8,0,100), txt:'#'+r}; }
+    case 'wins': return {done:t.w >= g.target, pct:clamp(t.w/g.target*100,0,100), txt:t.w+'-'+t.l};
+    case 'record': return {done:t.w > t.l && (t.w + t.l) >= 17, pct:clamp(t.w/9*100,0,100), txt:t.w+'-'+t.l};
+    case 'playoffs': { const i = !!(G.playoffs && G.playoffs.userIn); return {done:i, pct:i?100:clamp(t.w/10*100,0,95), txt:t.w+'-'+t.l}; }
+    case 'powin': { const P = G.playoffs, w = !!(P && P.userIn && ((P.r2||[]).some(m => m.a === G.userTeam || m.b === G.userTeam) || P.champion === G.userTeam)); return {done:w, pct:w?100:(P&&P.userIn?50:clamp(t.w/12*100,0,40)), txt:w?'Won':(P&&P.userIn)?'In':'-'}; }
+    case 'champ': { const c = !!(G.playoffs && G.playoffs.champion === G.userTeam); return {done:c, pct:c?100:(G.playoffs&&G.playoffs.userIn?50:clamp(t.w/13*100,0,30)), txt:c?'Champs':'-'}; }
   }
-  if(g.tier === 'safe') return {v:t.w, done:t.w >= 7, pct:clamp(t.w/7*100,0,100), txt:t.w+'-'+t.l};
-  const inPO = G.playoffs && G.playoffs.userIn;
-  if(g.tier === 'solid') return {v:inPO, done:!!inPO, pct:inPO?100:clamp(t.w/10*100,0,95), txt:t.w+'-'+t.l};
-  const won = G.playoffs && G.playoffs.userIn && ['r1','r2','r3'].some(r => (G.playoffs[r]||[]).some(m => m.done && m.w === G.userTeam)) || (G.playoffs && G.playoffs.r2 && G.playoffs.r2.some(m => m.a === G.userTeam || m.b === G.userTeam));
-  return {v:won, done:!!won, pct:won?100:inPO?50:clamp(t.w/12*100,0,40), txt:won?'Won':inPO?'In':'-'};
+  return {done:false, pct:0, txt:'-'};
 }
 function pmGoalsSettle(){
   const g = G.pmGoals, me = mePlayer(); if(!g || g.settled || g.year !== G.year || !me) return;
@@ -13636,12 +13727,13 @@ function pmGoalsSettle(){
 function pmGoalsBox(me){
   if(pmGoalsOpen()){
     const op = pmGoalOpts(me);
-    return pcBox(G.year+' season goals', 'pick a level for each', ['stat','role','team'].map(k => '<div class="pm-gopt"><span>'+({stat:'Stat',role:'Role',team:'Team'})[k]+'</span>'+op[k].map(x => '<button class="'+((PMG[k]||'solid')===x.tier?'on':'')+' '+x.tier+'" onclick="pmGoalPick(\''+k+'\',\''+x.tier+'\')"><b>'+PM_TIER[x.tier].n+'</b>'+esc(x.label)+'</button>').join('')+'</div>').join('') +
-      '<div style="display:flex;align-items:center;gap:6px;margin-top:4px"><span class="sub" style="font-size:9.5px">Safe +2 pts · Solid +4 pts, fans · Bold +6 pts, +1 potential, miss costs morale</span><button class="btn tiny gold" style="margin-left:auto" onclick="pmGoalsLock()">Lock goals</button></div>', 'flex');
+    return pcBox(G.year+' season goals', '<button class="btn tiny gold" style="padding:1px 8px" onclick="pmGoalsLock()">Lock goals</button>', '<div class="pc-scroll">'+['stat','role','team'].map(k => { const sel = Number.isInteger(PMG[k]) && PMG[k] >= 0 && PMG[k] < op[k].length ? PMG[k] : pmGoalDefault(op[k]);
+      return '<div class="pm-gsel"><span>'+({stat:'Stat',role:'Role',team:'Team'})[k]+'</span><select class="fselect" onchange="pmGoalPick(\''+k+'\',this.value)">'+op[k].map((x,i) => '<option value="'+i+'"'+(i===sel?' selected':'')+'>'+PM_TIER[x.tier].n+' · '+esc(x.label)+'</option>').join('')+'</select></div>'; }).join('') +
+      '<p class="sub" style="font-size:9.5px">Safe +2 pts · Solid +4 pts, fans · Bold +6 pts, +1 potential, miss −3 morale</p></div>', 'flex');
   }
   const g = G.pmGoals;
-  if(!g) return pcBox('Season goals', '', '<p class="sub" style="font-size:10.5px">Goals are set at training camp each year.</p>');
-  if(g.settled) return pcBox(g.year+' goals · final', g.reward ? '+'+g.reward.tp+' pts' : '', g.results.map(r => '<div class="pk-kv"><span>'+esc(r.label)+'</span><b style="color:'+(r.done?'#7fe0a1':'#ff8a8a')+'">'+(r.done?'Met':'Missed')+'</b></div>').join(''), 'flex');
+  if(!g) return pcBox('Season goals', '', '<p class="sub" style="font-size:10.5px">Goals are set at training camp each year.</p>', 'flex');
+  if(g.settled) return pcBox(g.year+' goals · final', g.reward ? '+'+g.reward.tp+' pts' : '', '<div class="pc-scroll">'+g.results.map(r => '<div class="pk-kv"><span>'+esc(r.label)+'</span><b style="color:'+(r.done?'#7fe0a1':'#ff8a8a')+'">'+(r.done?'Met':'Missed')+'</b></div>').join('')+'</div>', 'flex');
   return pcBox(g.year+' season goals', G.pmOrigin ? 'goal: '+PM_GOALS[G.pmOrigin.goal].toLowerCase() : '', '<div class="pc-scroll">'+g.picks.map(x => { const pr = pmGoalProg(x, me);
     return '<div class="pm-goal"><span>'+esc(x.label)+' <small class="sub">'+PM_TIER[x.tier].n+'</small></span><b style="color:'+(pr.done?'#7fe0a1':'var(--chalk)')+'">'+pr.txt+'</b><i><u style="width:'+pr.pct+'%;background:'+(pr.done?'#7fe0a1':'var(--gold)')+'"></u></i></div>'; }).join('')+'</div>', 'flex');
 }
@@ -13663,9 +13755,11 @@ function pmHubHTML(myP, t, decision){
   let top;
   if(decision) top = pcBox('Decision', '', '<div class="pc-scroll">'+decision+'</div>', 'flex');
   else {
-    const g = G.phase === 'hub' ? userGame() : G.phase === 'playoffs' ? playoffUserGame() : null;
+    const pre = G.phase === 'preseason' && G.preOpps && G.preWeek <= 3;
+    let g = G.phase === 'hub' ? userGame() : G.phase === 'playoffs' ? playoffUserGame() : null;
+    if(pre){ const oi = G.preOpps[G.preWeek-1], hm = G.preWeek !== 2; g = hm ? {a:G.userTeam, b:oi} : {a:oi, b:G.userTeam}; }
     const opp = g ? G.teams[g.a === G.userTeam ? g.b : g.a] : null;
-    const btns = '<div class="pc-acts2">'+(G.phase === 'hub' && userGame() ? '<button class="btn tiny gold" onclick="playWeek()">Play Game</button>' : G.phase === 'playoffs' && playoffUserGame() ? '<button class="btn tiny gold" onclick="playPlayoffGame()">Play Game</button>' : '') +
+    const btns = '<div class="pc-acts2">'+(pre ? '<button class="btn tiny gold" onclick="playPre()">Play Game</button>' : G.phase === 'hub' && userGame() ? '<button class="btn tiny gold" onclick="playWeek()">Play Game</button>' : G.phase === 'playoffs' && playoffUserGame() ? '<button class="btn tiny gold" onclick="playPlayoffGame()">Play Game</button>' : '') +
       '<button class="btn tiny" onclick="playerAdvance()">Advance</button>'+noEmo(trainBtnHTML(myP) + recoveryBtnHTML(myP) + moraleBtnHTML(myP))+'</div>';
     let wk = '';
     if(G.phase === 'hub' && G.schedule){
@@ -13673,13 +13767,17 @@ function pmHubHTML(myP, t, decision){
       const gameDow = (weekDate(G.year, G.week).getDay()+6)%7, n = G.playerWeekPlan.filter(x => x === 'practice').length;
       wk = '<div class="pm-days">'+PL_DN.map((d,i) => { if(i === gameDow) return '<div class="gm"><small>'+d+'</small><b>GAME</b></div>'; if(i >= 5) return '<div class="na"><small>'+d+'</small><b>-</b></div>';
         const v = G.playerWeekPlan[i]; return '<button class="'+(v||'off')+'" onclick="cyclePlanDay('+i+')"><small>'+d+'</small><b>'+(v==='practice'?'Practice':v==='rest'?'Rest':'Off')+'</b></button>'; }).join('')+'</div>' +
-        '<div class="sub" style="font-size:9.5px;margin:3px 0">Tap a day. '+n+' practice'+(n!==1?'s':'')+(G.practiceAccum?' · '+G.practiceAccum+' banked':'')+'. Every 2 earn 1 train pt.</div>';
+        '';
+      G.__pmPrN = n;
     } else wk = '<p class="sub" style="font-size:10.5px;margin:3px 0">'+({offseason:'Offseason. Camp opens soon.', preseason:'Preseason. Earn your spot.', cutdown:'Cut day. Fingers crossed.', playoffs:'Playoffs.', tag:'Tag window.', fa:'Free agency.', draft:'Draft.'})[G.phase]+' '+(G.trainPts||0)+' train pts.</p>';
-    top = pcBox(g && opp ? (G.phase==='playoffs'?'Playoffs':'Week '+G.week)+' · '+(g.a===G.userTeam?'vs ':'@ ')+esc(opp.city) : 'This week', opp ? opp.w+'-'+opp.l : '', wk + btns);
+    if(pre) wk = '<p class="sub" style="font-size:10.5px;margin:3px 0">Preseason game '+G.preWeek+' of 3. Backups play a lot. Good games can raise your OVR and win over coaches.'+(G.pmPreNote?' Last game: '+esc(G.pmPreNote):'')+'</p>';
+    if(G.phase === 'hub' && G.schedule) wk += '<div class="sub" style="font-size:9px;margin:2px 0">'+(G.__pmPrN||0)+' practice'+((G.__pmPrN||0)!==1?'s':'')+(G.practiceAccum?' · '+G.practiceAccum+' banked':'')+' · every 2 earn 1 train pt</div>';
+    top = pcBox(g && opp ? (pre?'Preseason '+G.preWeek:G.phase==='playoffs'?'Playoffs':'Week '+G.week)+' · '+(g.a===G.userTeam?'vs ':'@ ')+esc(opp.city) : 'This week', opp ? opp.w+'-'+opp.l : '', wk + btns);
   }
   const st = myP.st || blankStats(), KSP = ksOf(myP), stv = (o,k) => k === 'puy' ? (o.pu ? Math.round((o.puy||0)/o.pu*10)/10 : 0) : (o[k]||0);
   const tiles = pcBox(G.year+' season', (st.gp||0)+' games', '<div class="pc-tiles">'+KSP.map(k => '<div><b class="disp">'+stv(st,k[0])+'</b><span>'+(k[0]==='puy'?'avg':k[1])+'</span></div>').join('')+'</div>');
-  const M = top + tiles + pmGoalsBox(myP);
+  const car0 = Object.assign(blankStats(), myP.cst||{}); Object.keys(st).forEach(k => car0[k] = (car0[k]||0) + (st[k]||0));
+  const yrs = (myP.seasonLog||[]).length + (st.gp ? 1 : 0);
   /* right: games */
   let rows = '';
   if(G.schedule) G.schedule.forEach((wkG, w) => { const gm = wkG.find(x => x.a===G.userTeam || x.b===G.userTeam); if(!gm) return;
@@ -13691,9 +13789,58 @@ function pmHubHTML(myP, t, decision){
   const games = pcBox('Games', 'played and upcoming', '<div class="pc-scroll" id="pmGames"><table class="tbl pc-tbl" style="width:100%"><tr><th>Wk</th><th>Opp</th><th>Score</th><th>Your line</th></tr>'+(rows||'<tr><td colspan="4" class="sub">Schedule comes out after camp.</td></tr>')+'</table></div>', 'flex');
   const earn = (G.playerEarnings||[]).reduce((a,e) => a + (e.amt||e.salary||0), 0) || (myP.seasonLog||[]).reduce((a,y) => a + (y.salary||0), 0);
   const aw = noEmo(awardBadgesHTML(myP)).replace(/<[^>]+>/g,'|').split('|').map(x => x.trim()).filter(x => x && x !== '·');
-  const car = pcBox('Career', '', pcKV('Earnings', money(Math.round(earn*10)/10)) + pcKV('Awards', aw.length ? aw.length+' · '+esc(aw[0]) : 'None yet'));
+  const car = pcBox('Career', yrs+' season'+(yrs!==1?'s':'')+' · '+(car0.gp||0)+' games', '<div class="pc-tiles sm">'+KSP.map(k => '<div><b class="disp">'+stv(car0,k[0])+'</b><span>'+(k[0]==='puy'?'avg':k[1])+'</span></div>').join('')+'</div>' + pcKV('Earnings · Awards', money(Math.round(earn*10)/10)+' · '+(aw.length ? aw.length+' ('+esc(aw[0])+')' : 'none')));
+  const M = top + pmGoalsBox(myP) + car;
   setTimeout(() => { const el = document.getElementById('pmGames'), r = el && el.querySelector('.pd-me'); if(r) el.scrollTop = Math.max(0, r.offsetTop - 60); }, 0);
-  return '<div class="fit-page"><div class="pm-hub"><div class="pc-col">'+L+'</div><div class="pc-col">'+M+'</div><div class="pc-col">'+games+car+'</div></div></div>';
+  return '<div class="fit-page"><div class="pm-hub"><div class="pc-col">'+L+'</div><div class="pc-col">'+M+'</div><div class="pc-col">'+tiles+games+'</div></div></div>';
+}
+/* ---------- undrafted: pick your camp ---------- */
+function pmUdfaOffers(pr){
+  const d = G.pd || {interest:G.teams.map(() => 40)}, mid = (pr.scoutLo + pr.scoutHi)/2;
+  let list = G.teams.filter(t => t.roster.length < LIMIT_OFF + 6).map(t => { const ahead = t.roster.filter(p => p.pos === pr.pos && p.rating >= mid).length, need = teamNeed(t) === pr.pos;
+    return {ti:t.idx, sc:d.interest[t.idx] + (need ? 15 : 0) - ahead*4 + RI(-8, 8), ahead, need}; }).sort((a,b) => b.sc - a.sc).slice(0, RI(3, 5));
+  if(!list.length) list = [{ti:RI(0, G.teams.length-1), sc:40, ahead:3, need:false}];
+  return list.map(o => Object.assign(o, {bonus: Math.round(clamp(5 + (o.sc - 30)*.5, 5, 40)), odds: o.ahead <= 1 ? 'Good' : o.ahead <= 3 ? 'Fair' : 'Long shot'}));
+}
+function pmUdfaHTML(){
+  const pr = pdMe(), offers = G.pmUdfa || [];
+  let s = '<div class="fit-page"><div class="pc-g flex" style="flex:1"><div class="pc-h" style="font-size:14px">Undrafted<em>'+offers.length+' teams want you in camp</em></div><p class="sub" style="font-size:11px;margin-bottom:6px">Nobody called your name. The phone is ringing now. Pick where you have the best shot.</p><div class="pc-scroll"><table class="tbl pc-tbl" style="width:100%"><tr><th>Team</th><th>Record</th><th>Need</th><th>'+(pr?pr.pos:'')+'s ahead</th><th>Roster odds</th><th>Bonus</th><th></th></tr>';
+  offers.forEach((o,i) => { const t = G.teams[o.ti];
+    s += '<tr><td><b>'+esc(t.city+' '+t.name)+'</b>'+(G.pmOrigin && G.pmOrigin.home.city === t.city ? ' <small style="color:var(--gold)">hometown</small>' : '')+'</td><td>'+t.w+'-'+t.l+'</td><td>'+(o.need?'<b style="color:#7fe0a1">Yes</b>':'-')+'</td><td>'+o.ahead+'</td><td style="color:'+(o.odds==='Good'?'#7fe0a1':o.odds==='Fair'?'var(--gold)':'#ff8a8a')+'">'+o.odds+'</td><td>$'+o.bonus+'K</td><td><button class="btn tiny gold" onclick="pmSignUdfa('+i+')">Sign</button></td></tr>'; });
+  return s + '</table></div></div></div>';
+}
+function pmSignUdfa(i){
+  const o = (G.pmUdfa||[])[i], stillMine = G.draftPool.find(pr => pr.id === G.myProspectId); if(!o || !stillMine) return;
+  G.draftPool.splice(G.draftPool.indexOf(stillMine), 1);
+  const t = G.teams[o.ti];
+  const rook = makePlayer(stillMine.pos, stillMine.trueRating, stillMine.age, 1, stillMine.spot);
+  rook.name = stillMine.name; rook.home = stillMine.home; rook.college = stillMine.college; rook.hgt = stillMine.hgt;
+  rook.salary = ROOKIE_SALARY[3].min; rook.pot = stillMine.pot; rook.ceiling = Math.max(rook.rating, stillMine.pot||rook.rating);
+  rook.history = [{y:G.year, k:'move', t:'Signed as an undrafted free agent by '+t.city+' ($'+o.bonus+'K bonus)', d:0}];
+  t.roster.push(rook);
+  G.userTeam = t.idx; G.cash = (t.market||3) * 8; G.playerId = rook.id;
+  G.playerDraftReveal = { team: t.idx, round: 0, pickNum: 0, undrafted: true };
+  G.playerEarnings = G.playerEarnings || []; 
+  try { pmApplyOrigin(rook); } catch(e){ console.error('origin', e); }
+  G.pmUdfa = null; save(); render();
+}
+/* ---------- preseason reps ---------- */
+function pmPreBoost(){
+  const me = mePlayer(); if(!me || me.injWeeks > 0) return;
+  me.rel = me.rel || {coach:50, coaches:{}};
+  const ch = .3 + ((me.form||80) >= 85 ? .12 : 0) + (me.age <= 24 ? .08 : 0);
+  if(Math.random() < ch && me.rating < (me.ceiling||99)){ me.rating++; logEv(me, 'dev', 'Strong preseason game', 1); G.pmPreNote = 'Strong game. +1 OVR and the coaches noticed.'; me.rel.coach = clamp((me.rel.coach||50) + 3, 0, 100); }
+  else { G.pmPreNote = 'Solid reps. Keep stacking days.'; me.rel.coach = clamp((me.rel.coach||50) + 1, 0, 100); }
+}
+/* ---------- read-only pages in player mode ---------- */
+const RO_OK = /setTab|Tab\(|[Ff]ilter|[Ss]ort|openModal\('(player|team|coach|staffview|prospect)|closePage|goToHub|navTo|openPage|wh[A-Z]|posDD|view|View|show|Show|toggle|page|Page|closeModal/;
+function roLock(){
+  if(!G || G.mode !== 'player' || !['staff','front'].includes(G.activePage)) return;
+  document.querySelectorAll('.ro-page button, .ro-page select, .ro-page input').forEach(el => {
+    const oc = (el.getAttribute('onclick')||'') + (el.getAttribute('onchange')||'');
+    if(el.closest('.lt-tabs,.navbar,.filterbar') || RO_OK.test(oc)) return;
+    el.disabled = true; el.classList.add('ro-off'); el.title = 'Read only in player mode';
+  });
 }
 
 function newPlayerCareer(position, org){
@@ -13742,12 +13889,12 @@ function newPlayerCareer(position, org){
   G.draftPool = generateDraftPool();
   const o = org || (function(){ pmNewBuilder(); const x = PMB; PMB = null; x.pos = position; x.spot = pickSpot(position); return x; })();
   const bg = PM_BG[o.bg] || PM_BG.sleeper;
-  const myTrue = RI(bg.lo, bg.hi), spread = Math.max(2, bg.spread + RI(-1, 2));
+  const myTrue = clamp(RI(bg.lo, bg.hi) + Math.round(pmPtsOVR(o.pts ? o : Object.assign({pts:[0,0,0,0,0,0]}, o))), 45, 95), spread = Math.max(2, bg.spread + RI(-1, 2)), myAge = o.age || 22, agePen = o.bg === 'bloomer' ? 0 : (myAge - 21)*2;
   G.myProspectId = G.nextId++;
   G.draftPool.push({
-    id: G.myProspectId, name: o.first+' '+o.last, pos: o.pos, spot: o.spot, age: o.bg === 'bloomer' ? RI(23,24) : RI(21,22),
+    id: G.myProspectId, name: o.first+' '+o.last, pos: o.pos, spot: o.spot, age: myAge,
     scheme: 'any', trueRating: myTrue, scoutLo: clamp(myTrue+RI(-3,3)-spread,45,99), scoutHi: clamp(myTrue+RI(-3,3)+spread,50,99), spread,
-    home: o.home, college: o.college, hgt: o.hgt, isMe: true, pot: clamp(myTrue + RI(bg.pot[0], bg.pot[1]), myTrue, 99), style: o.style,
+    home: o.home, college: o.college, hgt: o.hgt, isMe: true, pot: clamp(myTrue + RI(bg.pot[0], bg.pot[1]) - agePen, myTrue, 99), style: o.style,
     work: o.bg === 'walkon' ? 'High' : 'Average', med: 'Clean', traits: [o.trait], mediaMid: clamp(myTrue + Math.round((bg.hype - 50)/5), 45, 99)
   });
   G.pmOrigin = o;
@@ -13842,20 +13989,8 @@ function advanceDraftPointerPlayerMode(){
   // draft's over — if "You" never got picked, this is a real UDFA (undrafted free agent), same as real football
   const stillMine = G.draftPool.find(pr => pr.id === G.myProspectId);
   if(stillMine){
-    const idx = G.draftPool.indexOf(stillMine);
-    G.draftPool.splice(idx,1);
-    const room = G.teams.filter(t => t.roster.length < LIMIT_OFF).sort((a,b) => capRoom(b)-capRoom(a));
-    const t = room[0] || G.teams[RI(0,15)];
-    const rook = makePlayer(stillMine.pos, stillMine.trueRating, stillMine.age, 1, stillMine.spot);
-    rook.name = stillMine.name; rook.home = stillMine.home; rook.college = stillMine.college; rook.hgt = stillMine.hgt;
-    rook.salary = ROOKIE_SALARY[3].min; // UDFA money — bottom of the rookie scale
-    rook.history = [{y:G.year, k:'move', t:'Signed as an undrafted free agent by '+t.city, d:0}];
-    t.roster.push(rook);
-    G.userTeam = t.idx;
-    G.cash = (t.market||3) * 8;
-    G.playerId = rook.id;
-    G.playerDraftReveal = { team: t.idx, round: 0, pickNum: 0, undrafted: true };
-    try { rook.pot = stillMine.pot; rook.ceiling = Math.max(rook.rating, stillMine.pot||rook.rating); pmApplyOrigin(rook); } catch(e){ console.error('origin', e); }
+    G.pmUdfa = pmUdfaOffers(stillMine);
+    G.playerDraftReveal = { team: null, round: 0, pickNum: 0, undrafted: true, pending: true };
     save(); render();
   }
 }
@@ -13980,7 +14115,7 @@ function playerAdvance(){
     case 'tag': playerHandleTag(); break;
     case 'fa': ownerHandleFA(); break;
     case 'draft': simulateRestOfDraft(); finishDraft(); simOTAs(); runCamp(); break;
-    case 'preseason': ownerHandlePreseason(); break;
+    case 'preseason': if(G.mode === 'player' && G.preWeek <= 3) simPre(); else ownerHandlePreseason(); break;
     case 'cutdown': retryCutdown(); break;
     case 'hub': ownerHandleWeek(); break;
     case 'playoffs': ownerHandlePlayoffs(); break;
@@ -14016,10 +14151,11 @@ function playerDashboardHTML(){
     s += '<div class="panel" style="text-align:center"><button class="btn primary big" onclick="beginDraftForReal()">Enter the Draft →</button></div>';
     return s;
   }
+  if(G.playerDraftReveal && G.playerDraftReveal.pending) return pmUdfaHTML();
   if(G.playerDraftReveal){
     const t = G.teams[G.playerDraftReveal.team];
     const revealText = G.playerDraftReveal.undrafted
-      ? '<div class="hd disp" style="font-size:20px;color:var(--gold)">Undrafted</div><p style="margin:10px 0">Nobody called your name — but <b style="color:var(--gold)">'+esc(t.city+' '+t.name)+'</b> signed you as a free agent. Time to prove them wrong.</p>'
+      ? '<div class="hd disp" style="font-size:20px;color:var(--gold)">Undrafted</div><p style="margin:10px 0">Nobody called your name. But <b style="color:var(--gold)">'+esc(t.city+' '+t.name)+'</b> signed you as a free agent. Time to prove them wrong.</p>'
       : '<div class="hd disp" style="font-size:20px;color:var(--gold)">You\'re Drafted!</div><p style="margin:10px 0">Round '+G.playerDraftReveal.round+', pick '+G.playerDraftReveal.pickNum+' overall — <b style="color:var(--gold)">'+esc(t.city+' '+t.name)+'</b></p>';
     const pjMe = mePlayer(), pjFin = G.pd && G.pd.mocks.length ? G.pd.mocks[G.pd.mocks.length-1] : null;
     return '<div class="fit-page"><div class="pc-g flex" style="flex:1;text-align:center">' + revealText + (pjFin && !G.playerDraftReveal.undrafted ? '<p class="sub">Final mocks had you at '+pdRd(pjFin.ngl)+', #'+pjFin.ngl+'.</p>' : '') +
