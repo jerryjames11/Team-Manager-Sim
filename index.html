@@ -13774,7 +13774,7 @@ function pmHubHTML(myP, t, decision){
       if(!G.playerWeekPlan) G.playerWeekPlan = [null,null,null,null,null];
       const gameDow = (weekDate(G.year, G.week).getDay()+6)%7, n = G.playerWeekPlan.filter(x => x === 'practice').length;
       wk = '<div class="pm-days">'+PL_DN.map((d,i) => { if(i === gameDow) return '<div class="gm"><small>'+d+'</small><b>GAME</b></div>'; if(i >= 5) return '<div class="na"><small>'+d+'</small><b>-</b></div>';
-        const v = G.playerWeekPlan[i]; return '<button class="'+(v||'off')+'" onclick="cyclePlanDay('+i+')"><small>'+d+'</small><b>'+(v==='practice'?'Practice':v==='rest'?'Rest':'Off')+'</b></button>'; }).join('')+'</div>' +
+        const v = G.playerWeekPlan[i]; return '<button class="d-'+(v||'off')+'" onclick="cyclePlanDay('+i+')"><small>'+d+'</small><b>'+(v==='practice'?'Practice':v==='rest'?'Rest':'Off')+'</b></button>'; }).join('')+'</div>' +
         '';
       G.__pmPrN = n;
     } else wk = '<p class="sub" style="font-size:10.5px;margin:3px 0">'+({offseason:'Offseason. Camp opens soon.', preseason:'Preseason. Earn your spot.', cutdown:'Cut day. Fingers crossed.', playoffs:'Playoffs.', tag:'Tag window.', fa:'Free agency.', draft:'Draft.'})[G.phase]+' '+(G.trainPts||0)+' train pts.</p>';
