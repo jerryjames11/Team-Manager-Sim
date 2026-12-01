@@ -1121,6 +1121,10 @@ table.tbl.lt-tbl td,table.tbl.lt-tbl th{padding:3px 4px}
 .pd-res div.cur{border-color:var(--gold)}
 .ro-note{font:700 10px Inter,sans-serif;color:var(--gold);text-align:right;margin:0 6px -2px}.ro-off{opacity:.45!important;cursor:not-allowed!important}
 .pm-go{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.pm-go-t{font-size:10.5px;line-height:1.35;margin-bottom:5px}.pm-go .btn{align-self:flex-start}
+.qb-act{flex:1;padding:5px 6px!important}.qb-num{display:inline-block;min-width:16px;text-align:center;background:#17150E;color:#F0EBDA;border-radius:4px;font-size:11px;margin-right:3px}
+.qb-aud{display:flex;flex-direction:column;gap:3px}.qb-aud-row{display:flex;flex-wrap:wrap;gap:3px;align-items:center}.qb-aud-row>span{font:700 9.5px Inter,sans-serif;color:var(--gold);width:40px;text-transform:uppercase}.qb-aud-row button{border:1px solid var(--line);border-radius:7px;background:rgba(255,255,255,.07);color:var(--chalk);font:700 10.5px Inter,sans-serif;padding:4px 8px;cursor:pointer}.qb-aud-row button.on{border-color:var(--gold);color:var(--gold)}
+.gd .qblive{gap:4px;max-height:100%;overflow-y:auto;grid-column:1/-1}.gd .qbtarget{padding:3px 7px;display:grid;grid-template-columns:minmax(0,1.3fr) 1fr;gap:6px;align-items:center}.gd .qbtarget-name{font-size:11px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gd .qbtarget-name small{font-size:9.5px}.gd .qbopenbar{height:12px}.gd .qbopenpct{font-size:9px}.gd .qbclock{font-size:20px}
+.qb-aud{grid-column:1/-1;max-height:100%;overflow-y:auto;color:#17150E}.qb-aud .sub{color:#41506B!important}.qb-aud-row>span{color:#8a6a12!important}.qb-aud-row button{background:#F0EBDA!important;border-color:#00000022!important;color:#17150E!important;padding:3px 7px!important;font-size:10px!important}.qb-aud-row button.on{border-color:#8a6a12!important;box-shadow:inset 0 0 0 1px #8a6a12}.qb-aud .btn.tiny{background:#17150E;color:#F0EBDA}
 .icw{white-space:inherit}.i{width:1.05em;height:1.05em;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:inline-block;vertical-align:-.17em;flex:0 0 auto;overflow:visible}
 .dd-pop.wh{padding:0;width:270px;height:200px;max-height:none;overflow:hidden}
 .wh-band{position:absolute;left:5px;right:5px;top:5px;height:32px;border:1.5px solid var(--gold);border-radius:8px;background:rgba(255,212,71,.08);pointer-events:none;z-index:2}
@@ -8416,7 +8420,7 @@ function animatePlay(res, cb){
   const sackLike = res.type==='sack' || (res.type==='fumble' && !playIsRun);
   const isPassBall = !playIsRun && !sackLike; // the ball actually leaves the QB's hand
   const rawDepth = {sp:6, sc:4, mp:13, pa:18, dp:27, ms:7, fv:24, hm:45}[res.oc] || 8;
-  const depth = res.type==='pass' ? Math.min(rawDepth, res.yards) : rawDepth;
+  const depth = res.airDepth != null ? res.airDepth : res.type==='pass' ? Math.min(rawDepth, res.yards) : rawDepth;
   const dpx = depth * PXY;
   const meanAir = PASS_PARAMS[res.oc] ? PASS_PARAMS[res.oc].mean : 8;
   const endYard = clamp(GM.spot + (res.type==='inc' ? Math.round(meanAir) : res.yards), 2, 100);
@@ -8458,7 +8462,8 @@ function animatePlay(res, cb){
   let target = null;
   if(isPassBall){
     if(res.tgtKey==='w1'||res.tgtKey==='w2'){ target = res.tgtKey==='w1' ? WRT : WRB; yAir = CYf(target.y0i + (mid-target.y0i)*.2 + gauss()*18); }
-    else if(res.oc==='sc'){ target = RB; xAir = CXf(x0 - 10); yAir = CYf(mid + (Math.random()<.5?-1:1)*R(70,130)); }
+    else if(res.oc==='sc' && (!res.target || res.target.pos === 'RB')){ target = RB; xAir = CXf(x0 - 10); yAir = CYf(mid + (Math.random()<.5?-1:1)*R(70,130)); }
+    else if(res.target && (res.target.pos === 'RB' || res.target.pos === 'FB')){ target = RB; yAir = CYf(mid + (Math.random()<.5?-1:1)*R(60,110)); }
     else if(res.target && res.target.pos !== 'RB'){
       const ofl = lineupFor(off, offFormOf(off), offFormKeyOf(off)).filter(s => s.p);
       const wrs = ofl.filter(s => s.spot==='WR').map(s => s.p.id), tes = ofl.filter(s => s.spot==='TE').map(s => s.p.id);
@@ -18022,6 +18027,7 @@ function renderPlayerOffenseCallsheet(){
       grid.innerHTML = '<div class="qblive"><button class="play st" onclick="takeHandoff()">🏈 Take the Handoff<small>read the hole, then pick a lane</small></button></div>';
       return;
     }
+    if(mech === 'qb'){ GM.pmCall = {coach: oc, dc: null, aud: false}; livePlayState = null; qbPreSnapUI(oc); return; }
     title.textContent = 'Coach Calls: ' + OFF_PLAYS[oc].label;
     side.textContent = 'handoff';
     grid.innerHTML = '<button class="play st" onclick="playerRunHandoff(\''+oc+'\')">▶ Snap It<small>hand it off</small></button>';
@@ -18030,9 +18036,8 @@ function renderPlayerOffenseCallsheet(){
   const dc = takeDefCall();
   if(mech === 'qb'){
     livePlayState = buildQBPlayState(oc, dc);
-    title.textContent = 'Coach Calls: ' + OFF_PLAYS[oc].label;
-    side.textContent = 'your read';
-    grid.innerHTML = '<div class="qblive"><button class="play st" onclick="snapTheBall()">🏈 Snap the Ball<small>read it, then throw when you like the window</small></button></div>';
+    GM.pmCall = {coach: oc, dc, aud: false};
+    qbPreSnapUI(oc);
     return;
   }
   if(mech === 'wr'){
@@ -18044,48 +18049,87 @@ function renderPlayerOffenseCallsheet(){
   }
   playerAutoPlay();
 }
-function playerRunHandoff(oc){
+function playerRunHandoff(oc, dcIn){
   if(busy || !GM || GM.over) return;
   busy = true;
-  const dc = takeDefCall();
+  const dc = dcIn || takeDefCall();
   const res = resolvePlay(oc, dc);
   animatePlay(res, () => {
     applyPlay(res); busy = false; checkAITurn(); updateGameUI();
     if(coachSimPausedFor4th || coachSimPausedForPlayer){ coachSimPausedFor4th = false; coachSimPausedForPlayer = false; coachSimStep(); }
   });
 }
+const QB_ROUTES = {
+  sp:[['Slant',6,'slant'],['Slant',6,'slant'],['Quick out',4,'out'],['Flat',2,'flat'],['Check',1,'check']],
+  sc:[['Bubble',0,'out'],null,null,['Flat',2,'flat'],['Screen',-2,'screen']],
+  mp:[['Dig',12,'in'],['Curl',11,'curl'],['Out',6,'out'],['Seam',14,'seam'],['Check',2,'check']],
+  pa:[['Post',20,'post'],['Dig',14,'in'],['Corner',16,'corner'],['Seam',18,'seam'],['Flat',2,'flat']],
+  dp:[['Go',30,'go'],['Post',24,'post'],['Corner',18,'corner'],['Drag',6,'drag'],['Check',2,'check']],
+  ms:[['Mesh',6,'drag'],['Mesh',7,'drag'],['Whip',4,'out'],['Corner',12,'corner'],['Flat',2,'flat']],
+  fv:[['Go',26,'go'],['Go',26,'go'],['Seam',22,'seam'],['Seam',20,'seam'],['Check',2,'check']],
+  hm:[['Go',45,'go'],['Go',45,'go'],['Go',45,'go'],['Go',42,'go'],['Check',2,'check']]
+};
+const QB_DCMOD = {st:[8,10,12,0], ba:[0,0,0,0], ni:[-4,-6,2,0], bl:[6,4,-2,-1], pr:[8,2,-18,.4], c2:[2,4,-8,0], c3:[4,-2,-6,0], c0:[6,8,10,-1.4]};
 function buildQBPlayState(oc, dc){
   const off = offT(), def = defT();
-  const lu = lineupFor(off, offFormOf(off), offFormKeyOf(off));
-  const defAvg = defPass(def);
-  function baseOpen(p, depth){ return clamp(55 + ((p?p.rating:60) - defAvg)*0.55 - depth*8, 8, 90); }
-  const rb = lu.find(s => s.spot==='RB' && s.p);
-  const wrs = lu.filter(s => (s.spot==='WR'||s.spot==='TE') && s.p);
+  const lu = lineupFor(off, offFormOf(off), offFormKeyOf(off)).filter(s => s.p);
+  const defAvg = defPass(def), R0 = QB_ROUTES[oc] || QB_ROUTES.mp, md = QB_DCMOD[dc] || [0,0,0,0];
+  const wrs = lu.filter(s => s.spot === 'WR'), tes = lu.filter(s => s.spot === 'TE'), rb = lu.find(s => s.spot === 'RB' || s.spot === 'FB');
+  const slots = [];
+  if(wrs[0]) slots.push([wrs[0], 0, 7]); if(wrs[1]) slots.push([wrs[1], 1, 8]);
+  if(wrs[2]) slots.push([wrs[2], 2, 9]); if(tes[0]) slots.push([tes[0], 3, 10]); if(!wrs[2] && tes[1]) slots.push([tes[1], 2, 9]);
+  if(rb) slots.push([rb, 4, 6]);
   const targets = [];
-  if(rb) targets.push({ key:'rb', name:rb.p.name, label:rb.spot+' · checkdown', p:rb.p, base:baseOpen(rb.p,0), vol:6 });
-  if(wrs[0]) targets.push({ key:'w1', name:wrs[0].p.name, label:wrs[0].spot+' · underneath', p:wrs[0].p, base:baseOpen(wrs[0].p,1), vol:14 });
-  if(wrs[1]) targets.push({ key:'w2', name:wrs[1].p.name, label:wrs[1].spot+' · deep', p:wrs[1].p, base:baseOpen(wrs[1].p,2), vol:20 });
-  targets.forEach(t => t.openness = t.base);
+  slots.forEach(([sl, ri, fig]) => { const r = R0[ri]; if(!r) return; const d = r[1], band = d < 8 ? 0 : d < 16 ? 1 : 2;
+    const base = clamp(46 + ((sl.p.rating||60) - defAvg)*.5 + md[band] - Math.max(0, d)*.55, 6, 86);
+    targets.push({ key:'r'+targets.length, name:sl.p.name, label:sl.spot+' · '+r[0]+(d > 0 ? ' '+d : ''), route:r[0], p:sl.p, depth:d, brk:r[2], fig,
+      base, peak: d > 20 ? 16 : 22, tp: .6 + Math.max(0, d)/11, jit:0, vol: d > 15 ? 5 : 3.5, openness: clamp(base - 12, 4, 96) }); });
   const myP = mePlayer();
-  return { oc, dc, targets, elapsed:0, totalWindow:4.0, evadeUsed:false, evadeShown:false,
-    evadeWindowStart:3.0, evadeWindowEnd:4.0, snapped:false, tickHandle:null,
+  const win = clamp(4.0 + md[3], 2.4, 4.6);
+  return { oc, dc, targets, elapsed:0, totalWindow:win, evadeUsed:false, evadeShown:false,
+    evadeWindowStart:win - 1, evadeWindowEnd:win, snapped:false, tickHandle:null,
     eliteQB: !!(myP && myP.rating >= 88), qbRating: myP ? myP.rating : 70 };
 }
+function qbPreSnapUI(oc){
+  const grid = document.getElementById('playgrid'), title = document.getElementById('cs-title'), side = document.getElementById('cs-side'), c = GM.pmCall || {coach: oc};
+  const run = OFF_PLAYS[oc].fam === 'run', show = DEF_PLAYS[curShowDc()] ? DEF_PLAYS[curShowDc()].label : '';
+  title.textContent = (c.aud ? 'Audible: ' + OFF_PLAYS[oc].label : 'Coach Calls: ' + OFF_PLAYS[oc].label);
+  side.textContent = c.aud ? 'coach called '+OFF_PLAYS[c.coach].label : 'your read';
+  const snap = run ? '<button class="play st" onclick="qbRunSnap(\''+oc+'\')">🏈 Snap It<small>'+(oc==='ro'?'read option':'hand it off')+'</small></button>'
+                   : '<button class="play st" onclick="snapTheBall()">🏈 Snap the Ball<small>read it, then throw when you like the window</small></button>';
+  grid.innerHTML = '<div class="qblive">'+snap+(c.aud ? '' : '<button class="play st" onclick="qbAudibleMenu()">Audible<small>defense shows '+esc(show)+'</small></button>')+'</div>';
+}
+function qbAudibleMenu(){
+  const grid = document.getElementById('playgrid'), c = GM.pmCall; if(!c) return;
+  const show = DEF_PLAYS[curShowDc()] ? DEF_PLAYS[curShowDc()].label : '';
+  let h = '<div class="qb-aud"><div class="sub" style="font-size:10.5px;margin-bottom:4px">Defense shows <b style="color:var(--gold)">'+esc(show)+'</b>. Change the play at the line. Coach called '+esc(OFF_PLAYS[c.coach].label)+'.</div>';
+  OFF_TABS.forEach(tb => { h += '<div class="qb-aud-row"><span>'+tb[1]+'</span>'+tb[2].map(k => '<button class="'+(k===c.coach?'on':'')+'" onclick="qbAudible(\''+k+'\')">'+OFF_PLAYS[k].label+'</button>').join('')+'</div>'; });
+  h += '<button class="btn tiny" style="margin-top:4px" onclick="qbAudible(\''+c.coach+'\')">Keep the coach\'s call</button></div>';
+  grid.innerHTML = h;
+}
+function qbAudible(oc){
+  const c = GM.pmCall; if(!c) return;
+  c.aud = oc !== c.coach;
+  if(OFF_PLAYS[oc].fam !== 'run'){ if(!c.dc) c.dc = takeDefCall(); livePlayState = buildQBPlayState(oc, c.dc); }
+  else livePlayState = null;
+  if(c.aud) GM.pmAudibles = (GM.pmAudibles||0) + 1;
+  qbPreSnapUI(oc);
+}
+function qbRunSnap(oc){ const c = GM.pmCall || {}; playerRunHandoff(oc, c.dc || null); }
 function snapTheBall(){
   const st = livePlayState;
   if(!st || st.snapped || !st.targets.length) return;
   st.snapped = true;
   const grid = document.getElementById('playgrid');
-  let s = '<div class="qblive"><div class="qbclock mono" id="qbclock">4.0s</div><div class="qbclockbar"><i id="qbclockfill" style="width:100%"></i></div>';
+  let s = '<div class="qblive"><div style="display:flex;gap:6px;align-items:center"><div class="qbclock mono" id="qbclock">'+st.totalWindow.toFixed(1)+'s</div><button class="play st qb-act" onclick="qbScramble()">Tuck &amp; Run<small>take off</small></button><button class="play st qb-act" onclick="qbThrowAway()">Throw Away<small>live for next down</small></button></div><div class="qbclockbar"><i id="qbclockfill" style="width:100%"></i></div>';
   st.targets.forEach((t,i) => {
-    s += '<div class="qbtarget" onclick="qbThrow('+i+')"><div class="qbtarget-name">'+esc(t.name)+' <small>'+esc(t.label)+'</small></div>' +
+    s += '<div class="qbtarget" onclick="qbThrow('+i+')"><div class="qbtarget-name"><b class="qb-num">'+(i+1)+'</b> '+esc(shortName ? shortName(t.name) : t.name)+' <small>'+esc(t.label)+'</small></div>' +
       '<div class="qbopenbar"><i id="qbopen'+i+'" style="width:'+t.openness+'%"></i><span class="qbopenpct" id="qbopenpct'+i+'">'+Math.round(t.openness)+'%</span></div></div>';
   });
-  s += '<div id="qbevade"></div>';
-  s += '<div style="display:flex;gap:6px"><button class="play st" onclick="qbThrowAway()">Throw It Away<small>live to see 2nd down</small></button><button class="play st" onclick="qbScramble()">Tuck &amp; Run<small>take off</small></button></div></div>';
+  s += '<div id="qbevade"></div></div>';
   grid.innerHTML = s;
   st.tickHandle = setInterval(qbTick, 100);
-  if(qbActive()){ st.live3d = true; const w = document.getElementById('fieldwrap'); try { S3D.qbLiveStart(w, () => livePlayState && livePlayState.targets ? livePlayState.targets.map(t => ({ idx: t.key==='rb'?6:t.key==='w1'?7:8, open: t.openness })) : null, i => qbThrow(i)); } catch(e){ console.error(e); } }
+  if(qbActive()){ st.live3d = true; const w = document.getElementById('fieldwrap'); try { S3D.qbLiveStart(w, () => livePlayState && livePlayState.targets ? livePlayState.targets.map(t => ({ idx: t.fig, open: t.openness, d: t.depth, brk: t.brk })) : null, i => qbThrow(i)); } catch(e){ console.error(e); } }
 }
 function qbTick(){
   const st = livePlayState;
@@ -18095,9 +18139,11 @@ function qbTick(){
   const clockEl = document.getElementById('qbclock');
   if(clockEl) clockEl.textContent = remaining.toFixed(1)+'s';
   const fillEl = document.getElementById('qbclockfill');
-  if(fillEl) fillEl.style.width = (remaining/(st.evadeUsed?7:4)*100)+'%';
+  if(fillEl) fillEl.style.width = (remaining/(st.evadeUsed?st.totalWindow+3:st.totalWindow)*100)+'%';
   st.targets.forEach((t,i) => {
-    t.openness = clamp(t.openness + (Math.random()-0.5)*t.vol, 4, 96);
+    t.jit = clamp((t.jit||0) + (Math.random()-0.5)*t.vol, -10, 10);
+    const el = st.elapsed, g = Math.exp(-Math.pow(el - t.tp, 2)/(2*.55*.55)), late = el > t.tp ? Math.min(6, (el - t.tp)*4) : 0;
+    t.openness = clamp(t.base + t.peak*g - 12 - late + t.jit, 4, 96);
     const openEl = document.getElementById('qbopen'+i);
     const pctEl = document.getElementById('qbopenpct'+i);
     if(openEl){ openEl.style.width = t.openness+'%'; openEl.style.background = t.openness>=65?'var(--green)':t.openness>=35?'var(--gold)':'var(--red)'; }
@@ -18145,17 +18191,17 @@ function qbThrow(idx){
   const t = st.targets[idx];
   if(!t) return;
   const captured = t.openness;
-  const compProb = clamp(captured + (st.qbRating-70)*0.25, 4, 96);
+  const compProb = clamp(captured + (st.qbRating-70)*0.25 - Math.max(0, t.depth - 15)*.6, 4, 96);
   const roll = Math.random()*100;
-  const oc = t.key==='rb' ? 'sc' : (t.key==='w1' ? 'sp' : 'dp');
+  const air = Math.max(-3, t.depth + (t.depth > 0 ? RI(-1, 2) : 0));
   let res;
   if(roll < compProb){
-    const yac = Math.round(3 + captured/10 + Math.random()*8 + (t.key==='w2'?10:0));
-    res = { oc, dc: st.dc, type:'pass', yards: yac, oob: Math.random()<.15, target: t.p, tgtKey: t.key };
+    const yac = Math.max(0, Math.round((t.brk === 'screen' ? 4 : 1) + captured/14 + Math.random()*(t.depth > 15 ? 6 : 7)));
+    res = { oc: st.oc, dc: st.dc, type:'pass', yards: air + yac, oob: Math.random() < (['out','corner','flat'].includes(t.brk) ? .35 : .1), target: t.p, tgtKey: t.key, airDepth: Math.max(1, air) };
   } else if(captured < 35 && roll < compProb + (100-compProb)*0.3){
-    res = { oc, dc: st.dc, type:'int', yards: Math.round(R(2,14)), tgtKey: t.key };
+    res = { oc: st.oc, dc: st.dc, type:'int', yards: Math.round(R(2,14)), target: t.p, tgtKey: t.key, airDepth: Math.max(1, air) };
   } else {
-    res = { oc, dc: st.dc, type:'inc', yards: 0, tgtKey: t.key };
+    res = { oc: st.oc, dc: st.dc, type:'inc', yards: 0, target: t.p, tgtKey: t.key, airDepth: Math.max(1, air) };
   }
   finishPlayerPlay(res);
 }
@@ -18169,8 +18215,10 @@ function qbScramble(){
   const st = livePlayState;
   if(!st || !st.snapped) return;
   clearInterval(st.tickHandle);
-  const yards = Math.round(2 + (st.qbRating-60)/8 + Math.random()*9);
-  finishPlayerPlay({ oc:'ir', dc: st.dc, type:'run', yards, carrier: mePlayer() });
+  const avgOpen = st.targets.reduce((a,t) => a + t.openness, 0) / Math.max(1, st.targets.length);
+  const room = (avgOpen < 35 ? 3 : 0) + (['pr','c2','c3','dp'].includes(st.dc) ? 2 : 0) - (['bl','c0'].includes(st.dc) ? 2 : 0) - Math.max(0, st.elapsed - 2.5)*1.5;
+  const yards = Math.round(1 + (st.qbRating-60)/8 + Math.random()*9 + room);
+  finishPlayerPlay({ oc:'ro', dc: st.dc, type:'run', yards, carrier: mePlayer(), qbKeep: true });
 }
 function qbSacked(){
   const st = livePlayState;
@@ -19299,13 +19347,28 @@ function qbLiveStart(wrap, getTargets, onPick){
   qbLiveStop();
   const host=wrap, icons=[]; const t0=performance.now();
   const start=qFig.map(f=>({x:f.x,z:f.z}));
+  const ya=L2W(0,250), yb=L2W(8.5,250), YW=Math.hypot(yb[0]-ya[0],yb[1]-ya[1])||1;
   qLive={ raf:0, icons };
   function tick(){
     if(!qLive) return;
     const el=(performance.now()-t0)/1000, u=Math.min(1,el/1.4);
+    const tgs=getTargets()||[], rt={}; tgs.forEach(t=>{ if(t.d!=null) rt[t.idx]=t; });
+    const qz=start[5].z;
     qFig.forEach((f,i)=>{ const s=start[i]; let x=s.x, z=s.z;
-      if(i<5) x=s.x-.7*u; else if(i===5) x=s.x-5*Math.min(1,el/1.1); else if(i===6) x=s.x+.5*u;
+      if(rt[i]){ const r=rt[i], v=Math.min(el,4)*6.5*YW, dir=Math.sign(qz-s.z)||1, stem=Math.max(.5,r.d)*YW;
+        if(r.brk==='slant'){ const a=Math.min(v,1.2*YW); x=s.x+a+Math.max(0,v-a)*.7; z=s.z+dir*Math.max(0,v-a)*.7; }
+        else if(r.brk==='check'||r.brk==='flat'||r.brk==='screen'){ const sd=(r.brk==='check'?-dir:(s.z<qz?-1:1)); x=s.x+Math.min(v,(r.brk==='screen'?.5:2)*YW)+(r.brk==='screen'?-YW:0); z=s.z+sd*Math.min(Math.max(0,v-.5*YW),6*YW); }
+        else if(v<=stem){ x=s.x+v; }
+        else { const q=v-stem; x=s.x+stem;
+          if(r.brk==='in'||r.brk==='drag'){ z=s.z+dir*Math.min(q,15*YW); }
+          else if(r.brk==='out'){ z=s.z-dir*Math.min(q,8*YW); }
+          else if(r.brk==='post'){ x+=q*.75; z=s.z+dir*q*.6; }
+          else if(r.brk==='corner'){ x+=q*.75; z=s.z-dir*q*.6; }
+          else if(r.brk==='curl'){ x-=Math.min(q,1.5*YW); }
+          else x+=q; } }
+      else if(i<5) x=s.x-.7*u; else if(i===5) x=s.x-5*Math.min(1,el/1.1); else if(i===6) x=s.x+.5*u;
       else if(i<11) x=s.x+Math.min(9,el*3.2); else if(i<15) x=s.x-1.2*u; else if(i<18) x=s.x+2*u; else if(i<20) x=s.x+Math.min(8,el*2.6); else x=s.x+2*u;
+      if(i>=11 && i<22){ let best=null,bd=1e9; Object.keys(rt).forEach(k=>{ const f2=qFig[k]; if(!f2) return; const dd=Math.hypot(f2.x-x,f2.z-z); if(dd<bd){bd=dd;best=f2;} }); if(best && bd<12*YW && i>=18){ x+= (best.x-x)*.04; z+=(best.z-z)*.04; } }
       qbPlace(i,x,z,0,i<11?0:Math.PI); });
     qBall.position.set(qFig[5].x+.25,1.5,qFig[5].z+.35);
     qbCamTo({x:qFig[5].x,z:qFig[5].z},false); qbRender();
@@ -19523,7 +19586,7 @@ function stadiumSummaryCardHTML(){
 
 /* ----- in-game depth chart ----- */
 let gdDepthSide = 'off', gdDepthSlot = null;
-function gdDepthOpen(){ if(!GM || GM.over) return; if(G.mode === 'player'){ uiAlert('Only the coach can change the lineup.'); return; } gdDepthSide = userOnO() ? 'off' : 'def'; gdDepthSlot = null; gdDepthRender(); }
+function gdDepthOpen(){ if(!GM || GM.over) return; gdDepthSide = userOnO() ? 'off' : 'def'; gdDepthSlot = null; gdDepthRender(); }
 function gdDepthClose(){ const el = document.getElementById('gdDepth'); if(el) el.remove(); try { if(!busy) drawFormation(); updateGameUI(); } catch(e){} }
 function gdLine(p, side){
   const l = (GM.liveBox && GM.liveBox[G.userTeam] && GM.liveBox[G.userTeam][p.id]) || {};
@@ -19553,11 +19616,11 @@ function gdDepthRender(){
     const spot = form.slots[gdDepthSlot], cur = lu[gdDepthSlot] && lu[gdDepthSlot].p;
     const used = new Map(); lu.forEach((x,idx) => { if(x.p) used.set(x.p.id, idx); });
     const cands = poolOf(me).filter(p => SPOT_GROUP[spot] === p.pos && (!cur || p.id !== cur.id)).map(p => ({ p, eff: effRating(p, spot, form.scheme) })).sort((a,b) => b.eff - a.eff);
-    bench = '<div class="gdd-hd">Put in at '+spot+(cur?' for #'+jerseyOf(cur)+' '+esc(shortName(cur.name)):'')+'</div>';
+    bench = '<div class="gdd-hd">'+(G.mode === 'player' ? 'Backups at ' : 'Put in at ')+spot+(cur?' for #'+jerseyOf(cur)+' '+esc(shortName(cur.name)):'')+'</div>';
     if(!cands.length) bench += '<p class="sub" style="padding:6px">No one else on the roster plays '+SPOT_GROUP[spot]+'.</p>';
     cands.forEach(c => { const ln = gdLine(c.p, side), el = used.has(c.p.id) ? lu[used.get(c.p.id)].spot : '';
-      bench += '<div class="gdd-row" onclick="gdDepthSwap('+gdDepthSlot+','+c.p.id+')"><span class="gdd-nm">#'+jerseyOf(c.p)+' '+esc(shortName(c.p.name))+' <b class="gdd-ovr">'+Math.ceil(c.eff)+'</b>'+(el?' <span class="gdd-man">AT '+el+'</span>':'')+'</span><span class="gdd-ln">'+(ln.txt||'Hasn\'t played')+'</span><span class="gdd-fat"><i style="width:'+ln.fat+'%;background:'+(ln.fat>60?'var(--red)':ln.fat>35?'var(--gold)':'var(--green)')+'"></i></span><span class="gdd-go">Sub in</span></div>'; });
-  } else bench = '<div class="gdd-hint">Tap a position to see who can come in.<br><br>Drops, targets and fatigue are from this game. Changes last for this game only. Your saved depth chart is untouched.</div>';
+      bench += '<div class="gdd-row" '+(G.mode === 'player' ? '' : 'onclick="gdDepthSwap('+gdDepthSlot+','+c.p.id+')"')+'><span class="gdd-nm">#'+jerseyOf(c.p)+' '+esc(shortName(c.p.name))+' <b class="gdd-ovr">'+Math.ceil(c.eff)+'</b>'+(el?' <span class="gdd-man">AT '+el+'</span>':'')+'</span><span class="gdd-ln">'+(ln.txt||'Hasn\'t played')+'</span><span class="gdd-fat"><i style="width:'+ln.fat+'%;background:'+(ln.fat>60?'var(--red)':ln.fat>35?'var(--gold)':'var(--green)')+'"></i></span>'+(G.mode === 'player' ? '' : '<span class="gdd-go">Sub in</span>')+'</div>'; });
+  } else bench = '<div class="gdd-hint">'+(G.mode === 'player' ? 'View only. The coach sets the lineup.<br><br>' : '')+'Tap a position to see who can come in.<br><br>Drops, targets and fatigue are from this game. Changes last for this game only. Your saved depth chart is untouched.</div>';
   const html = '<div class="gdd-card"><div class="gdd-top"><span class="disp" style="color:var(--gold)">Sideline · Lineup</span>' +
     '<button class="btn tiny'+(side==='off'?' on':'')+'" onclick="gdDepthSide=\'off\';gdDepthSlot=null;gdDepthRender()">Offense</button><button class="btn tiny'+(side==='def'?' on':'')+'" onclick="gdDepthSide=\'def\';gdDepthSlot=null;gdDepthRender()">Defense</button>' +
     '<span class="sub" style="font-size:10.5px">'+esc(form.name)+'</span><button class="btn tiny primary" style="margin-left:auto" onclick="gdDepthClose()">Done</button></div>' +
@@ -19567,7 +19630,7 @@ function gdDepthRender(){
   el.innerHTML = html;
 }
 function gdDepthPick(i){ gdDepthSlot = gdDepthSlot === i ? null : i; gdDepthRender(); }
-function gdDepthSwap(i, pid){
+function gdDepthSwap(i, pid){ if(G.mode === "player") return;
   const me = meT(), side = gdDepthSide, form = side==='off' ? offFormOf(me) : defFormOf(me), key = side==='off' ? offFormKeyOf(me) : defFormKeyOf(me);
   const lu = lineupFor(me, form, key), displaced = lu[i] && lu[i].p, theirSlot = lu.findIndex(x => x.p && x.p.id === pid);
   if(!GM.gameLineup) GM.gameLineup = {}; if(!GM.gameLineup[key]) GM.gameLineup[key] = {};
