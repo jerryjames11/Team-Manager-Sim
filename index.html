@@ -333,6 +333,7 @@ table.tbl.cp-tbl td,table.tbl.cp-tbl th{padding:2px 4px}
 #gamelog .bad{color:var(--red);font-weight:700}
 #gamelog div{border-bottom:1px dashed #232D3F;padding:2px 0}
 .gamectl{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;justify-content:center}
+.gamectl.lr-lock .btn,.gd .gamectl.lr-lock .btn.gc-final{opacity:.35;pointer-events:none}
 .overlay{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;background:rgba(6,9,15,.88);display:flex;align-items:center;justify-content:center;z-index:9998;padding:16px}
 .overlay .card{background:var(--panel);border:1px solid var(--gold);border-radius:14px;padding:28px;max-width:520px;width:100%;text-align:center}
 .overlay .card h2{font-size:30px;margin-bottom:6px}
@@ -6281,6 +6282,7 @@ function gameResult(){ return {a:GM.home, b:GM.away, as:GM.hs, bs:GM.as}; }
 /* ---------- coach sim mode: auto-play with pauses at real decision points ---------- */
 let coachSimActive = false, coachSimLastQ = 0, coachSimAwaitingBreak = false, coachSimPausedFor4th = false, coachSimPausedForPlayer = false;
 function toggleCoachSim(){
+  if(liveBusy()) return;
   if(GM && (GM.spectate || (isCoord() && !GM.preseason))) return;
   coachSimActive = !coachSimActive;
   coachSimAwaitingBreak = false; coachSimPausedFor4th = false; coachSimPausedForPlayer = false;
@@ -6346,7 +6348,7 @@ function coachSimStep(){
   });
 }
 function simQuarter(){
-  if(!GM || GM.over) return;
+  if(!GM || GM.over || liveBusy()) return;
   simFast = true;
   const startQ = GM.q;
   let guard = 200;
@@ -6367,7 +6369,7 @@ function simQuarter(){
   updateGameUI();
 }
 function simDrive(){
-  if(!GM || GM.over || busy) return;
+  if(!GM || GM.over || busy || liveBusy()) return;
   simFast = true;
   const startPoss = GM.stPending ? GM.stPending.recv : GM.poss, startQ = GM.q;
   let guard = 120, plays = 0;
@@ -6390,7 +6392,7 @@ function simDrive(){
   updateGameUI();
 }
 function simRest(){
-  if(!GM || GM.over) return;
+  if(!GM || GM.over || liveBusy()) return;
   simFast = true;
   let guard = 500;
   while(!GM.over && guard-- > 0){
@@ -18261,6 +18263,9 @@ function renderPlayerOffenseCallsheetSafe(){ const st = livePlayState; if(st && 
 function pmGrpAvg(t, poss, n){ const a = t.roster.filter(p => poss.includes(p.pos) && !p.injWeeks && !p.ir).sort((x,y) => y.rating - x.rating).slice(0, n); return a.length ? a.reduce((s,p) => s + p.rating, 0)/a.length : 65; }
 function pmSkill(p, rx){ const k = skillsOf(p).find(s => rx.test(s.n)); return k ? k.v : p.rating; }
 let LR = null;
+function liveBusy(){ try { return !!LR || !!(typeof S3D !== 'undefined' && S3D.liveRunState && S3D.liveRunState()); } catch(e){ return !!LR; } }
+function pmCtlLock(on){ document.querySelectorAll('.gamectl').forEach(c => c.classList.toggle('lr-lock', !!on)); }
+function pmLiveKill(){ try { if(typeof S3D !== 'undefined' && S3D.liveRunStop) S3D.liveRunStop(); } catch(e){} pmLiveKeys(false); pmLiveHUDOff(); LR = null; const c = document.getElementById('lrRes'); if(c) c.remove(); pmCtlLock(false); }
 function pmLiveGo(){
   const st = livePlayState; if(!st || st.kind !== 'rb' || st.taken || busy || !pmLiveOK()) return;
   st.taken = true; busy = true;
@@ -18277,7 +18282,7 @@ function pmLiveGo(){
     onTick: run => { const s = document.getElementById('lrStam'); if(s) s.style.width = run.stam + '%';
       ['juke','spin','stiff'].forEach(k => { const b = document.getElementById('lrB_'+k); if(b) b.classList.toggle('cd', run.cd[k] > 0 || !run.handed); }); },
     onEnd: (e, stats) => pmLiveEnd(e, stats) });
-  pmLiveKeys(true);
+  pmLiveKeys(true); pmCtlLock(true);
 }
 function pmLiveHUD(wrap){
   pmLiveHUDOff();
@@ -18316,7 +18321,7 @@ function pmLiveKeyH(e){
 }
 function pmLiveKeys(on){ ['keydown','keyup'].forEach(ev => { window.removeEventListener(ev, pmLiveKeyH); if(on) window.addEventListener(ev, pmLiveKeyH); }); }
 function pmLiveEnd(e, stats){
-  pmLiveKeys(false);
+  pmLiveKeys(false); if(!GM || GM.over){ pmLiveKill(); return; }
   const me = mePlayer(), lr = LR; if(!lr) return;
   let yards = Math.round(e.x - lr.los); if(e.how === 'td') yards = 100 - GM.spot; yards = Math.max(yards, -GM.spot + 1);
   const res = resolvePlay(lr.oc, lr.dc);
@@ -18332,7 +18337,8 @@ function pmLiveEnd(e, stats){
   LR.res = res;
 }
 function pmLiveNext(){
-  const lr = LR; LR = null; const c = document.getElementById('lrRes'); if(c) c.remove();
+  const lr = LR; LR = null; const c = document.getElementById('lrRes'); if(c) c.remove(); pmCtlLock(false);
+  if(!GM || GM.over){ pmLiveKill(); return; }
   if(!lr || !lr.res) return; livePlayState = null;
   applyPlay(lr.res); busy = false; checkAITurn(); updateGameUI();
   if(coachSimPausedFor4th || coachSimPausedForPlayer){ coachSimPausedFor4th = false; coachSimPausedForPlayer = false; coachSimStep(); }
@@ -18407,19 +18413,19 @@ function pmRecGo(){
   const man = !['c2','c3','pr','ni'].includes(st.dc);
   S3D.liveRouteStart(wrap, { los: LR.los, goal: 50, me: mine[2], routes, r, man,
     onEvent: k => { const T = {break:'BREAK', hands:'HANDS UP', look:'QB LOOKING YOUR WAY', air:'BALL IN THE AIR', away:'THROWN ELSEWHERE', drop:'DROPPED', missed:'OVERTHROWN', int:'INTERCEPTED', broke:'BROKE A TACKLE', juke:'JUKE', spin:'SPIN', stiff:'STIFF ARM'};
-      if(k.indexOf('caught') === 0){ const q = k.split(':'); pmLiveToast((q[2] ? 'CONTESTED ' : '') + (q[1] === 'perfect' ? 'PERFECT CATCH' : q[1] === 'good' ? 'CAUGHT' : 'LATE BUT CAUGHT')); return; }
+      if(!LR) return; if(k.indexOf('caught') === 0){ const q = k.split(':'); pmLiveToast((q[2] ? 'CONTESTED ' : '') + (q[1] === 'perfect' ? 'PERFECT CATCH' : q[1] === 'good' ? 'CAUGHT' : 'LATE BUT CAUGHT')); return; }
       if(k === 'look' && LR.looked) return; if(k === 'look') LR.looked = true; pmLiveToast(T[k] || ''); },
-    onTick: run => { const s = document.getElementById('lrStam'), inf = document.getElementById('lrInfo');
+    onTick: run => { if(!LR) return; const s = document.getElementById('lrStam'), inf = document.getElementById('lrInfo');
       if(run.phase !== LR.mode && LR_SETS[run.phase]) pmHudMode(run.phase);
       if(run.phase === 'route' && inf){ const sp = run.stats.sep; inf.textContent = 'SEPARATION · ' + (sp > 50 ? '-' : sp.toFixed(1)+' yds') + (sp >= 2.2 ? ' · OPEN' : sp >= 1.2 ? ' · WINDOW' : ' · COVERED'); if(s){ s.style.width = Math.min(100, sp/4*100) + '%'; s.style.background = sp >= 2.2 ? '#7fe0a1' : sp >= 1.2 ? '#FFD447' : '#ff8a8a'; } }
       else if(inf){ inf.textContent = run.phase === 'air' ? 'GET UNDER IT' : 'STAMINA'; if(s){ s.style.width = run.stam + '%'; s.style.background = ''; } }
       if(run.phase === 'run') [['lrS1','juke'],['lrS2','spin'],['lrS3','stiff']].forEach(([id,k]) => { const b = document.getElementById(id); if(b) b.classList.toggle('cd', run.cd[k] > 0); });
       if(run.phase === 'route'){ const b = document.getElementById('lrS1'); if(b) b.classList.toggle('cd', run.cd.brk > 0); } },
     onEnd: (e, stats) => pmRecEnd(e, stats) });
-  pmLiveKeys(true);
+  pmLiveKeys(true); pmCtlLock(true);
 }
 function pmRecEnd(e, stats){
-  pmLiveKeys(false);
+  pmLiveKeys(false); if(!GM || GM.over){ pmLiveKill(); return; }
   const lr = LR; if(!lr) return; const me = mePlayer();
   const res = resolvePlay(lr.oc, lr.dc); delete res.retDone; delete res.sackBy;
   let head, sub = '';
@@ -18472,7 +18478,7 @@ function pmQBGo(oc){
         if(u) u.style.width = (l*100)+'%'; if(tt) tt.textContent = 'HOLDING #'+labels[fi]+' · '+(l < .25 ? 'BULLET' : l < .7 ? 'TOUCH' : 'LOB'); }, 40); },
     onEvent: k => { const T = {scramble:'SCRAMBLE', pastlos:'PAST THE LINE', bullet:'BULLET', touch:'TOUCH PASS', lob:'LOB', pump:'PUMP FAKE', away:'THROWN AWAY', slide:'SLIDE', juke:'JUKE', escaped:'ESCAPED THE SACK', broke:'BROKE A TACKLE',
         tipped:'TIPPED AT THE LINE', int:'INTERCEPTED', complete:'COMPLETE', contested:'CONTESTED CATCH', overthrown:'OVERTHROWN', incomplete:'INCOMPLETE'}; pmLiveToast(T[k] || ''); },
-    onTick: run => {
+    onTick: run => { if(!LR) return;
       const m = run.phase === 'pocket' ? 'pocket' : run.phase === 'scram' ? 'scram' : run.phase === 'run' ? 'qbrun' : 'yac';
       if(m !== LR.mode) pmHudMode(m);
       if(!LR.cov && run.t > .8){ LR.cov = 1; const d = DEF_PLAYS[dc]; if(d) pmLiveToast(d.label.toUpperCase()); }
@@ -18480,10 +18486,10 @@ function pmQBGo(oc){
       if(run.phase === 'pocket' || (run.phase === 'scram' && !run.ball)){ const p = Math.round(run.stats.press); if(inf) inf.textContent = 'PRESSURE' + (p > 70 ? ' · GET RID OF IT' : p > 40 ? ' · RUSH COMING' : ''); if(s){ s.style.width = p + '%'; s.style.background = 'linear-gradient(90deg,#7fe0a1,#F2A24A,#ff6b6b)'; } }
       else if(inf){ inf.textContent = 'STAMINA'; if(s){ s.style.width = run.stam + '%'; s.style.background = ''; } } },
     onEnd: (e, stats) => pmQBEnd(e, stats) });
-  pmLiveKeys(true);
+  pmLiveKeys(true); pmCtlLock(true);
 }
 function pmQBEnd(e, stats){
-  pmLiveKeys(false); clearInterval(0);
+  pmLiveKeys(false); if(!GM || GM.over){ pmLiveKill(); return; }
   const lr = LR; if(!lr) return; const me = mePlayer();
   const res = resolvePlay(lr.oc, lr.dc); delete res.retDone; delete res.sackBy; delete res.carrier;
   let head, sub = '';
@@ -18923,6 +18929,7 @@ function showFinal(){
   }
 }
 function afterGame(){
+  if(liveBusy()) pmLiveKill();
   const res = gameResult();
   const wasPlayoff = GM.playoff, wasPre = GM.preseason;
   const meHome = GM.home === G.userTeam;
@@ -19726,17 +19733,35 @@ function camGesture(kind,a,b){
   else if(kind==='reset'){ qU.th=0; qU.ph=0; qU.z=1; qU.px=0; qU.pz=0; }
   camKick();
 }
+/* player mode: keep QB + all eligible receivers in frame on every camera */
+function pmFitOn(){ return typeof G!=='undefined' && G && G.mode==='player' && typeof GM!=='undefined' && GM && G.phase==='game' && qFig && qFig.length>10; }
+function pmFitPts(){ const a=[]; for(let i=5;i<=10;i++){ const f=qFig[i]; if(f&&f.g.visible!==false){ a.push([f.x,.2,f.z]); a.push([f.x,2.2,f.z]); } } if(qBall&&qBall.visible) a.push([qBall.position.x,qBall.position.y,qBall.position.z]); return a; }
+const _fv=new THREE.Vector3();
+function camFitK(p,t,pts,lim){
+  const off=p.clone().sub(t);
+  const test=k=>{ qCam.position.copy(t).addScaledVector(off,k); qCam.lookAt(t); qCam.updateMatrixWorld(); let mx=0;
+    for(const q of pts){ _fv.set(q[0],q[1],q[2]).project(qCam); if(_fv.z>1||_fv.z<-1) return 9; mx=Math.max(mx,Math.abs(_fv.x),Math.abs(_fv.y)*1.12); } return mx; };
+  if(test(1)<=lim) return 1;
+  let lo=1, hi=1.4; while(test(hi)>lim && hi<12) { lo=hi; hi*=1.4; }
+  for(let i=0;i<14;i++){ const m=(lo+hi)/2; if(test(m)>lim) lo=m; else hi=m; }
+  return hi;
+}
+function camFitApply(gp,gt,lim){ const k=camFitK(gp,gt,pmFitPts(),lim); if(k>1){ const o=gp.clone().sub(gt); gp.copy(gt).addScaledVector(o,k); } }
 function qbCamTo(focus, snap, follow){
   qLastFocus={x:focus.x,z:focus.z};
-  const g=camGoal(focus);
+  const g=camGoal(focus), fit=pmFitOn();
   if(g){
+    if(fit) camFitApply(g.p,g.t,.8);
     if(!qCP||snap){ qCP=g.p.clone(); qCT=g.t.clone(); }
     else { const now=performance.now(), dt=Math.min(.1,(now-qLast)/1000||.016), k=camDrag?1:1-Math.pow(.03,dt); qCP.lerp(g.p,k); qCT.lerp(g.t,k); }
+    if(fit) camFitApply(qCP,qCT,.88);
     qLast=performance.now(); qCam.position.copy(qCP); qCam.lookAt(qCT); return;
   }
   const tp=follow?new THREE.Vector3(focus.x-19,14,focus.z*.8):new THREE.Vector3(focus.x-16,12,focus.z*.8), tt=new THREE.Vector3(focus.x+18,0,focus.z*.6);
+  if(fit) camFitApply(tp,tt,.8);
   if(!qCP||snap){ qCP=tp.clone(); qCT=tt.clone(); }
   else { const now=performance.now(), dt=Math.min(.1,(now-qLast)/1000||.016); const k=1-Math.pow(.02,dt); qCP.lerp(tp,k); qCT.lerp(tt,k); }
+  if(fit) camFitApply(qCP,qCT,.88);
   qLast=performance.now();
   qCam.position.copy(qCP); qCam.lookAt(qCT);
 }
@@ -20273,10 +20298,11 @@ function liveQBStart(wrap, o){
     run.dist=run.dist||span; let ok=true;
     const back=Math.max(8,run.dist*.62), up=Math.max(7,run.dist*.55);
     const cp=new THREE.Vector3(Math.min(Q.x,focus.x)-back, up, cz*.6), ct=new THREE.Vector3(cx+4, 0, cz*.8);
+    const fp=[]; pts.forEach(p=>{ fp.push([p[0],.2,p[1]]); fp.push([p[0],2.9,p[1]]); });
+    const kg=camFitK(cp,ct,fp,.8); if(kg>1){ const o=cp.clone().sub(ct); cp.copy(ct).addScaledVector(o,kg); }
     if(!run.cp){ run.cp=cp.clone(); run.ct=ct.clone(); } else { const k=1-Math.pow(.01,dt); run.cp.lerp(cp,k); run.ct.lerp(ct,k); }
+    const kc=camFitK(run.cp,run.ct,fp,.88); if(kc>1){ const o=run.cp.clone().sub(run.ct); run.cp.copy(run.ct).addScaledVector(o,kc); }
     qCam.position.copy(run.cp); qCam.lookAt(run.ct); qCam.updateMatrixWorld(); qbRender();
-    const v=new THREE.Vector3(); let mx=0; pts.forEach(p=>{ v.set(p[0],2.9,p[1]).project(qCam); mx=Math.max(mx,Math.abs(v.x),Math.abs(v.y)*1.05); if(v.z>1) mx=2; });
-    if(mx>.86) run.dist*=1+Math.min(.08,dt*2.5); else if(mx<.62) run.dist*=1-Math.min(.03,dt*.8); run.dist=Math.max(18,Math.min(90,run.dist));
   }
   function cleanup(){ if(run.ring) Q3.scene.remove(run.ring); run.icons.forEach(d=>d.remove()); run.icons=[]; }
   function end(e){ if(run.ended) return; if(run.phase==='run'&&!e.how) e.how='run'; run.ended=e; }
