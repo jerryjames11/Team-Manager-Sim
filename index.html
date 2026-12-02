@@ -977,10 +977,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .mm-l p{color:var(--muted);font-size:12px;max-width:330px}
 .mm-r{display:flex;flex-direction:column;min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px}
 .mm-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:2px}
-.mm-row{display:flex;align-items:center;gap:9px;padding:7px 9px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.mm-row{flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:7px 9px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
 .mm-row.recent{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--panel2))}
 .mm-row .i{flex:1;min-width:0}.mm-row .i b{font-size:13px}.mm-row .i .sub{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mm-badge{display:inline-block;font:800 9px Inter,sans-serif;color:#14100a;background:var(--gold);border-radius:5px;padding:1px 6px;margin-bottom:2px}
+.mm-badge{position:absolute;top:-7px;left:56px;font:800 8px Inter,sans-serif;letter-spacing:.06em;color:#14100a;background:var(--gold);border-radius:5px;padding:1px 6px}.mm-row{position:relative}.mm-list{padding-top:7px}
+.mm-crest{flex:0 0 auto;width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;overflow:hidden}.mm-crest img{max-width:32px;max-height:32px}
+.mm-n{display:flex;align-items:center;gap:6px;min-width:0}.mm-n b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.mm-mode{flex:0 0 auto;font-size:9.5px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 5px}
 .mm-empty{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-size:12px;padding:20px}
 @media (max-width:620px) and (orientation:portrait){.mm{grid-template-columns:1fr;height:auto}}
 .ow-l{align-items:center;justify-content:center;text-align:center;gap:4px}
@@ -1113,6 +1115,7 @@ table.tbl.lt-tbl td,table.tbl.lt-tbl th{padding:3px 4px}
 .aw-yrs{display:flex;flex-direction:column;gap:4px;margin-top:3px}.aw-yr{display:grid;grid-template-columns:38px 1fr;gap:6px;font-size:10.5px}.aw-yr b{color:var(--gold);font-family:Oswald,Inter,sans-serif}.aw-yr ul{margin:0;padding:0;list-style:none}.aw-yr li{padding:1px 0;border-bottom:1px solid rgba(255,255,255,.06)}
 .hof-t td{vertical-align:top;font-size:11px}.hof-r{cursor:pointer}.hof-r:hover{background:rgba(255,255,255,.04)}.hof-r.mine{background:rgba(255,212,71,.08)}
 .life-yr{margin-bottom:6px}.life-yh{display:flex;justify-content:space-between;font-family:Oswald,Inter,sans-serif;color:var(--gold);font-size:12px;border-bottom:1px solid rgba(255,212,71,.3);margin-bottom:2px}
+.save-badge{align-items:center;margin-left:6px;padding:1px 6px;border-radius:5px;background:#E25555;color:#fff;font:800 9px Inter,sans-serif;letter-spacing:.08em}
 .pc-link{cursor:pointer}.pc-link:hover{border-color:var(--gold)}
 .pc-tiles.sm b{font-size:15px}.pc-tiles.sm{gap:10px;margin-bottom:3px}
 .cmb-stage{min-height:120px;padding:4px 0}
@@ -1635,9 +1638,50 @@ const CAREER_LIST_KEY = 'tms_careers_v1';
 function getCareerList(){ try{ return JSON.parse(localStorage.getItem(CAREER_LIST_KEY)) || []; }catch(e){ return []; } }
 function setCareerList(list){ try{ localStorage.setItem(CAREER_LIST_KEY, JSON.stringify(list)); }catch(e){} }
 function careerStorageKey(id){ return 'tms_career_'+id; }
-function loadCareerState(id){ try{ return JSON.parse(localStorage.getItem(careerStorageKey(id))); }catch(e){ return null; } }
-function saveCareerState(id, state){ try{ localStorage.setItem(careerStorageKey(id), JSON.stringify(state)); return true; }catch(e){ return false; } }
+/* ---- save storage: IndexedDB (big quota) + gzip, localStorage as fallback ---- */
+const TDB = { db:null, ok:false, ready:false, failed:false, cache:{}, pending:{}, busy:{} };
+function tdbOpen(){ return new Promise(res => { try { if(!window.indexedDB) return res(false); const rq = indexedDB.open('tms_saves', 1);
+  rq.onupgradeneeded = () => { try { rq.result.createObjectStore('careers'); } catch(e){} }; rq.onsuccess = () => { TDB.db = rq.result; TDB.ok = true; res(true); }; rq.onerror = () => res(false); rq.onblocked = () => res(false); } catch(e){ res(false); } }); }
+function tdbGet(id){ return new Promise(res => { try { const rq = TDB.db.transaction('careers','readonly').objectStore('careers').get(id); rq.onsuccess = () => res(rq.result || null); rq.onerror = () => res(null); } catch(e){ res(null); } }); }
+function tdbPut(id, v){ return new Promise(res => { try { const tx = TDB.db.transaction('careers','readwrite'); tx.objectStore('careers').put(v, id); tx.oncomplete = () => res(true); tx.onerror = () => res(false); tx.onabort = () => res(false); } catch(e){ res(false); } }); }
+function tdbDel(id){ return new Promise(res => { try { const tx = TDB.db.transaction('careers','readwrite'); tx.objectStore('careers').delete(id); tx.oncomplete = () => res(true); tx.onerror = () => res(false); } catch(e){ res(false); } }); }
+async function zPack(str){ try { if(typeof CompressionStream === 'undefined') return {j:str}; const buf = await new Response(new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer(); return {z:buf, n:str.length}; } catch(e){ return {j:str}; } }
+async function zUnpack(v){ if(!v) return null; if(typeof v.j === 'string') return v.j; return await new Response(new Blob([v.z]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }
+function setSaveBadge(ok){ TDB.failed = !ok; const el = document.getElementById('saveBadge'); if(el) el.style.display = ok ? 'none' : 'inline-flex'; }
+async function tdbFlush(id){
+  if(TDB.busy[id]) return; TDB.busy[id] = true;
+  try { while(TDB.pending[id]){ const str = TDB.pending[id]; TDB.pending[id] = null; const ok = await tdbPut(id, await zPack(str));
+      if(ok){ setSaveBadge(true); try { localStorage.removeItem(careerStorageKey(id)); } catch(e){} } else { setSaveBadge(false); console.warn('IndexedDB save failed'); } }
+  } finally { TDB.busy[id] = false; }
+}
+let tdbReadyP = null;
+function tdbInit(){
+  if(tdbReadyP) return tdbReadyP;
+  tdbReadyP = (async () => {
+    const ok = await tdbOpen();
+    if(ok){ // move any careers still sitting in localStorage over to IndexedDB
+      for(const c of getCareerList()){ let raw = null; try { raw = localStorage.getItem(careerStorageKey(c.id)); } catch(e){}
+        if(!raw) continue; const have = await tdbGet(c.id); if(!have){ const put = await tdbPut(c.id, await zPack(raw)); if(put){ try { localStorage.removeItem(careerStorageKey(c.id)); } catch(e){} } } else { try { localStorage.removeItem(careerStorageKey(c.id)); } catch(e){} } }
+    }
+    TDB.ready = true;
+  })();
+  return tdbReadyP;
+}
+async function loadCareerStateAsync(id){
+  if(TDB.cache[id]) return JSON.parse(TDB.cache[id]);
+  await tdbInit();
+  if(TDB.ok){ const v = await tdbGet(id); if(v){ try { const str = await zUnpack(v); TDB.cache[id] = str; return JSON.parse(str); } catch(e){ console.error('save unpack', e); } } }
+  return loadCareerState(id);
+}
+function loadCareerState(id){ if(TDB.cache[id]) { try { return JSON.parse(TDB.cache[id]); } catch(e){} } try{ return JSON.parse(localStorage.getItem(careerStorageKey(id))); }catch(e){ return null; } }
+function saveCareerState(id, state){
+  let str; try { str = JSON.stringify(state); } catch(e){ return false; }
+  TDB.cache[id] = str;
+  if(TDB.ok){ TDB.pending[id] = str; tdbFlush(id); return !TDB.failed; }
+  try{ localStorage.setItem(careerStorageKey(id), str); setSaveBadge(true); return true; }catch(e){ setSaveBadge(false); return false; }
+}
 function deleteCareerState(id){
+  delete TDB.cache[id]; if(TDB.ok) tdbDel(id);
   try{ localStorage.removeItem(careerStorageKey(id)); }catch(e){}
   setCareerList(getCareerList().filter(c => c.id !== id));
 }
@@ -1657,7 +1701,7 @@ function migrateLegacySave(){
 }
 function careerListEntry(){
   const t = (G.userTeam != null) ? G.teams[G.userTeam] : null;
-  return { id: G.careerId, mode: G.mode, teamIdx: G.userTeam, teamName: t ? t.city+' '+t.name : 'Undrafted', season: G.season, year: G.year, phase: G.phase, lastPlayed: Date.now() };
+  return { id: G.careerId, mode: G.mode, teamIdx: G.userTeam, teamName: t ? t.city+' '+t.name : 'Undrafted', abbr: t ? t.abbr : null, rec: t ? t.w+'-'+t.l : null, season: G.season, year: G.year, phase: G.phase, lastPlayed: Date.now() };
 }
 const MODE_LABEL = { coachgm: 'Coach', owner: 'Owner', player: 'Player' };
 
@@ -2684,17 +2728,20 @@ function importSave(input){
     let data;
     try{ data = JSON.parse(e.target.result); }
     catch(err){ alert('Could not read that file — is it a Team Manager Sim save?'); input.value=''; return; }
-    if(!data || !Array.isArray(data.teams) || typeof data.userTeam !== 'number'){
+    if(!data || !Array.isArray(data.teams) || (typeof data.userTeam !== 'number' && data.mode !== 'player')){
       alert('That doesn\'t look like a valid Team Manager Sim save file.'); input.value=''; return;
     }
-    if(G && !uiConfirm('Importing will replace your current career. Continue?', () => importSave(input))){ return; }
-    if(!data.careerId) data.careerId = newCareerId();
-    if(!data.mode) data.mode = 'coachgm';
-    G = data;
-    save();
-    titleFlow = 'list';
-    render();
-    alert('Save imported! Welcome back to Season '+G.season+', '+G.year+'.');
+    const apply = () => {
+      if(!data.careerId) data.careerId = newCareerId();
+      if(!data.mode) data.mode = 'coachgm';
+      G = data;
+      save();
+      titleFlow = 'list';
+      render();
+      alert('Save imported! Welcome back to Season '+G.season+', '+G.year+'.');
+    };
+    if(G && !uiConfirm('Importing will replace your current career. Continue?', apply)) return;
+    apply();
   };
   reader.readAsText(file);
   input.value = '';
@@ -8812,7 +8859,7 @@ function headerHTML(){
   const me = (G.userTeam != null) ? meT() : null;
   const phaseLabel = {tag:'Franchise Tag', fa:'Free Agency', draft:'Draft', ota:'OTAs Wk '+Math.min(G.otaWeek||1,4), camp:'Training Camp', preseason:'Preseason Wk '+Math.min(G.preWeek,3), cutdown:'Cutdown Day', playoffs:'Playoffs', offseason:'Offseason', hub:'Week '+Math.min(G.week,15), game:'Game Day', fired:'', jobs:'Job Market', retired:'Retired'}[G.phase] || '';
   const metaLine = G.unemployed ? '<b>Unemployed</b> · Coach '+(G.unemployed.sitOut?'sitting out':'between jobs')+'<br>Season '+G.season+' ('+G.year+') · '+phaseLabel
-    : me ? '<b>'+esc(me.city+' '+me.name)+'</b>'+coordHeaderTag()+' · '+me.w+'–'+me.l+'<br>Season '+G.season+' ('+G.year+') · '+phaseLabel+' · <b style="color:var(--gold)">'+G.trainPts+'</b> train pts'
+    : me ? '<b>'+esc(me.city+' '+me.name)+'</b>'+coordHeaderTag()+' · '+me.w+'–'+me.l+'<br>Season '+G.season+' ('+G.year+') · '+phaseLabel+' · <b style="color:var(--gold)">'+G.trainPts+'</b> train pts <span id="saveBadge" class="save-badge" style="display:'+(TDB.failed?'inline-flex':'none')+'" title="Your last save did not go through. Export a backup from Front Office.">NOT SAVED</span>'
     : '<b>Draft Night</b> · Season '+G.season+' ('+G.year+') · '+phaseLabel;
   return '<header class="top"><div class="brand disp" style="display:flex;align-items:center;gap:8px">'+brandImg('ngl',30)+'<div>Team Manager Sim<small>'+LEAGUE_NAME+'</small></div></div>' +
     '<div class="meta">'+metaLine+'</div></header>';
@@ -11331,11 +11378,10 @@ function careerListHTML(){
   else {
     s += '<div class="mm-list">';
     list.forEach((c, i) => {
-      const td = TEAM_DEFS.find(d => (d.city+' '+d.name) === c.teamName);
-      const dot = td ? '<span style="flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:'+td.c1+';border:2px solid '+td.c2+'"></span>' : '<span style="flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--panel);border:2px solid var(--gold)"></span>';
-      s += '<div class="mm-row'+(i===0?' recent':'')+'">'+dot+'<div class="i">'+(i===0?'<span class="mm-badge">★ MOST RECENT</span><br>':'') +
-        '<b>'+esc(c.teamName)+'</b> <span class="sub">· '+esc(MODE_LABEL[c.mode]||'Coach / GM')+'</span>' +
-        '<div class="sub">Season '+c.season+' ('+c.year+') · '+esc(phaseLabelFor(c.phase))+(c.lastPlayed?' · '+agoText(c.lastPlayed):'')+'</div></div>' +
+      const td = TEAM_DEFS.find(d => (d.city+' '+d.name) === c.teamName) || (c.abbr ? TEAM_DEFS.find(d => d.abbr === c.abbr) : null) || (c.teamIdx != null ? TEAM_DEFS[c.teamIdx] : null);
+      const dot = '<span class="mm-crest">'+(td ? teamLogo(td, 30) : '')+'</span>';
+      s += '<div class="mm-row'+(i===0?' recent':'')+'">'+dot+'<div class="i"><div class="mm-n"><b>'+esc(c.teamName)+'</b><span class="mm-mode">'+esc(MODE_LABEL[c.mode]||'Coach / GM')+'</span>'+(i===0?'<span class="mm-badge">MOST RECENT</span>':'')+'</div>' +
+        '<div class="sub">Season '+c.season+' · '+c.year+' · '+esc(phaseLabelFor(c.phase))+(c.rec?' · '+esc(c.rec):'')+(c.lastPlayed?' · '+agoText(c.lastPlayed):'')+'</div></div>' +
         '<button class="btn '+(i===0?'primary':'')+'" onclick="continueCareer(\''+c.id+'\')">▶ Continue</button>' +
         '<button class="btn danger tiny" title="Delete" onclick="deleteCareer(\''+c.id+'\')">🗑</button></div>';
     });
@@ -11400,6 +11446,7 @@ function healStrandedPreseason(){
   try { save(); } catch(e){}
 }
 function continueCareer(id){
+  if(!TDB.cache[id]){ loadCareerStateAsync(id).then(st => { if(st){ TDB.cache[id] = JSON.stringify(st); continueCareer(id); } else alert('Could not find that save on this device.'); }); return; }
   const state = loadCareerState(id);
   if(!state) return;
   G = state;
@@ -21518,7 +21565,7 @@ function trHubHTML(){
 }
 
 /* ---------- boot ---------- */
-render();
+render(); tdbInit().then(() => { if(!G) render(); });
 
 /* ---- outline icons: emoji to svg at render time ---- */
 const ICON_MAP = {"📞": "phone", "🏆": "trophy", "🏵": "trophy", "🏅": "trophy", "💍": "trophy", "🏈": "ball", "🎯": "target", "📋": "clip", "🗂": "clip", "💾": "clip", "🔁": "swap", "🔄": "swap", "🔀": "swap", "⚖": "swap", "🏟": "stad", "⏩": "ff", "⏸": "pause", "⏭": "skip", "🔥": "flame", "⚔": "flame", "🔒": "lock", "🔑": "lock", "🎓": "grad", "🔍": "search", "🔎": "search", "👀": "search", "🚧": "tool", "🔧": "tool", "🔨": "tool", "🏗": "tool", "📊": "chart", "📈": "chart", "💰": "cash", "🤑": "cash", "💎": "star", "✨": "star", "⭐": "star", "⏱": "clock", "🕒": "clock", "📅": "clock", "🏠": "home", "🛋": "home", "🪑": "home", "🚪": "home", "🚩": "flag", "⛺": "flag", "📌": "flag", "🏛": "bank", "⚡": "bolt", "💥": "bolt", "💨": "bolt", "⚠": "warn", "🌨": "snow", "🌧": "rain", "🌙": "moon", "☀": "sun", "☁": "cloud", "📺": "tv", "🧢": "cap", "🔭": "scope", "💼": "office", "🏢": "office", "📣": "mega", "📢": "mega", "🎤": "mega", "🗣": "mega", "💬": "mega", "📝": "pen", "✍": "pen", "🏃": "person", "👴": "person", "🧘": "person", "👔": "person", "🎭": "person", "👕": "person", "👤": "person", "🧔": "person", "👨": "person", "🧑": "person", "🕵": "person", "🏷": "tag", "✂": "scissors", "🩺": "cross", "🏥": "cross", "🩹": "cross", "📜": "news", "📰": "news", "📨": "news", "🤝": "handshake", "🦓": "whistle", "🗑": "x", "👎": "x", "🎞": "film", "🏋": "dumbbell", "✅": "check", "👍": "check", "🗺": "map", "🌱": "leaf", "🌡": "therm", "🔴": "dot:#ff6b6b", "🟡": "dot:#FFD447", "🟢": "dot:#7fe0a1", "😐": "", "🙂": "", "🤔": "", "😒": "", "✋": "", "⬆": "↑", "⬇": "↓"};
