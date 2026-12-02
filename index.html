@@ -1062,7 +1062,7 @@ table.tbl.lt-tbl td,table.tbl.lt-tbl th{padding:3px 4px}
 .tm-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 .tm-box{border:1px solid var(--line);border-radius:9px;padding:6px 9px;margin-bottom:6px;background:var(--panel)}.tm-box.on{border-color:var(--gold)}
 .tm-h{font-weight:800;font-size:12px;margin-bottom:3px}.tm-h .sub{font-weight:500;font-size:10.5px;margin-left:6px}
-.tm-row{display:grid;grid-template-columns:82px 1fr 56px 34px 62px;align-items:center;gap:7px;font-size:11px;padding:2px 0}.tm-row em{font-style:normal;color:var(--muted)}
+.tm-row.lim{grid-template-columns:82px 1fr 56px 34px 62px 96px!important}.tm-row{display:grid;grid-template-columns:82px 1fr 56px 34px 62px;align-items:center;gap:7px;font-size:11px;padding:2px 0}.tm-row em{font-style:normal;color:var(--muted)}
 .tm-bar{height:6px;border-radius:3px;background:rgba(0,0,0,.35);position:relative}.tm-bar u{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--gold)}.tm-bar s{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff}
 @media (max-width:700px){.pcard{grid-template-columns:200px 1fr}}
 .plcard{display:flex!important;flex-direction:column;gap:6px}
@@ -1110,6 +1110,9 @@ table.tbl.lt-tbl td,table.tbl.lt-tbl th{padding:3px 4px}
 .pmb-sk>i{position:relative}.pmb-sk>i u.add{position:absolute;top:0;bottom:0;background:#7fe0a1}.pmb-sk>i u:first-child{position:absolute;left:0;top:0;bottom:0}
 .pm-gsel{display:grid;grid-template-columns:36px 1fr;gap:5px;align-items:center;margin-bottom:4px}.pm-gsel>span{font-size:10px;color:var(--muted)}.pm-gsel select{width:100%;font-size:10.5px}
 .pc-tbl.tt{font-size:10px}.pc-tbl.tt td,.pc-tbl.tt th{padding:2px 2.5px!important}
+.aw-yrs{display:flex;flex-direction:column;gap:4px;margin-top:3px}.aw-yr{display:grid;grid-template-columns:38px 1fr;gap:6px;font-size:10.5px}.aw-yr b{color:var(--gold);font-family:Oswald,Inter,sans-serif}.aw-yr ul{margin:0;padding:0;list-style:none}.aw-yr li{padding:1px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.hof-t td{vertical-align:top;font-size:11px}.hof-r{cursor:pointer}.hof-r:hover{background:rgba(255,255,255,.04)}.hof-r.mine{background:rgba(255,212,71,.08)}
+.life-yr{margin-bottom:6px}.life-yh{display:flex;justify-content:space-between;font-family:Oswald,Inter,sans-serif;color:var(--gold);font-size:12px;border-bottom:1px solid rgba(255,212,71,.3);margin-bottom:2px}
 .pc-link{cursor:pointer}.pc-link:hover{border-color:var(--gold)}
 .pc-tiles.sm b{font-size:15px}.pc-tiles.sm{gap:10px;margin-bottom:3px}
 .cmb-stage{min-height:120px;padding:4px 0}
@@ -4882,7 +4885,7 @@ function advanceToTag(){
       if(!p.cst) p.cst = blankStats();
       Object.keys(p.st).forEach(k => p.cst[k] += p.st[k]);
       if(!p.seasonLog) p.seasonLog = [];
-      p.seasonLog.push({ year: G.year, team: t.abbr, pos: p.pos, spot: p.spot, st: Object.assign({}, p.st), salary: p.salary });
+      p.seasonLog.push({ year: G.year, team: t.abbr, pos: p.pos, spot: p.spot, st: Object.assign({}, p.st), post: p.pst ? Object.assign({}, p.pst) : postFromGlog(p, G.year), salary: p.salary }); p.pst = null;
       if(!isHistoryPriority(p) && p.seasonLog.length > 3) p.seasonLog = p.seasonLog.slice(-3);
     }
     p.lastScore = statScore(p); p.st = null; p.devPts = 0; p.statDev = 0;
@@ -4962,7 +4965,7 @@ function advanceToTag(){
   if(!G.draftPicks) G.draftPicks = [];
   // roll the tradeable-picks window forward so every club always has a picture 3 draft classes out
   G.teams.forEach(t => { for(let r=1; r<=DRAFT_ROUNDS; r++) G.draftPicks.push({ id: G.nextId++, year: G.year+2, round: r, team: t.idx, orig: t.idx }); });
-  G.results = []; G.playoffs = null; G.preResults = [];
+  G.results = []; G.playoffs = null; G.preResults = []; G.preSchedule = null;
   grantTrainPts(3);
   G.tagUsed = false; G.otaWeek = 0; G.preReport = null;
   if(G.mode === 'coachgm' && !G.unemployed){
@@ -5779,11 +5782,11 @@ function aiOffCall(){
   const late = GM.q >= 4 && GM.clock < 240;
   const toGoal = 100 - GM.spot, diff = GM.poss===GM.home ? GM.hs-GM.as : GM.as-GM.hs;
   if(GM.clock <= 8 && (GM.q === 2 || (GM.q === 4 && diff < 0 && diff >= -8)) && toGoal >= 35 && toGoal <= 60) return 'hm';
-  if(GM.down >= 3 && GM.dist >= 7) return pick(['mp','mp','dp','sp','sc','ms','fv','dr']);
+  if(GM.down >= 3 && GM.dist >= 7) return pick(['mp','mp','mp','sp','sc','ms','ms','dp','fv','dr']);
   if(GM.dist <= 2) return pick(['ir','ir','or','pa','pw','ro']);
   if(late && trailing) return pick(['mp','sp','dp','pa','sc','ms','fv']);
   if(late && !trailing) return pick(['ir','ir','or','sp','pw']);
-  return Math.random() < runBias ? pick(['ir','or','pw','dr','js','ro']) : pick(['sp','mp','pa','dp','sc','ms','fv']);
+  return Math.random() < runBias ? pick(['ir','or','pw','dr','js','ro']) : pick(['sp','sp','sp','mp','mp','mp','ms','ms','sc','sc','pa','pa','dp','fv']);
 }
 /* ================= DEFENSE LOOKS: alignment by call, zone/man/rush after the snap, pre-snap reads ================= */
 // defender order everywhere: DL0-3, LB0-2, CB top, CB bottom, S top, S bottom
@@ -5940,7 +5943,7 @@ function resolvePlayCore(oc, dc){
   res.target = tgt; res.cover = cov;
   const mEdge = (tgt && cov) ? (matchEff(tgt, off) - matchEff(cov, def)) / 100 : 0;
   res.mEdge = mEdge;
-  let comp = p.comp + mEdge*(deep ? .6 : .35) + edge*.32 + mod*.02 + (dc==='pr' && !deep ? .06 : 0) + (dc==='pr' && deep ? -.14 : 0) + (dc==='c2' && deep ? -.08 : 0) + (dc==='dm' ? (deep ? -.06 : .03) : 0) + (dc==='c0' && !deep ? .03 : 0) + fx.comp + (deep ? fx.deep : (oc==='pa'||oc==='mp') ? fx.deep*.5 : 0);
+  let comp = p.comp + .02 + mEdge*(deep ? .5 : .28) + edge*.24 + mod*.02 + (dc==='pr' && !deep ? .06 : 0) + (dc==='pr' && deep ? -.14 : 0) + (dc==='c2' && deep ? -.08 : 0) + (dc==='dm' ? (deep ? -.06 : .03) : 0) + (dc==='c0' && !deep ? .03 : 0) + fx.comp + (deep ? fx.deep : (oc==='pa'||oc==='mp') ? fx.deep*.5 : 0);
   if(oc==='hm') comp = clamp(.13 + edge*.1 + (dc==='pr'||dc==='dm' ? -.04 : 0), .05, .22);
   if(Math.random() > clamp(comp,.12,.95)){ res.type='inc'; res.yards=0; return res; }
   let y = p.mean + mod + edge*9 + gauss()*p.sd;
@@ -7172,7 +7175,7 @@ function hofConsider(p, t){
   const sc = hofScore(p);
   if(sc < 45) return;
   if(!G.hofBallot) G.hofBallot = [];
-  G.hofBallot.push({ id:p.id, name:p.name, pos:p.pos, spot:p.spot, team:t?t.abbr:'', teamIdx:t?t.idx:null, score:sc, retired:G.year, eligible:G.year+2, tries:0, awards:(p.awards||[]).slice(), rings:p.rings||0, peak:p.peak||p.rating, cst:Object.assign({}, p.cst||{}) });
+  G.hofBallot.push({ id:p.id, name:p.name, pos:p.pos, spot:p.spot, team:t?t.abbr:'', teamIdx:t?t.idx:null, score:sc, retired:G.year, eligible:G.year+2, tries:0, awards:(p.awards||[]).slice(), rings:p.rings||0, peak:p.peak||p.rating, cst:Object.assign({}, p.cst||{}), seasons:(p.seasonLog||[]).length || null });
 }
 function hofVote(){
   if(!G.hofBallot || !G.hofBallot.length) return [];
@@ -7188,14 +7191,24 @@ function hofVote(){
   if(inducted.length){ G.hofShow = G.year; inducted.forEach(b => { const hit = findPlayer(b.id); if(hit) hit.p.hof = true; }); }
   return inducted;
 }
+function hofCareer(b, full){ const c = Object.assign(blankStats(), b.cst||{}), ks = (KS[b.pos]||KS.WR).filter(k => k[0] !== 'gp'), v = k => k === 'puy' ? (c.pu ? Math.round((c.puy||0)/c.pu*10)/10 : 0) : (c[k]||0); return (full ? ks : ks.slice(0, 4)).map(k => v(k[0]).toLocaleString()+' '+k[1]).join(' · '); }
+function hofHonors(b){ const a = b.awards||[], c = k => a.filter(x => x.endsWith(k)).length, gb = a.filter(x => x.includes('Game ball')).length;
+  return [c('MVP')?c('MVP')+'× MVP':'', c('Player of the Year')?c('Player of the Year')+'× POY':'', c('All-Pro')?c('All-Pro')+'× All-Pro':'', c('Rookie of the Year')?'ROY':'', b.rings?b.rings+'× champ':'', gb?gb+' game ball'+(gb>1?'s':''):''].filter(Boolean).join(' · ') || 'no major awards'; }
+function hofRow(b, kind){
+  const bar = 75 - (b.tries||0)*4, gp = (b.cst||{}).gp || 0, sc = '<b style="color:'+(b.score >= bar ? 'var(--green)' : b.score >= bar - 10 ? 'var(--gold)' : 'var(--muted)')+'">'+b.score+'</b><span class="sub"> / '+bar+'</span>';
+  const id = 'hof'+kind+b.id;
+  const first = kind === 'in' ? '<td>'+b.year+(b.firstBallot?' <span class="tag w">1st</span>':'')+'</td>' : '<td class="sub">'+(b.eligible > G.year ? 'elig '+b.eligible : 'yr '+((b.tries||0)+1))+'</td>';
+  return '<tr class="hof-r'+(b.teamIdx===G.userTeam?' mine':'')+'" onclick="const r=document.getElementById(\''+id+'\');if(r)r.style.display=r.style.display===\'none\'?\'\':\'none\'">'+first+'<td><b>'+esc(b.name)+'</b><div class="sub">'+PL(b)+' · '+esc(b.team)+'</div></td><td class="sub">'+(b.seasons ? b.seasons+' yrs · ' : '')+gp+' g · peak '+b.peak+'</td><td>'+hofCareer(b)+'</td><td class="sub">'+hofHonors(b)+'</td><td style="white-space:nowrap">'+sc+'</td></tr>' +
+    '<tr id="'+id+'" style="display:none" class="hof-x"><td></td><td colspan="5"><div class="sub" style="font-size:10.5px">Career: '+hofCareer(b, true)+'</div><div class="sub" style="font-size:10.5px;margin-top:2px">Awards: '+((b.awards||[]).length ? esc((b.awards||[]).map(x => noEmo(x)).join(' · ')) : 'none')+'</div></td></tr>';
+}
 function hofHTML(){
   const list = (G.hallOfFame||[]).slice().sort((a,b) => (b.year - a.year) || (b.score - a.score));
-  let s = '<div class="panel" style="margin-bottom:10px"><div class="hd disp">League Hall of Fame</div><p class="sub">Retired players become eligible two years later. Voters weigh career stats, MVPs, All-Pro nods, titles and peak level. Near misses stay on the ballot for a few years.</p></div>';
+  let s = '<div class="panel" style="margin-bottom:10px"><div class="hd disp">League Hall of Fame</div><p class="sub">Retired players become eligible two years later. Score weighs career stats, MVPs, All-Pros, titles and peak level. The bar starts at 75 and drops 4 for each year on the ballot (max 6 tries). Tap a row for the full career.</p></div>';
+  const head = k => '<tr><th>'+(k === 'in' ? 'Class' : 'Status')+'</th><th>Player</th><th>Career</th><th>Key stats</th><th>Honors</th><th>Score / bar</th></tr>';
   if(!list.length) s += '<div class="panel"><p class="sub">No one enshrined yet.</p></div>';
-  else s += '<div class="panel"><table class="tbl"><tr><th>Class</th><th>Player</th><th>Pos</th><th>Team</th><th>Honors</th></tr>'+list.map(b => { const a = b.awards||[], c = k => a.filter(x=>x.endsWith(k)).length;
-    return '<tr'+(b.teamIdx===G.userTeam?' style="background:rgba(255,212,71,.08)"':'')+'><td>'+b.year+(b.firstBallot?' <span class="tag w">1st ballot</span>':'')+'</td><td><b>'+esc(b.name)+'</b></td><td>'+PL(b)+'</td><td>'+esc(b.team)+'</td><td class="sub">'+[c('MVP')?c('MVP')+'× MVP':'', c('All-Pro')?c('All-Pro')+'× All-Pro':'', b.rings?b.rings+'× champ':'', 'peak '+b.peak].filter(Boolean).join(' · ')+'</td></tr>'; }).join('')+'</table></div>';
-  const ballot = (G.hofBallot||[]).filter(b => b.eligible <= G.year + 2).sort((a,b) => b.score - a.score).slice(0, 10);
-  if(ballot.length) s += '<div class="panel" style="margin-top:10px"><div class="hd disp" style="font-size:14px">On the ballot</div>'+ballot.map(b => '<p class="sub" style="margin:3px 0">'+esc(b.name)+' · '+PL(b)+' · '+esc(b.team)+' · '+(b.eligible > G.year ? 'eligible '+b.eligible : 'year '+(b.tries+1))+'</p>').join('')+'</div>';
+  else s += '<div class="panel"><table class="tbl hof-t">'+head('in')+list.map(b => hofRow(b, 'in')).join('')+'</table></div>';
+  const ballot = (G.hofBallot||[]).filter(b => b.eligible <= G.year + 2).sort((a,b) => b.score - a.score).slice(0, 12);
+  if(ballot.length) s += '<div class="panel" style="margin-top:10px"><div class="hd disp" style="font-size:14px">On the ballot</div><table class="tbl hof-t">'+head('bal')+ballot.map(b => hofRow(b, 'bal')).join('')+'</table></div>';
   return s;
 }
 function hofModalHTML(){
@@ -8827,13 +8840,14 @@ function timelineHTML(){
     '</div>';
 }
 /* ---------- global quick-access nav + pages + modal ---------- */
-const PAGE_TITLES = {prospects:'Draft Prospects', roster:'Rosters', depth:'Depth Chart', staff:'Coaching Staff', front:'Front Office', gm:'Scouting', league:'League'};
+const PAGE_TITLES = {prospects:'Draft Prospects', roster:'Rosters', depth:'Depth Chart', staff:'Coaching Staff', front:'Front Office', gm:'Scouting', league:'League', life:'Life'};
 function pageBodyHTML(v){
   if(v === 'roster') return rosterHTML();
   if(v === 'depth') return depthHTML();
   if(v === 'staff') return staffHTML();
   if(v === 'front') return careerHTML();
   if(v === 'gm') return gmOfficeHTML();
+  if(v === 'life') return lifeHTML();
   if(v === 'league') return leagueHTML();
   if(v === 'prospects') return prospectsHTML();
   return '';
@@ -9260,6 +9274,14 @@ function trainSkill(pid, i){
   logEv(p, 'dev', 'Trained '+skNames(p)[i]+' +'+gain, up);
   save(); render();
 }
+const PM_LIMIT_COST = 60;
+function trainLimit(pid, i){
+  const p = meT().roster.find(x => x.id === pid); if(!p || G.mode !== 'player' || p.id !== G.playerId) return; ensureSkills(p);
+  if((G.trainPts||0) < PM_LIMIT_COST || skillPot(p, i) >= 99) return;
+  G.trainPts = Math.round((G.trainPts - PM_LIMIT_COST)*10)/10;
+  pmPotUp(p, 1, 'Raised '+skNames(p)[i]+' limit with training points', [i], true);
+  save(); render(); if(G.pmAlerts && G.pmAlerts.length) setTimeout(() => openModal('pmalert'), 60);
+}
 function trainMenuHTML(pid){
   const hit = findPlayer(pid); if(!hit) return '<p class="sub">Player not found.</p>';
   const p = ensureSkills(hit.p), t = hit.t, cost = trainCostFor(p), studying = p.study && p.study.on;
@@ -9267,8 +9289,9 @@ function trainMenuHTML(pid){
   let s = '<div class="tm-top"><span class="sub">'+PL(p)+' · '+p.age+' · <b style="color:var(--gold)">'+p.rating+'</b>'+((p.pos==='DL'||p.pos==='LB')?' · '+SCHEME_TAG[p.scheme]+(sc&&p.scheme!=='any'&&p.scheme!==sc?' in your '+SCHEME_TAG[sc]+' · plays as <b style="color:#ff9a9a">'+Math.round(p.rating-eff)+'</b>':''):'')+'</span><span class="sub" style="margin-left:auto">You have <b style="color:var(--chalk)">'+(G.trainPts||0)+'</b> pts · '+(p.trained||0)+' of 5 used</span></div>';
   s += '<div class="tm-box"><div class="tm-h">Skill training <span class="sub">'+cost+' pt'+(cost>1?'s':'')+' each · +2 to +4 · can\'t pass potential</span></div>';
   skillsOf(p).forEach(k => { const room = k.pot - k.v, can = !studying && p.trained < 5 && (G.trainPts||0) >= cost && room > 0;
-    s += '<div class="tm-row"><b>'+k.n+'</b><span class="tm-bar"><u style="width:'+k.v+'%"></u><s style="left:'+k.pot+'%"></s></span><span>'+k.v+' <em>/ '+k.pot+'</em></span><span class="sub">'+Math.round(k.w*100)+'%</span>' +
-      '<button class="btn tiny'+(can?' primary':'')+'" '+(can?'':'disabled')+' onclick="trainSkill('+p.id+','+k.i+')">'+(room<=0?'Maxed':'Train')+'</button></div>'; });
+    s += '<div class="tm-row'+(G.mode === 'player' && p.id === G.playerId ? ' lim' : '')+'"><b>'+k.n+'</b><span class="tm-bar"><u style="width:'+k.v+'%"></u><s style="left:'+k.pot+'%"></s></span><span>'+k.v+' <em>/ '+k.pot+'</em></span><span class="sub">'+Math.round(k.w*100)+'%</span>' +
+      '<button class="btn tiny'+(can?' primary':'')+'" '+(can?'':'disabled')+' onclick="trainSkill('+p.id+','+k.i+')">'+(room<=0?'Maxed':'Train')+'</button>' +
+      (G.mode === 'player' && p.id === G.playerId ? '<button class="btn tiny" '+((G.trainPts||0) >= PM_LIMIT_COST && k.pot < 99 ? '' : 'disabled')+' onclick="trainLimit('+p.id+','+k.i+')" title="Raise this skill\'s limit by 1. Outside the season cap.">+1 limit · '+PM_LIMIT_COST+'</button>' : '')+'</div>'; });
   if(studying) s += '<div class="sub" style="font-size:10.5px">Skill training paused while he studies a scheme.</div>';
   s += '</div>';
   if(studyEligible(p, t) || p.study){
@@ -9294,6 +9317,8 @@ function glLine(l, pos){
   keys.forEach(k => { if(l[k] && lab[k] && k !== 'gp') bits.push((k==='py'&&l.cmp!=null?l.cmp+'/'+(l.att||0)+' · ':'')+l[k]+' '+lab[k]); });
   return bits.length ? bits.slice(0,5).join(' · ') : 'played';
 }
+function stAdd(a, b){ Object.keys(b||{}).forEach(k => { if(typeof b[k] !== 'number') return; if(k.slice(-2) === 'lg') a[k] = Math.max(a[k]||0, b[k]); else a[k] = (a[k]||0) + b[k]; }); return a; }
+function postFromGlog(p, y){ const L = (p.glog||[]).filter(g => g.y === y && typeof g.w === 'string' && /^P\d/.test(g.w) && Object.keys(g.s||{}).length); if(!L.length) return null; const o = blankStats(); L.forEach(g => stAdd(o, g.s)); o.gp = L.length; return o; }
 function glogRecord(ai, bi, as, bs){
   const GL = window.__GL || {};
   [[ai,bi,as,bs],[bi,ai,bs,as]].forEach(([ti,oi,my,th]) => {
@@ -9302,6 +9327,7 @@ function glogRecord(ai, bi, as, bs){
     t.roster.forEach(p => {
       const l = lines[p.id]; if(!l && !mine) return; if(!l && (p.dressed === false || p.ir || p.injWeeks > 0)) return;
       const e = {y:G.year, w:wk, o:o.abbr, r:(my>th?'W ':my<th?'L ':'T ')+my+'-'+th, l: glLine(l, p.pos), s: l ? Object.fromEntries(Object.entries(l).filter(([k,v]) => typeof v === 'number' && v && k !== 'id' && k !== 'gp')) : {}};
+      if(l && typeof wk === 'string' && /^P\d/.test(wk)){ p.pst = p.pst || blankStats(); Object.entries(e.s).forEach(([k,v]) => { if(k.slice(-2) === 'lg') p.pst[k] = Math.max(p.pst[k]||0, v); else p.pst[k] = (p.pst[k]||0) + v; }); p.pst.gp = (p.pst.gp||0) + 1; }
       p.glog = (p.glog || []).concat(e); const cap = mine ? (G.mode === 'player' && p.id === G.playerId ? 60 : 30) : 5; if(p.glog.length > cap) p.glog = p.glog.slice(-cap);
     });
   });
@@ -9428,7 +9454,11 @@ function profileHTML(pid, closeLabel){
       (hb ? chip('Build', (hb>0?'+':'')+hb+' '+(hb>0?'edge':'')) : '') + (p.traits||[]).map(x => chip('Trait', esc(x))).join('') + (disc<1 ? chip('Hometown discount', Math.round((1-disc)*100)+'%') : '') +
       (top ? chip('Plays like', esc(top.q.name.split(' ').pop())+' '+top.pct+'%') : '') + '</div>';
     const aw = noEmo(awardBadgesHTML(p)).replace(/<[^>]+>/g,'|').split('|').map(x => x.trim()).filter(x => x && x !== '·');
-    bio += '<div class="pc-h" style="margin-top:6px">Awards</div><div class="pc-chips aw">'+(aw.length ? aw.map(x => '<span>'+esc(x)+'</span>').join('') : '<span class="sub" style="border:none">None yet</span>')+'</div>';
+    const byY = {}; (p.awards||[]).forEach(x => { const m = /^(\d{4})\s+(.*)$/.exec(String(x)); const y = m ? m[1] : 'Other'; (byY[y] = byY[y] || []).push(m ? m[2] : String(x)); });
+    const extra = []; if(p.rings) extra.push(p.rings+' ring'+(p.rings>1?'s':'')); if(p.hof) extra.push('Hall of Fame');
+    const yrs = Object.keys(byY).sort((a,b) => b.localeCompare(a));
+    bio += '<div class="pc-h" style="margin-top:6px">Awards</div>' + (extra.length ? '<div class="pc-chips aw">'+extra.map(x => '<span>'+esc(x)+'</span>').join('')+'</div>' : '') +
+      (yrs.length ? '<div class="aw-yrs">'+yrs.map(y => '<div class="aw-yr"><b>'+y+'</b><ul>'+byY[y].map(x => '<li>'+esc(noEmo(x))+'</li>').join('')+'</ul></div>').join('')+'</div>' : (extra.length ? '' : '<div class="pc-chips aw"><span class="sub" style="border:none">None yet</span></div>'));
     R += '<div class="pc-body" style="grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr">' +
       pcBox(G.year+' season', (st.gp||0)+' games', tiles) + pcBox('Skills', 'now / potential', sk) +
       pcBox('Last 5 games', '', last, 'flex') + pcBox('Bio', '', '<div class="pc-scroll">'+bio+'</div>', 'flex') + '</div>';
@@ -9440,13 +9470,18 @@ function profileHTML(pid, closeLabel){
       (gl.length ? gl.map(g => '<tr><td>'+g.w+'</td><td>'+esc(g.o)+'</td><td>'+g.r+'</td>'+cols.map(k => '<td>'+(g.s[k[0]]||0)+'</td>').join('')+'</tr>').join('') : '<tr><td colspan="9" class="sub">No games this season yet.</td></tr>')+'</table></div>';
     const log = (p.seasonLog||[]).slice().reverse(), car = Object.assign(blankStats(), p.cst||{}); Object.keys(st).forEach(k => car[k] = (car[k]||0) + (st[k]||0));
     const row = (y, tm, o, cls) => '<tr'+(cls?' class="'+cls+'"':'')+'><td>'+y+'</td><td>'+tm+'</td><td>'+(o.gp||0)+'</td>'+cols.map(k => '<td>'+stv(o,k[0])+'</td>').join('')+'</tr>';
-    const bySeason = '<div class="pc-scroll"><table class="tbl pc-tbl tt"><tr><th>Yr</th><th>Tm</th><th>G</th>'+cols.map(k=>'<th>'+(k[0]==='puy'?'avg':k[1])+'</th>').join('')+'</tr>'+row(G.year, t?esc(t.abbr):'FA', st)+log.map(l => row(l.year, esc(l.team), l.st)).join('')+row('Career','',car,'pc-car')+'</table></div>';
+    const curPost = p.pst || postFromGlog(p, G.year), posts = [[G.year, t?esc(t.abbr):'FA', curPost]].concat(log.map(l => [l.year, esc(l.team), l.post || postFromGlog(p, l.year)])).filter(x => x[2] && x[2].gp);
+    const carPost = blankStats(); posts.forEach(x => stAdd(carPost, x[2]));
+    const reg = (o, po) => { const r = Object.assign({}, o||{}); if(po) Object.keys(po).forEach(k => { if(k.slice(-2) !== 'lg' && typeof r[k] === 'number') r[k] = Math.max(0, r[k] - (po[k]||0)); }); return r; };
+    const hdr = '<tr><th>Yr</th><th>Tm</th><th>G</th>'+cols.map(k=>'<th>'+(k[0]==='puy'?'avg':k[1])+'</th>').join('')+'</tr>';
+    const bySeason = '<div class="pc-scroll"><table class="tbl pc-tbl tt">'+hdr+row(G.year, t?esc(t.abbr):'FA', reg(st, curPost))+log.map(l => row(l.year, esc(l.team), reg(l.st, l.post || postFromGlog(p, l.year)))).join('')+row('Career','',reg(car, carPost),'pc-car')+'</table></div>';
+    const byPost = '<div class="pc-scroll"><table class="tbl pc-tbl tt">'+hdr+(posts.length ? posts.map(x => row(x[0], x[1], x[2])).join('')+row('Career','',carPost,'pc-car') : '<tr><td colspan="9" class="sub">No playoff games yet.</td></tr>')+'</table></div>';
     let ranks = '';
     if(t) cols.filter(k => !['drp','pint','pen','peny','fga','xpa'].includes(k[0])).slice(0,3).forEach(k => {
       const v = st[k[0]]||0; if(!v) return;
       const tr = t.roster.filter(x => x.st && (x.st[k[0]]||0) > v).length + 1, lr = G.teams.reduce((a,tt) => a + tt.roster.filter(x => x.st && (x.st[k[0]]||0) > v).length, 0) + 1;
       ranks += pcKV(k[1][0].toUpperCase()+k[1].slice(1), '#'+tr+' team · #'+lr+' league'); });
-    R += '<div class="pc-body" style="grid-template-columns:1fr 1.05fr">'+pcBox(G.year+' by game','',byGame,'flex')+'<div class="pc-col">'+pcBox('Season by season','',bySeason,'flex')+(ranks?pcBox('Ranks '+G.year,'',ranks):'')+'</div></div>';
+    R += '<div class="pc-body" style="grid-template-columns:1fr 1.05fr">'+pcBox(G.year+' by game','',byGame,'flex')+'<div class="pc-col">'+pcBox('Regular season by season','',bySeason,'flex')+pcBox('Postseason by season','',byPost,'flex')+(ranks?pcBox('Ranks '+G.year,'',ranks):'')+'</div></div>';
   } else if(profileTab === 'contract'){
     const c = contractOf(p), disc = hometownDisc(meT(), p), mk = marketFor(p);
     let tl = '';
@@ -9560,6 +9595,7 @@ function relBarHTML(v){
 function goToHub(){ if(G.mode === 'coachgm' && !G.officeOff) G.phaseDesk = null; G.activePage = null; modalView = null; modalArg = null; modalBack = null; save(); render(); }
 function navHTML(){
   const items = [['roster','📋 Rosters'],['depth','🏈 Depth Chart'],['staff','🧢 Staff'],['front','🏛️ Front Office'],['gm', G.mode === 'player' ? '🏢 GM\'s Office' : '🔭 Scouting'],['league','🏆 League']];
+  if(G.mode === 'player') items.splice(0, 0, ['life','💰 Life']);
   const offNav = G.mode === 'coachgm' && !G.officeOff && !G.unemployed;
   let s = '<div class="navbar"><button class="navbtn'+(!G.activePage?' on':'')+'" onclick="goToHub()">'+(offNav?'🏢 Office':'🏠 Hub')+'</button>';
   if(G.mode === 'coachgm' && G.officeOff) s += '<button class="navbtn" onclick="setOfficeView(true)">🏢 Office</button>';
@@ -11571,6 +11607,26 @@ function gmOfficeHTML(){
   else if(gmTab==='trades') s += (G.mode!=='player' && !iRun('trade')) ? lockedDutyHTML('trade') : tradeHTML();
   return s;
 }
+/* ---------- Life page (player mode): money in, money out ---------- */
+function lifeHTML(){
+  const p = mePlayer(); if(G.mode !== 'player') return '';
+  const E = (G.playerEarnings||[]), S = (G.pmSpend||[]);
+  const earn = E.reduce((a,x) => a + (x.salary||0) + (x.bonus||0), 0), spend = S.reduce((a,x) => a + (x.amt||0), 0), bank = pmBanked();
+  const yrSpend = S.filter(x => x.year === G.year).reduce((a,x) => a + x.amt, 0);
+  const tiles = '<div class="pc-tiles">'+[[money(Math.round(earn*100)/100),'career earnings'],[pmK(Math.round(spend*1000)/1000),'career spending'],[money(bank),'banked'],[pmK(Math.round(yrSpend*1000)/1000),G.year+' spending']].map(x => '<div><b class="disp">'+x[0]+'</b><span>'+x[1]+'</span></div>').join('')+'</div>';
+  const now = p && !G.playerFreeAgent ? '<tr class="sub"><td>'+G.year+'</td><td>'+esc(meT().abbr)+'</td><td>'+money(p.salary)+'</td><td>in progress</td></tr>' : '';
+  const eRows = E.slice().reverse().map(x => '<tr><td>'+x.year+'</td><td>'+esc((x.team||'').split(' ').pop())+'</td><td>'+money(x.salary||0)+'</td><td>'+(x.bonus ? money(x.bonus) : '-')+'</td></tr>').join('');
+  const earnBox = '<div class="pc-scroll"><table class="tbl pc-tbl" style="width:100%"><tr><th>Year</th><th>Team</th><th>Salary</th><th>Bonus</th></tr>'+now+(eRows || (now ? '' : '<tr><td colspan="4" class="sub">No paychecks yet.</td></tr>'))+'</table></div>';
+  const byY = {}; S.forEach(x => (byY[x.year] = byY[x.year] || []).push(x));
+  const yrs = Object.keys(byY).sort((a,b) => b - a);
+  const spendBox = '<div class="pc-scroll">'+(yrs.length ? yrs.map(y => { const L = byY[y], tot = L.reduce((a,x) => a + x.amt, 0);
+      return '<div class="life-yr"><div class="life-yh"><b>'+y+'</b><span>'+pmK(Math.round(tot*1000)/1000)+'</span></div>'+L.map(x => '<div class="pk-kv"><span>'+esc(x.what)+(x.cat ? ' <em class="sub" style="font-style:normal">· '+esc(x.cat)+'</em>' : '')+'</span><b>'+pmK(x.amt)+'</b></div>').join('')+'</div>'; }).join('')
+    : '<p class="sub">Nothing spent yet. Offseason programs and body care show up here.</p>')+'</div>';
+  const cats = {}; S.forEach(x => { const c = x.cat || (/care/i.test(x.what) ? 'Body care' : 'Offseason program'); cats[c] = (cats[c]||0) + x.amt; });
+  const catBox = Object.keys(cats).length ? Object.keys(cats).map(c => pcKV(esc(c), pmK(Math.round(cats[c]*1000)/1000))).join('') : '<p class="sub">No spending yet.</p>';
+  return '<div class="fit-page"><div class="pc-g">'+tiles+'</div><div class="pm-go" style="grid-template-columns:1fr 1.2fr .8fr">' +
+    pcBox('Earnings', 'by season', earnBox, 'flex') + pcBox('Spending', 'by season', spendBox, 'flex') + '<div class="pc-col">'+pcBox('Where it went', 'career', catBox)+pcBox('Coming soon', '', '<p class="sub" style="font-size:10.5px">Housing, cars, investments and lifestyle will plug in here.</p>')+'</div></div></div>';
+}
 function playerGMOfficeHTML(){
   const myP = mePlayer(), me = meT();
   if(!myP || G.playerFreeAgent) return '<div class="fit-page"><div class="pc-g"><p class="sub">Between teams right now. Nothing to manage here.</p></div></div>';
@@ -13372,36 +13428,40 @@ const PM_CARE = {basic:{n:'Basic', cost:0, txt:['Normal aging']}, pro:{n:'Pro st
 function pmGrpSkills(p, grp){ const nm = SKILLS[p.pos] || SKILLS.WR; return nm.map((n,i) => [n,i]).filter(([n]) => grp === 'fast' ? SK_FAST.includes(n) : grp === 'mind' ? SK_MIND.includes(n) : grp === 'power' ? (PM_HEAVY.includes(n) || (!SK_FAST.includes(n) && !SK_MIND.includes(n))) : false).map(x => x[1]); }
 function pmK(v){ return v < 1 ? '$'+Math.round(v*1000)+'K' : money(v); }
 function pmBanked(){ const e = (G.playerEarnings||[]).reduce((a,x) => a + (x.salary||0) + (x.bonus||0), 0), s = (G.pmSpend||[]).reduce((a,x) => a + x.amt, 0); return Math.round((e - s)*100)/100; }
-let PMP = {prog:'guru', care:'basic'};
+let PMP = {progs:['guru'], care:'basic'};
+function pmProgs(){ if(!PMP.progs) PMP.progs = PMP.prog ? [PMP.prog] : ['guru']; return PMP.progs; }
+function pmProgToggle(k){ let L = pmProgs(); if(k === 'rest') L = ['rest']; else { L = L.filter(x => x !== 'rest'); L = L.includes(k) ? L.filter(x => x !== k) : L.concat(k); if(!L.length) L = ['rest']; } PMP.progs = L; render(); }
+function pmCapUsed(){ return (G.pmPotGain||{})[G.year] || 0; }
 function pmProgNeeded(){ return G.mode === 'player' && mePlayer() && G.phase === 'offseason' && G.pmProgYear !== G.year && !G.playerRetired; }
 function pmProgHTML(){
   const p = mePlayer(); if(!p) return '';
-  const bank = pmBanked(), cost = (PM_PROG[PMP.prog].cost + PM_CARE[PMP.care].cost);
-  const sk = skillsOf(p), gs = PMP.prog !== 'rest' ? pmGrpSkills(p, PM_PROG[PMP.prog].grp) : [];
-  const nm = SKILLS[p.pos] || SKILLS.WR;
-  const card = (k, o, on, fn, lines) => '<button class="pm-pc'+(on?' on':'')+'" '+(o.cost > bank + 1e-9 ? 'disabled' : '')+' onclick="'+fn+'"><b>'+o.n+'</b><span class="pr">'+(o.cost ? pmK(o.cost) : 'Free')+'</span>'+(o.txt && !Array.isArray(o.txt) ? ' · '+o.txt : '')+'<ul>'+lines.map(x => '<li>'+x+'</li>').join('')+'</ul></button>';
-  const progs = Object.keys(PM_PROG).map(k => { const o = PM_PROG[k], g = o.grp ? pmGrpSkills(p, o.grp).map(i => nm[i]) : [];
-    return card(k, o, PMP.prog === k, 'PMP.prog=\''+k+'\';render()', o.grp ? [(g.length ? g.join(', ') : 'none for '+p.pos)+' pot <span style="color:#7fe0a1">+1 to +3</span>', 'Injury risk '+Math.round(o.risk*100)+'%'] : ['No potential gain','Morale +5, fatigue reset']); }).join('');
-  const cares = Object.keys(PM_CARE).map(k => card(k, PM_CARE[k], PMP.care === k, 'PMP.care=\''+k+'\';render()', PM_CARE[k].txt.map(x => x.indexOf('Under 28') === 0 && p.age >= 28 ? '<s>'+x+'</s>' : x))).join('');
-  const prev = sk.map((k,i) => { const on = gs.includes(i); return '<div class="pm-psk"><span>'+k.n+'</span><i><u style="width:'+k.v+'%"></u><s style="left:'+k.pot+'%"></s>'+(on?'<em style="left:'+Math.min(99,k.pot+3)+'%"></em>':'')+'</i><b'+(on?' style="color:#7fe0a1"':'')+'>'+k.v+' / '+k.pot+(on?'→'+Math.min(99,k.pot+3):'')+'</b></div>'; }).join('');
-  return '<div class="pm-prog"><div class="pm-prog-top"><span class="sub">Age '+p.age+' · '+p.pos+' · banked <b style="color:var(--chalk)">'+money(bank)+'</b> · potential <b style="color:var(--gold)">'+potOf(p)+'</b> · cost <b style="color:var(--gold)">'+pmK(cost)+'</b></span><button class="btn primary" style="margin-left:auto" '+(cost > bank + 1e-9 ? 'disabled' : '')+' onclick="pmProgConfirm()">Confirm</button></div>' +
-    '<div class="pc-g"><div class="pc-h">Training program<em>raises potential on matching skills · small injury risk</em></div><div class="pm-pcs">'+progs+'</div></div>' +
+  const L = pmProgs(), bank = pmBanked(), cost = L.reduce((a,k) => a + PM_PROG[k].cost, 0) + PM_CARE[PMP.care].cost;
+  const sk = skillsOf(p), gs = []; L.forEach(k => { if(PM_PROG[k].grp) pmGrpSkills(p, PM_PROG[k].grp).forEach(i => { if(!gs.includes(i)) gs.push(i); }); });
+  const nm = SKILLS[p.pos] || SKILLS.WR, risk = 1 - L.reduce((a,k) => a*(1-PM_PROG[k].risk), 1);
+  const card = (k, o, on, fn, lines, dis) => '<button class="pm-pc'+(on?' on':'')+'" '+(dis ? 'disabled' : '')+' onclick="'+fn+'"><b>'+(on?'&#10003; ':'')+o.n+'</b><span class="pr">'+(o.cost ? pmK(o.cost) : 'Free')+'</span>'+(o.txt && !Array.isArray(o.txt) ? ' · '+o.txt : '')+'<ul>'+lines.map(x => '<li>'+x+'</li>').join('')+'</ul></button>';
+  const progs = Object.keys(PM_PROG).map(k => { const o = PM_PROG[k], g = o.grp ? pmGrpSkills(p, o.grp).map(i => nm[i]) : [], on = L.includes(k);
+    return card(k, o, on, 'pmProgToggle(\''+k+'\')', o.grp ? [(g.length ? g.join(', ') : 'none for '+p.pos)+' pot <span style="color:#7fe0a1">+1 to +3</span>', 'Injury risk '+Math.round(o.risk*100)+'%'] : ['No potential gain','Morale +5, fatigue reset'], !on && cost + o.cost > bank + 1e-9); }).join('');
+  const cares = Object.keys(PM_CARE).map(k => card(k, PM_CARE[k], PMP.care === k, 'PMP.care=\''+k+'\';render()', PM_CARE[k].txt.map(x => x.indexOf('Under 28') === 0 && p.age >= 28 ? '<s>'+x+'</s>' : x), PM_CARE[k].cost > bank + 1e-9)).join('');
+  const prev = sk.map((k,i) => { const on = gs.includes(i), up = on ? Math.min(99, k.pot + 3*L.filter(x => PM_PROG[x].grp && pmGrpSkills(p, PM_PROG[x].grp).includes(i)).length) : k.pot; return '<div class="pm-psk"><span>'+k.n+'</span><i><u style="width:'+k.v+'%"></u><s style="left:'+k.pot+'%"></s>'+(on?'<em style="left:'+up+'%"></em>':'')+'</i><b'+(on?' style="color:#7fe0a1"':'')+'>'+k.v+' / '+k.pot+(on?'→'+up:'')+'</b></div>'; }).join('');
+  const cap = pmCapUsed();
+  return '<div class="pm-prog"><div class="pm-prog-top"><span class="sub">Age '+p.age+' · banked <b style="color:var(--chalk)">'+money(bank)+'</b> · potential <b style="color:var(--gold)">'+potOf(p)+'</b> · season cap used <b style="color:'+(cap>=3?'var(--red)':'var(--gold)')+'">'+cap+' / 3</b> (programs don\'t count) · cost <b style="color:var(--gold)">'+pmK(cost)+'</b>'+(L.length > 1 ? ' · combined injury risk '+Math.round(risk*100)+'%' : '')+'</span><button class="btn primary" style="margin-left:auto" '+(cost > bank + 1e-9 ? 'disabled' : '')+' onclick="pmProgConfirm()">Confirm</button></div>' +
+    '<div class="pc-g"><div class="pc-h">Training programs<em>pick any number · each raises potential on its skills · small injury risk each</em></div><div class="pm-pcs">'+progs+'</div></div>' +
     '<div class="pm-prog-bot"><div class="pc-g"><div class="pc-h">Body care<em>matters most after 28</em></div><div class="pm-pcs c3">'+cares+'</div></div>' +
-    '<div class="pc-g"><div class="pc-h">Preview<em>green tick: best case</em></div>'+prev+'</div></div></div>';
+    '<div class="pc-g"><div class="pc-h">Preview<em>green: best case</em></div>'+prev+'</div></div></div>';
 }
 function pmProgConfirm(){
-  const p = mePlayer(); if(!p) return; const o = PM_PROG[PMP.prog], c = PM_CARE[PMP.care], cost = o.cost + c.cost;
+  const p = mePlayer(); if(!p) return; const L = pmProgs(), c = PM_CARE[PMP.care], cost = L.reduce((a,k) => a + PM_PROG[k].cost, 0) + c.cost;
   if(cost > pmBanked() + 1e-9) return;
-  G.pmSpend = G.pmSpend || []; if(cost) G.pmSpend.push({year:G.year, what:o.n+' + '+c.n+' care', amt:cost});
+  G.pmSpend = G.pmSpend || [];
+  L.forEach(k => { if(PM_PROG[k].cost) G.pmSpend.push({year:G.year, what:PM_PROG[k].n, cat:'Offseason program', amt:PM_PROG[k].cost}); });
+  if(c.cost) G.pmSpend.push({year:G.year, what:c.n+' body care', cat:'Body care', amt:c.cost});
   G.pmProgYear = G.year; G.pmCare = PMP.care;
   closeModal();
-  if(PMP.prog === 'rest'){ p.rel = p.rel || {coach:50, coaches:{}}; p.rel.coach = clamp((p.rel.coach||50) + 5, 0, 100); p.fatigue = 0; logEv(p, 'dev', 'Offseason: rested at home', 0); }
-  else {
-    const gs = pmGrpSkills(p, o.grp);
+  if(L.includes('rest')){ p.rel = p.rel || {coach:50, coaches:{}}; p.rel.coach = clamp((p.rel.coach||50) + 5, 0, 100); p.fatigue = 0; logEv(p, 'dev', 'Offseason: rested at home', 0); }
+  else L.forEach(k => { const o = PM_PROG[k], gs = pmGrpSkills(p, o.grp);
     if(Math.random() < o.risk){ p.injWeeks = Math.max(p.injWeeks||0, RI(1,3)); logEv(p, 'inj', 'Hurt at '+o.n+' ('+p.injWeeks+' wk)', 0); pmAlert('Tweaked something', 'Got hurt at '+o.n+'. Out '+p.injWeeks+' week'+(p.injWeeks>1?'s':'')+' into camp. The work still counted.', 0); }
-    if(gs.length){ const g = RI(1,3); pmPotUp(p, g, o.n+' this offseason', gs); }
-  }
-  if(PMP.care !== 'basic' && p.age < 28) pmPotUp(p, 1, PM_CARE[PMP.care].n+' body care');
+    if(gs.length){ const g = RI(1,3); pmPotUp(p, g, o.n+' this offseason', gs, true); } });
+  if(PMP.care !== 'basic' && p.age < 28) pmPotUp(p, 1, PM_CARE[PMP.care].n+' body care', null, true);
   pmGrowthSpurt(p);
   save(); render();
   if(G.pmAlerts && G.pmAlerts.length) setTimeout(() => openModal('pmalert'), 60);
@@ -13967,7 +14027,7 @@ function pmGoalsSettle(){
   g.settled = true; g.results = []; let tp = 0, mor = 0, fan = 0;
   g.picks.forEach(x => { const pr = pmGoalProg(x, me), T = PM_TIER[x.tier]; let mul = 1;
     if(x.slot === 'team' && G.pmOrigin && G.pmOrigin.goal === 'rings') mul = 1.5;
-    if(pr.done){ tp += Math.round(T.tp*mul); mor += T.mor; fan += T.fan; if(x.tier === 'bold'){ me.ceiling = clamp((me.ceiling||me.rating) + 1, me.rating, 99); if(G.pmOrigin && G.pmOrigin.goal === 'paid') G.pmLev = (G.pmLev||0) + 5; } }
+    if(pr.done){ tp += Math.round(T.tp*mul); mor += T.mor; fan += T.fan; if(x.tier === 'bold'){ pmPotUp(me, 1, 'Bold goal met: '+x.label, null, true); if(G.pmOrigin && G.pmOrigin.goal === 'paid') G.pmLev = (G.pmLev||0) + 5; } }
     else if(x.tier === 'bold') mor -= 3;
     g.results.push({label:x.label, tier:x.tier, done:pr.done}); });
   G.trainPts = (G.trainPts||0) + tp; me.rel = me.rel || {coach:50, coaches:{}}; me.rel.coach = clamp((me.rel.coach||50) + mor, 0, 100); G.fanApproval = clamp((G.fanApproval||50) + fan, 0, 100);
@@ -14043,7 +14103,7 @@ function pmHubHTML(myP, t, decision){
   const games = pcBox('Games', 'played and upcoming', '<div class="pc-scroll" id="pmGames"><table class="tbl pc-tbl" style="width:100%"><tr><th>Wk</th><th>Opp</th><th>Score</th><th>Your line</th></tr>'+(rows||'<tr><td colspan="4" class="sub">Schedule comes out after camp.</td></tr>')+'</table></div>', 'flex');
   const earn = (G.playerEarnings||[]).reduce((a,e) => a + (e.amt||e.salary||0), 0) || (myP.seasonLog||[]).reduce((a,y) => a + (y.salary||0), 0);
   const aw = noEmo(awardBadgesHTML(myP)).replace(/<[^>]+>/g,'|').split('|').map(x => x.trim()).filter(x => x && x !== '·');
-  const car = pcBox('Career', yrs+' season'+(yrs!==1?'s':'')+' · '+(car0.gp||0)+' games', '<div class="pc-tiles sm">'+KSP.map(k => '<div><b class="disp">'+stv(car0,k[0])+'</b><span>'+(k[0]==='puy'?'avg':k[1])+'</span></div>').join('')+'</div>' + pcKV('Earnings · Awards', money(Math.round(earn*10)/10)+' · '+(aw.length ? aw.length+' ('+esc(aw[0])+')' : 'none')));
+  const car = pcBox('Career', yrs+' season'+(yrs!==1?'s':'')+' · '+(car0.gp||0)+' games', '<div class="pc-tiles sm">'+KSP.map(k => '<div><b class="disp">'+stv(car0,k[0])+'</b><span>'+(k[0]==='puy'?'avg':k[1])+'</span></div>').join('')+'</div>' + pcKV('Earnings', money(Math.round(earn*10)/10)) + pcKV('Awards', aw.length ? esc(aw.join(' · ')) : 'none'));
   const carL = car.replace('<div class="pc-g"', '<div class="pc-g pc-link" title="Open career stats" onclick="openModal(\'player\','+myP.id+');setProfileTab(\'stats\')"').replace('<div class="pc-h">Career', '<div class="pc-h">Career <span style="font-size:9px;color:var(--gold);letter-spacing:.06em">STATS ›</span>');
   const M = top + pmGoalsBox(myP) + carL;
   setTimeout(() => { if(!modalView){ if(pmProgNeeded()) openModal('pmprog'); else if(G.pmAlerts && G.pmAlerts.length) openModal('pmalert'); } }, 30);
@@ -15622,6 +15682,8 @@ function schedTilesHTML(src, ti, sv){
   if(src.preSchedule){
     const pre = []; src.preSchedule.forEach((round, i) => { const g = round.find(x => x.a===ti || x.b===ti); if(g) pre.push(schedTile('pre', i, g, 'PRE '+(i+1), ti, sv, false, '')); });
     if(pre.length) s += '<div class="sch-sec">Preseason</div>' + pre.join('');
+  } else if(cur){
+    s += '<div class="sch-sec">Preseason</div>' + [1,2,3].map(i => '<div class="sch-t bye"><div class="r1"><span>PRE '+i+'</span><span></span></div><div class="op" style="color:var(--muted)">TBD</div><div class="sc">Aug</div></div>').join('');
   }
   if(src.schedule){
     s += '<div class="sch-sec">Regular season</div>';
@@ -20482,6 +20544,8 @@ function liveQBStart(wrap, o){
     fig.forEach(f=>{ if(!f.pts) return; (f.hist=f.hist||[]).push([t,f.x,f.z]); if(f.hist.length>60) f.hist.shift(); });
     fig.forEach(f=>{ if(!(f.role==='rec'||f.role==='rb')||f.blk) return;
       if(f.chip!=null&&!f.chipDone){ const c=fig[f.chip], ex=c.x-f.x, ez=c.z-f.z, L=Math.hypot(ex,ez)||1; if(L<1.05||t>1.4||c.eng>=0){ f.chipDone=true; if(L<1.05&&c.eng<0){ c.stun=Math.max(c.stun,.5); } } else { const mv=Math.min(f.spd*.8*dt,L); f.vx=ex/L*mv/dt; f.vz=ez/L*mv/dt; f.x+=ex/L*mv; f.z+=ez/L*mv; } qbPlace(f.i,f.x,f.z,dt,0); return; }
+      if(run.ball&&!run.ball.done&&run.ball.tgt===f.i&&t-run.ball.t0>.15){ const BB=run.ball, rem=Math.max(.06,BB.T-(t-BB.t0)), ex=BB.to[0]-f.x, ez=BB.to[1]-f.z, L=Math.hypot(ex,ez);
+        if(L>.15){ const sp=Math.min(f.spd*1.08, Math.max(L/rem, f.spd*.55)), mv=Math.min(sp*dt,L); f.vx=ex/L*sp; f.vz=ez/L*sp; f.x+=ex/L*mv; f.z+=ez/L*mv; } qbPlace(f.i,f.x,f.z,dt,0); return; }
       if(run.catcher===f.i&&run.phase==='yac'){ let nd=null,nb=1e9; fig.forEach(d=>{ if(d.role!=='def'||d.stun>0) return; const dd=Math.hypot(d.x-f.x,d.z-f.z); if(dd<nb){nb=dd;nd=d;} });
         let dz=nd&&nb<6?Math.sign(f.z-nd.z)*.5:0; if(Math.abs(f.z)>22) dz=-Math.sign(f.z)*.6; const L=Math.hypot(1,dz); f.vx=f.spd*1/L; f.vz=f.spd*dz/L; f.x+=f.vx*dt; f.z+=f.vz*dt; }
       else if(f.pts&&!(run.ball&&run.ball.done)) follow(f, dt, f.spd);
@@ -20524,9 +20588,9 @@ function liveQBStart(wrap, o){
     if(B&&!B.done){ const u=Math.min(1,(t-B.t0)/B.T); const x=B.from[0]+(B.to[0]-B.from[0])*u, z=B.from[1]+(B.to[1]-B.from[1])*u, y=2+(1.5-2)*u+4*B.peak*u*(1-u); qBall.position.set(x,y,z); qBall.rotation.set(0,-Math.atan2(B.to[1]-B.from[1],B.to[0]-B.from[0]),0); qBall.visible=true;
       if(B.loft<.4&&u>.25&&u<.85&&!B.lane){ fig.forEach(d=>{ if(B.lane||d.role!=='def'||d.eng>=0) return; if(Math.hypot(d.x-x,d.z-z)<1.1&&y<3.2){ B.lane=true; const pick=Math.random()<.32*(d.rt/80); B.done=true; end({how: pick?'int':'inc', tip:true, x:los, air:B.to[0]-los, tgt:B.tgt}); o.onEvent&&o.onEvent(pick?'int':'tipped'); } }); }
       if(!B.done&&u>=1){ B.done=true; const f=fig[B.tgt], miss=Math.hypot(f.x-B.to[0],f.z-B.to[1]); let cd=1e9,cdef=null; fig.forEach(d=>{ if(d.role!=='def'||d.eng>=0) return; const dd=Math.hypot(d.x-B.to[0],d.z-B.to[1]); if(dd<cd){cd=dd;cdef=d;} });
-        const contested=cd<1.3; let p=.86-Math.max(0,miss-.6)*.35+(f.rt-70)/150; if(contested) p-=.28-(f.rt-(cdef?cdef.rt:70))/120; if(B.loft>.7) p-=.04; p=Math.max(0,Math.min(.95,p)); if(miss>2.3) p=0;
+        const contested=cd<1.3, reach=2.2+(f.rt-70)/40; let p=.9-Math.max(0,miss-.8)*.3+(f.rt-70)/150; if(contested) p-=.24-(f.rt-(cdef?cdef.rt:70))/120; if(B.loft>.7) p-=.03; p=Math.max(0,Math.min(.96,p)); if(miss>reach) p=0;
         if(Math.random()<p){ f.x=B.to[0]; f.z=B.to[1]; run.catcher=f.i; run.phase='yac'; run.catchX=f.x; run.air=f.x-los; o.onEvent&&o.onEvent(contested?'contested':'complete'); }
-        else { const inte=contested&&Math.random()<.27*((cdef?cdef.rt:70)/80); o.onEvent&&o.onEvent(inte?'int':miss>2.3?'overthrown':'incomplete'); end({how: inte?'int':'inc', x:los, air:B.to[0]-los, tgt:B.tgt}); } }
+        else { const inte=contested&&Math.random()<.27*((cdef?cdef.rt:70)/80); o.onEvent&&o.onEvent(inte?'int':miss>reach?'overthrown':'incomplete'); end({how: inte?'int':'inc', x:los, air:B.to[0]-los, tgt:B.tgt}); } }
     } else if(run.phase==='yac'){ const hf=qFig[run.catcher]; hf.g.updateMatrixWorld(true); const v=new THREE.Vector3(.28,1.2,.22); hf.g.localToWorld(v); qBall.position.copy(v); }
     else if(!B){ const hf=qFig[ME]; hf.g.updateMatrixWorld(true); const v=new THREE.Vector3(.28,1.35,.22); hf.g.localToWorld(v); qBall.position.copy(v); qBall.visible=true; }
     // YAC contact (AI receiver)
@@ -20694,6 +20758,8 @@ function liveTeamStart(wrap, o){
       // offense skill players
       fig.forEach(f=>{ if(f.role!=='rec'&&f.role!=='rb') return; if(f.stun>0){ f.stun-=dt; qbPlace(f.i,f.x,f.z,dt,0); return; }
         if(C===f){ carrierRun(f,dt); qbPlace(f.i,f.x,f.z,dt,0); return; }
+        if(run.ball&&!run.ball.done&&run.ball.tgt===f.i&&tt-run.ball.t0>.15){ const BB=run.ball, rem=Math.max(.06,BB.T-(tt-BB.t0)), ex=BB.to[0]-f.x, ez=BB.to[1]-f.z, L=Math.hypot(ex,ez);
+          if(L>.15){ const sp=Math.min(f.spd*1.08, Math.max(L/rem, f.spd*.55)), mv=Math.min(sp*dt,L); f.vx=ex/L*sp; f.vz=ez/L*sp; f.x+=ex/L*mv; f.z+=ez/L*mv; } qbPlace(f.i,f.x,f.z,dt,0); return; }
         if(f.blk){ const d=f.tgt!=null?fig[f.tgt]:null; if(d&&d.eng<0&&!d.shed&&d.stun<=0){ const L=Math.hypot(d.x-f.x,d.z-f.z); if(L<.9){ d.eng=f.i; d.engT=tt+Math.max(.6,1.5+(f.rt-d.rt)/16+(Math.random()-.5)); } else moveTo(f,d.x-.5,d.z,f.spd*.9,dt); } else if(d&&d.eng===f.i){ f.x=d.x-.85; f.z=d.z; } qbPlace(f.i,f.x,f.z,dt,0); return; }
         if(!pass&&f.i===6&&run.carrier==null){ moveTo(f, Q.x-.6, Q.z+.4, 4, dt); qbPlace(f.i,f.x,f.z,dt,0); return; }
         if(f.pts&&!(run.ball&&run.ball.done)) follow(f,dt,f.spd); qbPlace(f.i,f.x,f.z,dt,0); });
@@ -20808,7 +20874,7 @@ function liveTeamStart(wrap, o){
     const f=fig[B.tgt], miss=Math.hypot(f.x-B.to[0],f.z-B.to[1]); run.air=B.to[0]-los;
     const a=run.act&&tt-run.act.t<.6?run.act.k:null, dm=side==='def'?Math.hypot(M.x-B.to[0],M.z-B.to[1]):99, reach=a==='dive'?2.3:1.4, inReach=side==='def'&&M.eng<0&&M.stun<=0&&dm<reach;
     let cd=1e9,cdef=null; fig.forEach(d=>{ if(d.role!=='def'||d.eng>=0||d===M) return; const dd=Math.hypot(d.x-B.to[0],d.z-B.to[1]); if(dd<cd){cd=dd;cdef=d;} });
-    let p=.86-Math.max(0,miss-.6)*.35+(f.rt-70)/150; if(miss>2.3) p=0;
+    let p=.9-Math.max(0,miss-.8)*.3+(f.rt-70)/150; if(miss>2.2+(f.rt-70)/40) p=0;
     const catchIt=()=>{ f.x=B.to[0]; f.z=B.to[1]; run.carrier=f.i; ev('caught'); };
     if(inReach){ run.act=null;
       if(a==='pick'){ const pi=.3+(R.my.ball-60)/110+(miss>1?.15:0); if(Math.random()<pi){ run.stats.int++; end({how:'int', x:B.to[0], tgt:B.tgt, by:'me', air:run.air}); ev('int'); return; } M.stun=.6; ev('whiffpick'); if(Math.random()<Math.min(.97,p+.08)) catchIt(); else { end({how:'inc', x:los, tgt:B.tgt, air:run.air}); ev('inc'); } return; }
