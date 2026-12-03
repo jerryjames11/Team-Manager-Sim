@@ -18418,7 +18418,17 @@ function renderPlayerOffenseCallsheet(){
     pmAssignPreview('wr', oc);
     return;
   }
-  playerAutoPlay();
+  if(mech === 'rb'){
+    const me = mePlayer(), slot = pmRecSlots().find(x => x[0] === me), R0 = QB_ROUTES[oc], r = R0 && slot ? R0[slot[1]] : null;
+    title.textContent = 'Coach Calls: ' + OFF_PLAYS[oc].label;
+    if(r){ livePlayState = buildWRPlayState(oc, dc); side.textContent = 'live or sim'; grid.innerHTML = pmRecCardHTML(oc); pmAssignPreview('wr', oc); return; }
+    livePlayState = null; side.textContent = 'pass pro';
+    grid.innerHTML = '<button class="play st" onclick="playerRunHandoff(\''+oc+'\',\''+dc+'\')">Snap It<small>pass pro: you stay in to block</small></button>';
+    return;
+  }
+  title.textContent = 'Coach Calls: ' + OFF_PLAYS[oc].label;
+  side.textContent = 'your snap';
+  grid.innerHTML = '<button class="play st" onclick="playerRunHandoff(\''+oc+'\',\''+dc+'\')">Snap It<small>run the play</small></button>';
 }
 /* ---------- assignment overlays (player mode, non-QB) ---------- */
 function pmLaneFor(oc){ const st = livePlayState || {}; if(st.laneZ == null){ const sgn = Math.random() < .5 ? -1 : 1; st.laneZ = sgn * ({ir:1.5, or:9, pw:3, dr:.5, ro:4, js:11}[oc] || 2); } return st.laneZ; }
