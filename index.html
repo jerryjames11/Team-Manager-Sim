@@ -329,7 +329,7 @@ table.tbl.cp-tbl td,table.tbl.cp-tbl th{padding:2px 4px}
 .statbox-line .sub{font-size:11px}
 #gamelog{margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;max-height:170px;overflow-y:auto;font-size:12.5px;line-height:1.75}
 #gamelog .q{color:var(--gold);font-weight:700;letter-spacing:.1em}
-#gamelog .big{color:var(--gold);font-weight:700}
+#gamelog .big{color:var(--gold);font-weight:700}#gamelog .me{color:#FFE27A;font-weight:700;border-left:2px solid var(--gold);padding-left:4px}
 #gamelog .bad{color:var(--red);font-weight:700}
 #gamelog div{border-bottom:1px dashed #232D3F;padding:2px 0}
 .gamectl{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;justify-content:center}
@@ -6136,19 +6136,20 @@ function attributePlay(res, offIdx, dIdx, isTD){
     const carrier = res.carrier || (res.qbKeep && qb) || pickWeighted(rbs) || qb;
     if(carrier){ res.carrier = carrier; creditLive(offIdx, carrier, { ry: res.yards, rtd: isTD?1:0, car:1, rlg:res.yards }); }
     const tackler = res.noTackle ? null : (res.tackler || pickWeighted(defenders));
-    if(tackler && (res.tackler || res.yards <= 8)) creditLive(dIdx, tackler, { tk: 1 });
+    if(tackler && (res.tackler || res.yards <= 8)){ creditLive(dIdx, tackler, { tk: 1 }); res.tackP = tackler; }
   } else if(res.type === 'pass'){
     if(qb){ res.qbP = qb; creditLive(offIdx, qb, { py: res.yards, ptd: isTD?1:0, cmp:1, att:1 }); }
     const target = res.target || pickWeighted(recvs);
     if(target){ res.target = target; creditLive(offIdx, target, { cy: res.yards, ctd: isTD?1:0, rec:1, tgt:1, clg:res.yards }); }
     if(!isTD && !res.noTackle){
       const tackler = res.tackler || pickWeighted(defenders);
-      if(tackler) creditLive(dIdx, tackler, { tk: 1 });
+      if(tackler){ creditLive(dIdx, tackler, { tk: 1 }); res.tackP = tackler; }
     }
   } else if(res.type === 'inc'){
     if(res.nul) return;
-    if(qb) creditLive(offIdx, qb, { att:1 });
+    if(qb){ res.qbP = qb; creditLive(offIdx, qb, { att:1 }); }
     const target = res.target || pickWeighted(recvs);
+    if(target) res.target = target;
     if(target) creditLive(offIdx, target, res.drop ? { tgt:1, drp:1 } : { tgt:1 });
   } else if(res.type === 'int'){
     if(qb) creditLive(offIdx, qb, { att:1, pint:1 });
@@ -6156,6 +6157,7 @@ function attributePlay(res, offIdx, dIdx, isTD){
     const picker = res.pickBy || (res.cover && def.roster.includes(res.cover) ? res.cover : null) || pickWeighted(cbs.concat(ss));
     if(picker){ res.pickBy = picker; creditLive(dIdx, picker, { int: 1 }); }
   } else if(res.type === 'sack'){
+    if(qb) res.qbP = qb;
     const sacker = (res.sackBy && def.roster.includes(res.sackBy) ? res.sackBy : null) || pickWeighted(dls.concat(lbs));
     if(sacker){ res.sackBy = sacker; creditLive(dIdx, sacker, { sk: 1 }); }
   } else if(res.type === 'fumble'){
@@ -6200,11 +6202,12 @@ function applyPlay(res){
   if(res.type==='inc'){
     attributePlay(res, offIdxAtSnap, dIdxAtSnap, false);
     const ln = p => '#' + jerseyOf(p) + ' ' + p.name.split(' ').slice(-1)[0];
-    const why = res.drop && res.target ? ', dropped by ' + ln(res.target)
-      : res.incKind === 'pbu' && res.cover ? ', broken up by ' + ln(res.cover) + (res.target ? ' on ' + res.target.name.split(' ').slice(-1)[0] : '')
-      : res.incKind === 'over' && res.target ? ', overthrown. ' + res.target.name.split(' ').slice(-1)[0] + ' had a step'
-      : res.incKind === 'off' && res.target ? ', off target to ' + res.target.name.split(' ').slice(-1)[0] : '';
-    logMsg(offName + ' — ' + OFF_PLAYS[res.oc].label + ': incomplete' + why + '.');
+    const why = res.drop && res.target ? ', dropped'
+      : res.incKind === 'pbu' && res.cover ? ', broken up by ' + ln(res.cover)
+      : res.incKind === 'over' && res.target ? ', overthrown'
+      : res.incKind === 'off' && res.target ? ', off target' : '';
+    const abI = (G.teams[GM.poss] && G.teams[GM.poss].abbr) || offName;
+    logMsg(abI + ' · ' + (res.qbP ? ln(res.qbP) + ' incomplete' : 'Incomplete') + (res.target ? ' to ' + ln(res.target) : '') + why, pbpMine(res) ? 'me' : null);
     GM.down++;
   } else {
     const newSpot = GM.spot + res.yards;
@@ -6223,8 +6226,7 @@ function applyPlay(res){
     GM.spot = newSpot;
     GM.dist -= res.yards;
     if(res.type==='sack'){ if(userOnO()) fieldFlash('Sacked!','opp'); else fieldFlash('Sack!','fd'); }
-    const verb = res.type==='run' ? (res.scramble ? 'QB scramble' : OFF_PLAYS[res.oc].label) : (res.type==='sack' ? 'SACKED'+(res.sackBy ? ' by #'+jerseyOf(res.sackBy)+' '+res.sackBy.name.split(' ').slice(-1)[0] : '') : OFF_PLAYS[res.oc].label);
-    logMsg(offName + ' — ' + verb + ': ' + (res.yards>=0?'+':'') + res.yards + ' yds' + (res.oob?' (out of bounds)':'') + '.', res.yards>=15?'big':null);
+    logMsg(pbpLine(res, offName), pbpMine(res) ? 'me' : res.yards>=15?'big':null);
     if(GM.dist <= 0){ GM.down=1; GM.dist=Math.min(10,100-GM.spot); logMsg('First down, '+offName+'.'); if(userOnO()) fieldFlash('First Down','fd'); }
     else GM.down++;
   }
@@ -6233,6 +6235,15 @@ function applyPlay(res){
     startPossession(defIdx(), 100 - GM.spot);
   }
   runoff(res);
+}
+function pbpName(p){ if(!p) return ''; return '#'+jerseyOf(p)+' '+p.name.split(' ').slice(-1)[0]; }
+function pbpMine(res){ if(G.mode !== 'player') return false; const id = G.playerId; return [res.carrier,res.target,res.qbP,res.tackP,res.sackBy,res.pickBy,res.cover].some(p => p && p.id === id); }
+function pbpLine(res, offName){
+  const ab = (G.teams[GM.poss] && G.teams[GM.poss].abbr) || offName, y = res.yards, yds = Math.abs(y)+' yd'+(Math.abs(y)===1?'':'s'), oob = res.oob ? ' (out of bounds)' : '', tk = res.tackP ? ', tackle '+pbpName(res.tackP) : '';
+  if(res.type === 'run'){ const c = pbpName(res.carrier); if(res.scramble) return ab+' · '+c+' scrambles for '+(y<0?'-':'')+yds+oob+tk; return ab+' · '+c+(y > 0 ? ' runs for '+yds : y === 0 ? ' runs for no gain' : ' stopped for -'+yds)+oob+tk; }
+  if(res.type === 'pass'){ return ab+' · '+(res.qbP ? pbpName(res.qbP)+' to ' : '')+pbpName(res.target)+' for '+(y<0?'-':'')+yds+oob+tk; }
+  if(res.type === 'sack') return ab+' · '+pbpName(res.qbP || null)+' sacked'+(res.sackBy ? ' by '+pbpName(res.sackBy) : '')+' for -'+yds;
+  return ab+' · '+(y>=0?'+':'')+y+' yds'+oob;
 }
 function touchdown(res){
   addPts(GM.poss, 6);
@@ -8535,6 +8546,7 @@ function resTextCore(res){
   return OFF_PLAYS[res.oc].label + ' — ' + (res.yards>=0?'+':'') + res.yards + ' yds' + (td?' — TOUCHDOWN!':'');
 }
 function animatePlay(res, cb){
+  try { if(window.S3D && S3D.qbAssignClear) S3D.qbAssignClear(); } catch(e){}
   if(res.type === 'pen'){ banner(penTextPre(res.pen), 1500); setTimeout(cb, reducedMotion ? 0 : 700); return; }
   const animG = document.getElementById('anim');
   const plG = document.getElementById('players');
@@ -18382,6 +18394,7 @@ function renderPlayerOffenseCallsheet(){
       title.textContent = 'Your Carry · ' + OFF_PLAYS[oc].label;
       side.textContent = 'live or sim';
       grid.innerHTML = pmRunCardHTML(oc);
+      pmAssignPreview('rb', oc);
       return;
     }
     if(mech === 'qb'){ GM.pmCall = {coach: oc, dc: null, aud: false}; livePlayState = null; qbPreSnapUI(oc); return; }
@@ -18402,10 +18415,32 @@ function renderPlayerOffenseCallsheet(){
     title.textContent = 'Coach Calls: ' + OFF_PLAYS[oc].label;
     side.textContent = 'live or sim';
     grid.innerHTML = pmRecCardHTML(oc);
+    pmAssignPreview('wr', oc);
     return;
   }
   playerAutoPlay();
 }
+/* ---------- assignment overlays (player mode, non-QB) ---------- */
+function pmLaneFor(oc){ const st = livePlayState || {}; if(st.laneZ == null){ const sgn = Math.random() < .5 ? -1 : 1; st.laneZ = sgn * ({ir:1.5, or:9, pw:3, dr:.5, ro:4, js:11}[oc] || 2); } return st.laneZ; }
+function pmAssignSpec(kind, oc){
+  try {
+    const los = GM.spot - 50;
+    if(kind === 'rb' || kind === 'wr'){
+      const me = mePlayer(), slot = pmRecSlots().find(x => x[0].id === me.id); if(!slot) return null;
+      if(OFF_PLAYS[oc].fam === 'run') return slot[2] === 6 ? { kind:'lane', fig:6, lane: pmLaneFor(oc), los } : null;
+      const R0 = QB_ROUTES[oc], r = R0 && R0[slot[1]]; if(!r) return slot[2] === 6 ? null : null;
+      return { kind:'route', fig: slot[2], d: r[1], brk: r[2] };
+    }
+    if(kind === 'def'){ const c = GM.pmDef, fi = pmDefFig(); if(!c || !c.plan || fi == null) return null; const pl = c.plan;
+      if(pl.rush[fi]){ const dz = pl.z[fi] - pl.qz0, gz = pl.qz0 + Math.sign(dz||1) * (Math.abs(dz) < 2.2 ? 1 : Math.abs(dz) < 4.5 ? 3 : 6); return { kind:'gap', fig: fi, z: gz, los, color:'#FF6B6B' }; }
+      if(pmManCov(c.dc) && pl.cov[fi] != null) return { kind:'line', a: fi, b: pl.cov[fi], color:'#8fdcff' };
+      const pos = (mePlayer()||{}).pos, dx = pl.x[fi] - los, deep = pos === 'S' ? dx > 9 : pos === 'CB' ? dx > 6 : false;
+      return { kind:'zone', x: los + (deep ? 16 : pos === 'LB' ? 6 : 8), z: pos === 'LB' ? (pl.z[fi]*.7 + pl.qz0*.3) : pl.z[fi], r: deep ? 8 : 5.5, color:'#8fdcff' };
+    }
+  } catch(e){ console.error('assign', e); }
+  return null;
+}
+function pmAssignPreview(kind, oc, fade){ try { if(!pmLiveOK() || !S3D.qbAssignShow) return; const sp = pmAssignSpec(kind, oc); if(sp) S3D.qbAssignShow(sp, fade || 0); else S3D.qbAssignClear(); } catch(e){} }
 /* ---------- player mode: live ball carrier (phase 1) ---------- */
 function pmLiveOK(){ return qbActive() && window.S3D && S3D.liveRunStart; }
 function pmRunCardHTML(oc){
@@ -18440,6 +18475,7 @@ function pmLiveGo(){
     onTick: run => { const s = document.getElementById('lrStam'); if(s) s.style.width = run.stam + '%';
       ['juke','spin','stiff'].forEach(k => { const b = document.getElementById('lrB_'+k); if(b) b.classList.toggle('cd', run.cd[k] > 0 || !run.handed); }); },
     onEnd: (e, stats) => pmLiveEnd(e, stats) });
+  try { if(st.laneZ != null) S3D.qbAssignShow({ kind:'lane', fig:6, lane: st.laneZ, los: LR.los }, 1.1); } catch(e){}
   pmLiveKeys(true); pmCtlLock(true);
 }
 function pmLiveHUD(wrap){
@@ -18706,7 +18742,7 @@ function pmDefCard(){
   const c = GM.pmDef, me = mePlayer(), ok = pmLiveOK(), fi = pmDefFig(); livePlayState = { kind:'def', oc:c.oc, dc:c.dc };
   title.textContent = 'Coach calls: ' + DEF_PLAYS[c.dc].label; side.textContent = 'your assignment';
   let job = '';
-  if(ok){ try { qbShowFormation(true); if(!c.plan) c.plan = pmTeamPlanFor(c); job = pmJobText(c.plan, fi, c.dc); } catch(e){ console.error(e); } }
+  if(ok){ try { qbShowFormation(true); if(!c.plan) c.plan = pmTeamPlanFor(c); job = pmJobText(c.plan, fi, c.dc); pmAssignPreview('def', c.oc); } catch(e){ console.error(e); } }
   grid.innerHTML = '<div class="lr-card"><div style="font-size:11px;color:#17150E"><b>Your job: '+esc(job || DEF_PLAYS[c.dc].sub)+'</b></div><div class="lr-opts">' +
     '<button class="lr-opt" '+(ok?'':'disabled')+' onclick="pmDefGo()"><b>Play it live</b><small>'+(ok?'cover, rush, tackle':'Turn on 3D to play live')+'</small></button>' +
     '<button class="lr-opt" onclick="pmTeamSim()"><b>Sim it</b><small>result decided like before</small></button></div>' +
@@ -18742,6 +18778,7 @@ function pmDefGo(){
   const grid = document.getElementById('playgrid'); if(grid) grid.innerHTML = '<div class="lr-live"><b>LIVE</b><span>'+esc(pmJobText(pl, fi, c.dc))+' Stick moves you. Let go and you play your assignment.</span><span style="font-size:9.5px;color:#41506B">Keyboard: WASD move, Shift sprint, I J K L for the four buttons</span></div>';
   S3D.liveTeamStart(wrap, { los: LR.los, goal: 50, me: fi, side:'def', pass, oc:c.oc, dc:c.dc, routes: pass ? T.rt.routes : {}, man: pmManCov(c.dc), plan: pl, r: T.r, lane: pmLane(c.oc), cadence: dlRush,
     cushion: me.pos === 'CB' && G.pmPress === false ? 5 : 0, onEvent: pmTeamEvent, onTick: pmTeamTick, onEnd: (e, s) => pmTeamEnd(e, s) });
+  pmAssignPreview('def', c.oc, 1.3);
   pmLiveKeys(true); pmCtlLock(true);
 }
 function pmOLGo(){
@@ -18754,6 +18791,7 @@ function pmOLGo(){
   const grid = document.getElementById('playgrid'); if(grid) grid.innerHTML = '<div class="lr-live"><b>LIVE</b><span>'+(pass ? 'Your man flashes his move over his head. Answer it before the bar runs out: SET vs speed, ANCHOR vs bull, REDIRECT vs spin, PUNCH vs swim.' : 'Fire out. Mash DRIVE to push him, steer with the stick. PANCAKE after 2 yards, SEAL after 1.')+'</span><span style="font-size:9.5px;color:#41506B">Keyboard: I J K L for the four buttons</span></div>';
   S3D.liveTeamStart(wrap, { los: LR.los, goal: 50, me: fi, side:'off', pass, oc:c.oc, dc:c.dc, routes: pass ? T.rt.routes : {}, man: pmManCov(c.dc), plan: pl, r: T.r, lane: pmLane(c.oc),
     onEvent: pmTeamEvent, onTick: pmTeamTick, onEnd: (e, s) => pmTeamEnd(e, s) });
+  try { const r = S3D.liveRunState(), tg = r && r.fig[fi].tgt; if(tg != null) S3D.qbAssignShow({ kind:'line', a: fi, b: tg, color:'#FFD447' }, 1.3); } catch(e){}
   pmLiveKeys(true); pmCtlLock(true);
 }
 function pmTeamEvent(k){
@@ -20216,6 +20254,7 @@ function liveRunStart(wrap, o){
   function step(){
     if(qRun!==run) return;
     const now=performance.now(), dt=Math.min(.05,(now-run.last)/1000); run.last=now; run.t+=dt; const t=run.t;
+    if(run.ended){ qbRender(); if(!run.doneT) run.doneT=t; if(t-run.doneT>.9){ const e=run.ended; if(run.ring){ Q3.scene.remove(run.ring); run.ring.geometry.dispose(); run.ring.material.dispose(); } qRun=null; o.onEnd&&o.onEnd(e, run.stats); return; } run.raf=requestAnimationFrame(step); return; }
     const C=fig[run.carrier];
     // QB / mesh
     const qb=fig[5], rb=fig[6];
@@ -20244,7 +20283,7 @@ function liveRunStart(wrap, o){
     fig.forEach(b=>{ if(b.role!=='ol'&&b.role!=='rec') return;
       const d=b.tgt!=null?fig[b.tgt]:null;
       if(d&&d.eng===b.i&&t<d.engT){ b.x=d.x-.85; b.z+=(d.z-b.z)*.2; }
-      else if(d&&d.eng!==b.i&&d.eng<0&&t<4){ const ex=d.x-b.x-.8, ez=d.z-b.z, L=Math.hypot(ex,ez)||1, sp=b.spd*dt; if(L<.9){ const edge=(b.rt-d.rt)/18; d.eng=b.i; d.engT=t+clamp3(1.1+edge+(Math.random()-.5)*.8,.35,3); } else { b.x+=ex/L*Math.min(sp,L); b.z+=ez/L*Math.min(sp,L); } }
+      else if(d&&d.eng!==b.i&&d.eng<0&&t<4){ const ex=d.x-b.x-.8, ez=d.z-b.z, L=Math.hypot(ex,ez)||1, sp=b.spd*dt*(t<1.2?1.45:1); if(L<1.35){ const edge=(b.rt-d.rt)/18; d.eng=b.i; d.engT=t+clamp3(1.45+edge+(Math.random()-.5)*.8,.6,3.2); } else { b.x+=ex/L*Math.min(sp,L); b.z+=ez/L*Math.min(sp,L); } }
       else if(b.role==='rec'){ b.x+=dt*2.2; }
       qbPlace(b.i,b.x,b.z,dt,0); });
     // defenders
@@ -20315,7 +20354,7 @@ function liveRunInput(k, v){ const r=qRun; if(!r||r.ended) return; const t=r.t, 
   if(k==='spin'&&r.cd.spin<=0){ r.move={k,t}; r.cd.spin=2; r.o.onEvent&&r.o.onEvent('spin'); }
   if(k==='stiff'&&r.cd.stiff<=0){ r.move={k,t}; r.cd.stiff=1.8; r.o.onEvent&&r.o.onEvent('stiff'); }
 }
-function liveRunStop(){ if(qRun){ cancelAnimationFrame(qRun.raf); if(qRun.cleanup) qRun.cleanup(); else if(qRun.ring){ Q3.scene.remove(qRun.ring); } qRun=null; } }
+function liveRunStop(){ qbAssignClear(); if(qRun){ cancelAnimationFrame(qRun.raf); if(qRun.cleanup) qRun.cleanup(); else if(qRun.ring){ Q3.scene.remove(qRun.ring); } qRun=null; } }
 function liveRunState(){ return qRun; }
 // ===== player-mode live receiver (phase 2) =====
 function rtPts(s, d, brk, dir){
@@ -20369,6 +20408,7 @@ function liveRouteStart(wrap, o){
   function step(){
     if(qRun!==run) return;
     const now=performance.now(), dt=Math.min(.05,(now-run.last)/1000); run.last=now; run.t+=dt; const t=run.t;
+    if(run.ended&&!['inc','int','away','grounding','incomplete'].includes(run.ended.how)){ qbRender(); if(!run.doneT) run.doneT=t; if(t-run.doneT>1){ const e=run.ended; cleanup(); qRun=null; o.onEnd&&o.onEnd(e, run.stats); return; } run.raf=requestAnimationFrame(step); return; }
     const M=fig[me], qb=fig[5];
     // QB
     if(!run.ball&&run.phase==='route'){ qb.x=Math.max(qb.x-dt*2.2, los-7); qbPlace(5,qb.x,qb.z,dt,0); }
@@ -20572,6 +20612,7 @@ function liveQBStart(wrap, o){
   function step(){
     if(qRun!==run) return;
     const now=performance.now(), dt=Math.min(.05,(now-run.last)/1000); run.last=now; run.t+=dt; const t=run.t;
+    if(run.ended&&!['inc','int','away','grounding','incomplete'].includes(run.ended.how)){ qbRender(); if(!run.doneT) run.doneT=t; if(t-run.doneT>1){ const e=run.ended; cleanup(); qRun=null; o.onEnd&&o.onEnd(e, run.stats); return; } run.raf=requestAnimationFrame(step); return; }
     const Q=fig[ME];
     // QB movement
     let jx=run.joy.x, jy=run.joy.y; const jl=Math.hypot(jx,jy);
@@ -20952,8 +20993,24 @@ function liveTeamStart(wrap, o){
   run.raf=requestAnimationFrame(step);
   return true;
 }
+/* assignment overlay: your route / lane / man / zone / gap drawn on the field */
+let qAsg=null, qAsgT=0;
+function qbAssignClear(){ if(qAsg){ Q3&&Q3.scene.remove(qAsg); qAsg.traverse(m=>{ if(m.geometry) m.geometry.dispose(); if(m.material) m.material.dispose(); }); qAsg=null; } clearTimeout(qAsgT); }
+function qbAssignShow(sp, fadeAfter){
+  qbAssignClear(); if(!Q3||!qFig||!sp) return;
+  const col=sp.color||'#FFD447', mat=op=>new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,depthWrite:false,toneMapped:false,side:THREE.DoubleSide});
+  const g=new THREE.Group(), F=i=>qFig[i], qz0=qFig[5].z;
+  const add=(pts,w)=>{ const m=ribbon(pts,w||.45,mat(.62)); if(m) g.add(m); };
+  if(sp.kind==='route'){ const f=F(sp.fig); const pts=rtPts(f, sp.d, sp.brk, Math.sign(qz0-f.z)||1); add([[f.x,f.z]].concat(pts.slice(0,3))); }
+  else if(sp.kind==='lane'){ const f=F(sp.fig), z=qz0+sp.lane; add([[f.x,f.z],[sp.los-.5,(f.z+z)/2],[sp.los+1.2,z],[sp.los+7,z+Math.sign(sp.lane||1)*1.5]]); }
+  else if(sp.kind==='line'){ const a=F(sp.a), b=F(sp.b); if(a&&b) add([[a.x,a.z],[b.x,b.z]],.3); }
+  else if(sp.kind==='zone'){ const m=new THREE.Mesh(new THREE.CircleGeometry(sp.r||5,40),mat(.32)); m.rotation.x=-Math.PI/2; m.position.set(sp.x,.1,sp.z); g.add(m); const r=new THREE.Mesh(new THREE.RingGeometry((sp.r||5)-.35,sp.r||5,48),mat(.9)); r.rotation.x=-Math.PI/2; r.position.set(sp.x,.11,sp.z); g.add(r); }
+  else if(sp.kind==='gap'){ const f=F(sp.fig); add([[f.x,f.z],[sp.los+.8,sp.z],[sp.los-3.5,sp.z]]); }
+  Q3.scene.add(g); qAsg=g; try{ qbRender(); }catch(e){}
+  if(fadeAfter){ const t0=performance.now()+fadeAfter*1000, me=g; const tick=()=>{ if(qAsg!==me) return; const u=(performance.now()-t0)/600; if(u>=1){ qbAssignClear(); return; } if(u>0) me.traverse(m=>{ if(m.material) m.material.opacity=Math.max(0,(m.material.userData.op0||(m.material.userData.op0=m.material.opacity))*(1-u)); }); requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
+}
 function qbDefInfo(los){ if(!qFig) return []; return qFig.slice(11).map((f,k)=>({i:11+k, dx:f.x-los, z:f.z, qz:qFig[5].z, num:f.num})); }
-return { teamPlan, liveTeamStart, qbDefInfo, liveQBStart, liveRouteStart, liveRunStart, liveRunInput, liveRunStop, liveRunState, camGesture, qbFormation, qbFrame, qbLiveStart, qbLiveStop, qbHide, buildScene, ok, gameMount, gameDetach, previewMount, goCam, orb, invalidateGame, get canvas(){return canvas;}, layout };
+return { qbAssignShow, qbAssignClear, teamPlan, liveTeamStart, qbDefInfo, liveQBStart, liveRouteStart, liveRunStart, liveRunInput, liveRunStop, liveRunState, camGesture, qbFormation, qbFrame, qbLiveStart, qbLiveStop, qbHide, buildScene, ok, gameMount, gameDetach, previewMount, goCam, orb, invalidateGame, get canvas(){return canvas;}, layout };
 })();
 }catch(e){ console.error('S3D module failed',e); window.S3D={ok:()=>false}; }
 /* ===== Stadium parts (owner builds) + 3D hookup ===== */
