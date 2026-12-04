@@ -1063,7 +1063,7 @@ table.tbl.lt-tbl td,table.tbl.lt-tbl th{padding:3px 4px}
 .cmp-hd{margin-bottom:4px}.cmp-hd .l span,.cmp-hd .r span{font-size:11px;color:var(--muted);flex:1}.cmp-hd .l span{text-align:right}
 .tm-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 .tm-box{border:1px solid var(--line);border-radius:9px;padding:6px 9px;margin-bottom:6px;background:var(--panel)}.tm-box.on{border-color:var(--gold)}
-.tm-h{font-weight:800;font-size:12px;margin-bottom:3px}.tm-h .sub{font-weight:500;font-size:10.5px;margin-left:6px}
+.tm-h{font-weight:800;font-size:12px;margin-bottom:3px;display:flex;align-items:baseline;flex-wrap:wrap}.tm-h .sub{font-weight:500;font-size:10.5px;margin-left:6px}
 .tm-row.lim{grid-template-columns:82px 1fr 56px 34px 62px 96px!important}.tm-row{display:grid;grid-template-columns:82px 1fr 56px 34px 62px;align-items:center;gap:7px;font-size:11px;padding:2px 0}.tm-row em{font-style:normal;color:var(--muted)}
 .tm-bar{height:6px;border-radius:3px;background:rgba(0,0,0,.35);position:relative}.tm-bar u{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--gold)}.tm-bar s{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff}
 @media (max-width:700px){.pcard{grid-template-columns:200px 1fr}}
@@ -1116,6 +1116,7 @@ table.tbl.lt-tbl td,table.tbl.lt-tbl th{padding:3px 4px}
 .hof-t td{vertical-align:top;font-size:11px}.hof-r{cursor:pointer}.hof-r:hover{background:rgba(255,255,255,.04)}.hof-r.mine{background:rgba(255,212,71,.08)}
 .life-yr{margin-bottom:6px}.life-yh{display:flex;justify-content:space-between;font-family:Oswald,Inter,sans-serif;color:var(--gold);font-size:12px;border-bottom:1px solid rgba(255,212,71,.3);margin-bottom:2px}
 .save-badge{align-items:center;margin-left:6px;padding:1px 6px;border-radius:5px;background:#E25555;color:#fff;font:800 9px Inter,sans-serif;letter-spacing:.08em}
+.pm-camp-r{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}.pm-ctr{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:4px 0 8px;font-size:11px}.pm-ctr b{min-width:54px;text-align:center}
 .pc-link{cursor:pointer}.pc-link:hover{border-color:var(--gold)}
 .pc-tiles.sm b{font-size:15px}.pc-tiles.sm{gap:10px;margin-bottom:3px}
 .cmb-stage{min-height:120px;padding:4px 0}
@@ -2479,7 +2480,7 @@ function giveFeedback(pid, style, kind, idx){
     bumpRel(p, 'coach', -R(1,2));
     p.form = clamp(formBefore - 2, 0, 100);
     p.styleMismatchStreak = (p.styleMismatchStreak||0) + 1;
-    if(p.styleMismatchStreak >= 3 && p.rating > 50 && Math.random() < 0.25){
+    if(p.styleMismatchStreak >= 3 && p.rating > 50 && Math.random() < 0.25 && !pmNoAuto(p)){
       p.rating--;
       logEv(p, 'dev', 'Repeated coaching mismatches wearing on him', -1);
       p.styleMismatchStreak = 0; note = ' · OVR −1 (mismatches pile up)';
@@ -4146,7 +4147,9 @@ function statMult(p){
   return clamp(.9 + .3 * (score/bench - 1), .85, 1.2);
 }
 function marketFor(p, ageBump){ return Math.round(salaryFor(p.rating, p.pos, p.age + (ageBump||0), p.spot) * statMult(p) * 10) / 10; }
+function pmNoAuto(p){ return G.mode === 'player' && p && p.id === G.playerId; }
 function bumpDev(p, hot){
+  if(pmNoAuto(p)) return false;
   if(!hot || Math.random() > .55) return false;
   p.devPts = (p.devPts||0) + 1;
   if(p.devPts >= 3 && (p.statDev||0) < 3 && p.rating < 99){
@@ -4263,7 +4266,8 @@ function recordGameStats(ai, bi, as, bs, liveBox){
           G.confidence = clamp(G.confidence + Math.min(gamePts*2, 16), 0, 100);
           if(myP) logEv(myP, 'dev', 'Earned '+gamePts+' training point'+(gamePts!==1?'s':'')+' from this game', 0);
         } else {
-          G.confidence = clamp(G.confidence - 1, 0, 100);
+          G.confidence = clamp(G.confidence - 3, 0, 100);
+          if((G.trainPts||0) >= 1){ G.trainPts = Math.round((G.trainPts - 1)*10)/10; if(myP) logEv(myP, 'dev', 'Quiet game: -1 training point', 0); }
         }
       }
     }
@@ -4362,6 +4366,7 @@ function recordGameStats(ai, bi, as, bs, liveBox){
   return risers;
 }
 function finishWeek(userRes, liveBox){
+  try { pmCampWeekly(); } catch(e){ console.error(e); }
   revertTempLineups();
   grantWeeklyScoutPoints();
   try { collegeWeek(); } catch(e){ console.error('college week', e); }
@@ -4894,14 +4899,13 @@ function advanceToTag(){
     p.peak = Math.max(p.peak || 0, endRating);
     try { discGrow(p, t); } catch(e){}
     p.age++;
-    if(endRating > 95 && endAge > 25){
-      p.rating = clamp(p.rating - 10, 50, 99);
-      logEv(p, 'dev', 'League catches up — regression after elite '+endRating+' OVR season', p.rating - endRating);
-    }
     const before = p.rating;
+    const stx = p.st || {}, bigYear = (stx.gp||0) >= 10 && ((p.awards||[]).some(a => String(a).indexOf(String(G.year)) === 0 && /All-Pro|MVP|Player of the Year|Pro Bowl/.test(a)));
     if(p.age <= 25) p.rating += RI(0,3);
-    else if(p.age <= 29) p.rating += RI(-1,2);
-    else p.rating += RI(-4,1);
+    else if(p.age <= 29) p.rating += endRating >= 92 ? RI(-2,1) : RI(-1,2);
+    else p.rating += RI(-4,1) + (p.age >= 33 ? -RI(0,2) : 0);
+    if(bigYear && p.age <= 31 && p.rating < before) p.rating = before; // a great season holds off the slide
+    if(endRating >= 96 && p.rating > (p.pot||99)) p.rating = Math.max(before - 3, p.pot||99);
     if(p.ceiling && p.age <= 26 && p.rating < p.ceiling){
       const coach = t && t.idx === G.userTeam ? posCoachOf(p.pos) : null;
       const cb = coach ? (coach.rating >= 82 ? 2 : coach.rating >= 72 ? 1 : 0) : (t ? RI(0,1) : 0);
@@ -5327,7 +5331,7 @@ function campBattleRound(b, bonusA, bonusB){
   w.form = clamp((w.form==null?80:w.form) + 4, 0, 100);
   if(Math.random() < .2 && w.rating < (w.ceiling||99)){ w.rating++; campDev(w, 1, 'Won a camp battle rep'); }
 }
-function campDev(p, d, why){ const C = G.camp; C.devs[p.id] = (C.devs[p.id]||0) + d; logEv(p, 'dev', why, d); }
+function campDev(p, d, why){ if(G.mode === 'player' && p && p.id === G.playerId && G.pmCamp && G.pmCamp.hold && d > 0) return; const C = G.camp; C.devs[p.id] = (C.devs[p.id]||0) + d; logEv(p, 'dev', why, d); }
 function campInjure(n){
   const me = meT(), C = G.camp;
   for(let k=0; k<n; k++){
@@ -5345,6 +5349,7 @@ function toggleCampFocus(g){
 }
 function setSnapPlan(g, v){ campState().plan[g] = v; save(); render(); }
 function runCampWeek(){
+  try { pmHoldWeek(); } catch(e){ console.error(e); }
   try { studyTick(2); } catch(e){ console.error('study', e); }
   try { if(campState().wk === 1){ rkAutoOptions(true); gmHandleDemands(); holdoutsAtCamp(); } } catch(e){ console.error('holdouts', e); }
   const C = campState(), me = meT(), I = CAMP_INT[C.int] || CAMP_INT.normal;
@@ -5582,6 +5587,7 @@ function campReportCardHTML(){
 function campBattlesModal(){ return campBattlesHTML(); }
 
 function afterPreseasonGame(won, myScore, oppScore, liveBox){
+  try { pmHoldWeek(); } catch(e){ console.error(e); }
   G.phaseDesk = null;
   const me = meT();
   const round = G.preWeek;
@@ -6022,12 +6028,15 @@ function endQuarter(){
     if(GM.hs !== GM.as){ finishGame(); return; }
     if(GM.preseason){ if(Math.random()<.5) GM.hs+=3; else GM.as+=3; finishGame(); return; }
     GM.ot = true; GM.clock = Q_LEN;
-    logQ('OVERTIME — next score wins.');
-    queueKickoff(Math.random()<.5 ? GM.home : GM.away, 45);
+    const kick = Math.random()<.5 ? GM.home : GM.away, recv = kick === GM.home ? GM.away : GM.home;
+    GM.otInfo = { a: recv, b: kick, bStarted:false, bDone:false };
+    logQ('OVERTIME. '+tName(recv)+' receive. Both teams get the ball, then next score wins.');
+    queueKickoff(kick, 45);
     return;
   }
   if(GM.q > 5){
-    if(GM.hs === GM.as){ if(Math.random()<.5) GM.hs+=3; else GM.as+=3; }
+    const O = GM.otInfo;
+    if(GM.hs === GM.as || (O && !O.bDone && (GM.hs > GM.as ? GM.home : GM.away) !== O.b)){ GM.clock = Q_LEN; logQ('Overtime period '+(GM.q-4)+'. Still tied, play on.'); return; }
     finishGame(); return;
   }
   logQ(['','','2nd Quarter','3rd Quarter','4th Quarter'][GM.q] || 'Quarter ' + GM.q);
@@ -6133,13 +6142,13 @@ function attributePlay(res, offIdx, dIdx, isTD){
   const defenders = lbs.concat(dls, cbs, ss);
 
   if(res.type === 'run'){
-    const carrier = res.carrier || (res.qbKeep && qb) || pickWeighted(rbs) || qb;
+    const carrier = res.carrier || (res.qbKeep && qb) || pmTouchPick(rbs, pickWeighted(rbs)) || qb;
     if(carrier){ res.carrier = carrier; creditLive(offIdx, carrier, { ry: res.yards, rtd: isTD?1:0, car:1, rlg:res.yards }); }
     const tackler = res.noTackle ? null : (res.tackler || pickWeighted(defenders));
     if(tackler && (res.tackler || res.yards <= 8)){ creditLive(dIdx, tackler, { tk: 1 }); res.tackP = tackler; }
   } else if(res.type === 'pass'){
     if(qb){ res.qbP = qb; creditLive(offIdx, qb, { py: res.yards, ptd: isTD?1:0, cmp:1, att:1 }); }
-    const target = res.target || pickWeighted(recvs);
+    const target = res.target || pmTouchPick(recvs, pickWeighted(recvs));
     if(target){ res.target = target; creditLive(offIdx, target, { cy: res.yards, ctd: isTD?1:0, rec:1, tgt:1, clg:res.yards }); }
     if(!isTD && !res.noTackle){
       const tackler = res.tackler || pickWeighted(defenders);
@@ -6166,6 +6175,7 @@ function attributePlay(res, offIdx, dIdx, isTD){
   }
 }
 function applyPlay(res){
+  if(GM && GM.ot && res && res.type !== 'pen') otTrack();
   if(res.pen){
     const done = applyPenalty(res);
     if(done){
@@ -6350,7 +6360,7 @@ function userCall(code){
     applyPlay(res);
     busy = !!GM.stAnim;
     if(GM.coordGo && (GM.down !== 4 || res.type==='pen')) GM.coordGo = GM.down === 4;
-    if(GM.q >= 5 && GM.ot && GM.hs !== GM.as){ finishGame(); return; }
+    if(GM.q >= 5 && otShouldEnd()){ finishGame(); return; }
     checkAITurn();
     updateGameUI();
     if(isCoord() && coachSimActive && !busy){ coachSimStep(); }
@@ -6359,8 +6369,11 @@ function userCall(code){
 }
 function checkAITurn(){
   if(!GM || GM.over || GM.pending) return;
-  if(GM.ot && GM.hs !== GM.as){ finishGame(); return; }
+  if(GM.ot && otShouldEnd()){ finishGame(); return; }
 }
+function otTrack(){ const O = GM && GM.otInfo; if(!O) return; if(GM.poss === O.b) O.bStarted = true; else if(O.bStarted) O.bDone = true; }
+function otShouldEnd(){ if(!GM || !GM.ot) return false; if(GM.hs === GM.as) return false; const O = GM.otInfo; if(!O) return true;
+  const lead = GM.hs > GM.as ? GM.home : GM.away; if(lead === O.b) return true; return O.bDone; }
 function finishGame(){
   if(GM.over) return;
   GM.over = true;
@@ -6438,7 +6451,7 @@ function coachSimStep(){
   animatePlay(res, () => {
     applyPlay(res);
     busy = !!GM.stAnim;
-    if(GM.q >= 5 && GM.ot && GM.hs !== GM.as){ finishGame(); return; }
+    if(GM.q >= 5 && otShouldEnd()){ finishGame(); return; }
     updateGameUI();
     coachSimStep();
   });
@@ -6458,7 +6471,7 @@ function simQuarter(){
     }
     const res = resolvePlay(aiOffCall(), takeDefCall());
     applyPlay(res);
-    if(GM.q >= 5 && GM.ot && GM.hs !== GM.as){ finishGame(); break; }
+    if(GM.q >= 5 && otShouldEnd()){ finishGame(); break; }
   }
   if(!GM.over && guard <= 0) finishGame();
   simFast = false;
@@ -6481,7 +6494,7 @@ function simDrive(){
     }
     const res = resolvePlay(aiOffCall(), takeDefCall());
     applyPlay(res); plays++;
-    if(GM.q >= 5 && GM.ot && GM.hs !== GM.as){ finishGame(); break; }
+    if(GM.q >= 5 && otShouldEnd()){ finishGame(); break; }
   }
   if(!GM.over && guard <= 0) finishGame();
   simFast = false;
@@ -6501,7 +6514,7 @@ function simRest(){
     }
     const res = resolvePlay(aiOffCall(), takeDefCall());
     applyPlay(res);
-    if(GM.q >= 5 && GM.ot && GM.hs !== GM.as){ finishGame(); break; }
+    if(GM.q >= 5 && otShouldEnd()){ finishGame(); break; }
   }
   if(!GM.over && guard <= 0) finishGame();
   simFast = false;
@@ -8093,11 +8106,11 @@ function stResolve(kc, rc){
   R.s = s;
   const finish = () => { busy = false; stApply(R);
     if(busy || !GM || GM.over) return;
-    if(GM.ot && GM.hs !== GM.as){ finishGame(); return; }
+    if(GM.ot && otShouldEnd()){ finishGame(); return; }
     checkAITurn(); updateGameUI();
     if(coachSimPausedFor4th || coachSimPausedForPlayer){ coachSimPausedFor4th = false; coachSimPausedForPlayer = false; coachSimStep(); }
     else if(coachSimActive && !simFast) coachSimStep(); };
-  if(simFast || reducedMotion || !document.getElementById('anim')){ stApply(R); if(GM.ot && GM.hs !== GM.as && !GM.over) finishGame(); return; }
+  if(simFast || reducedMotion || !document.getElementById('anim')){ stApply(R); if(GM.ot && otShouldEnd() && !GM.over) finishGame(); return; }
   busy = true; animateST(R, finish);
 }
 function stApply(R){
@@ -9336,9 +9349,10 @@ function trainSkill(pid, i){
 const PM_LIMIT_COST = 60;
 function trainLimit(pid, i){
   const p = meT().roster.find(x => x.id === pid); if(!p || G.mode !== 'player' || p.id !== G.playerId) return; ensureSkills(p);
-  if((G.trainPts||0) < PM_LIMIT_COST || skillPot(p, i) >= 99) return;
-  G.trainPts = Math.round((G.trainPts - PM_LIMIT_COST)*10)/10;
-  pmPotUp(p, 1, 'Raised '+skNames(p)[i]+' limit with training points', [i], true);
+  if(skillPot(p, i) >= 99) return;
+  if((G.pmBank||0) > 0 && pmBankUsed() < PM_BANK_CAP){ G.pmBank--; G.pmBankUsed = G.pmBankUsed || {}; G.pmBankUsed[G.year] = pmBankUsed() + 1; pmPotUp(p, 1, 'Raised '+skNames(p)[i]+' limit (bank point)', [i], true); }
+  else if((G.trainPts||0) >= PM_LIMIT_COST){ G.trainPts = Math.round((G.trainPts - PM_LIMIT_COST)*10)/10; pmPotUp(p, 1, 'Raised '+skNames(p)[i]+' limit with training points', [i], true); }
+  else return;
   save(); render(); if(G.pmAlerts && G.pmAlerts.length) setTimeout(() => openModal('pmalert'), 60);
 }
 function trainMenuHTML(pid){
@@ -9346,11 +9360,11 @@ function trainMenuHTML(pid){
   const p = ensureSkills(hit.p), t = hit.t, cost = trainCostFor(p), studying = p.study && p.study.on;
   const sc = teamScheme(t), eff = p.study && p.study.to === sc ? schemePen(p, sc) : SCHEME_PENALTY;
   let s = '<div class="tm-top"><span class="sub">'+PL(p)+' · '+p.age+' · <b style="color:var(--gold)">'+p.rating+'</b>'+((p.pos==='DL'||p.pos==='LB')?' · '+SCHEME_TAG[p.scheme]+(sc&&p.scheme!=='any'&&p.scheme!==sc?' in your '+SCHEME_TAG[sc]+' · plays as <b style="color:#ff9a9a">'+Math.round(p.rating-eff)+'</b>':''):'')+'</span><span class="sub" style="margin-left:auto">You have <b style="color:var(--chalk)">'+(G.trainPts||0)+'</b> pts · '+(p.trained||0)+' of 5 used</span></div>';
-  s += '<div class="tm-box"><div class="tm-h">Skill training <span class="sub">'+cost+' pt'+(cost>1?'s':'')+' each · +2 to +4 · can\'t pass potential</span></div>';
+  s += '<div class="tm-box"><div class="tm-h">Skill training <span class="sub">'+cost+' pt'+(cost>1?'s':'')+' each · +2 to +4 · can\'t pass potential</span>'+(G.mode === 'player' && p.id === G.playerId ? '<span class="sub" style="margin-left:auto">Potential bank <b style="color:var(--gold)">'+(G.pmBank||0)+'</b> · used '+pmBankUsed()+' / '+PM_BANK_CAP+' this season</span>' : '')+'</div>';
   skillsOf(p).forEach(k => { const room = k.pot - k.v, can = !studying && p.trained < 5 && (G.trainPts||0) >= cost && room > 0;
     s += '<div class="tm-row'+(G.mode === 'player' && p.id === G.playerId ? ' lim' : '')+'"><b>'+k.n+'</b><span class="tm-bar"><u style="width:'+k.v+'%"></u><s style="left:'+k.pot+'%"></s></span><span>'+k.v+' <em>/ '+k.pot+'</em></span><span class="sub">'+Math.round(k.w*100)+'%</span>' +
       '<button class="btn tiny'+(can?' primary':'')+'" '+(can?'':'disabled')+' onclick="trainSkill('+p.id+','+k.i+')">'+(room<=0?'Maxed':'Train')+'</button>' +
-      (G.mode === 'player' && p.id === G.playerId ? '<button class="btn tiny" '+((G.trainPts||0) >= PM_LIMIT_COST && k.pot < 99 ? '' : 'disabled')+' onclick="trainLimit('+p.id+','+k.i+')" title="Raise this skill\'s limit by 1. Outside the season cap.">+1 limit · '+PM_LIMIT_COST+'</button>' : '')+'</div>'; });
+      (G.mode === 'player' && p.id === G.playerId ? (() => { const bk = (G.pmBank||0) > 0 && pmBankUsed() < PM_BANK_CAP, tp = (G.trainPts||0) >= PM_LIMIT_COST; return '<button class="btn tiny'+(bk?' gold':'')+'" '+((bk || tp) && k.pot < 99 ? '' : 'disabled')+' onclick="trainLimit('+p.id+','+k.i+')" title="Raise this skill\'s limit by 1">+1 limit · '+(bk ? 'bank' : PM_LIMIT_COST+' pts')+'</button>'; })() : '')+'</div>'; });
   if(studying) s += '<div class="sub" style="font-size:10.5px">Skill training paused while he studies a scheme.</div>';
   s += '</div>';
   if(studyEligible(p, t) || p.study){
@@ -10873,7 +10887,7 @@ function prApplyStations(){
     if(f === 'Technique'){
       p.fatigue = clamp((p.fatigue||0) + Math.round(RI(3,5)*prCondMult(p)), 0, 100);
       const cap = p.ceiling || 99;
-      if(Math.random() < 0.06 && p.rating < cap){ p.rating++; logEv(p,'dev','Sharp in individual drills',1); out.dev.push(p); }
+      if(Math.random() < 0.06 && p.rating < cap){ if(pmNoAuto(p)){ G.trainPts = (G.trainPts||0) + 1; logEv(p,'dev','Sharp in individual drills: +1 training point',0); } else { p.rating++; logEv(p,'dev','Sharp in individual drills',1); } out.dev.push(p); }
       if(Math.random() < .35){ discOf(p); p.disc = Math.min(97, p.disc + 1); }
     } else if(f === 'Conditioning'){
       p.fatigue = clamp((p.fatigue||0) + RI(6,9), 0, 100); p.condWk = wk; out.cond++;
@@ -11686,6 +11700,112 @@ function lifeHTML(){
   return '<div class="fit-page"><div class="pc-g">'+tiles+'</div><div class="pm-go" style="grid-template-columns:1fr 1.2fr .8fr">' +
     pcBox('Earnings', 'by season', earnBox, 'flex') + pcBox('Spending', 'by season', spendBox, 'flex') + '<div class="pc-col">'+pcBox('Where it went', 'career', catBox)+pcBox('Coming soon', '', '<p class="sub" style="font-size:10.5px">Housing, cars, investments and lifestyle will plug in here.</p>')+'</div></div></div>';
 }
+/* ---------- player mode: your camp (media, coaches, holdout, trade push) ---------- */
+function pmCampS(){ G.pmCamp = G.pmCamp || { heat:0 }; return G.pmCamp; }
+function pmWeekKey(){ return G.year*100 + (G.phase === 'hub' ? (G.week||0) : 0); }
+function pmTouchPick(list, picked){ try { const C = G.pmCamp, me = mePlayer(); if(G.mode !== 'player' || !C || !me || !C.boostUntil || C.boostUntil < pmWeekKey() || !list || !list.includes(me)) return picked; return Math.random() < .22 ? me : picked; } catch(e){ return picked; } }
+function pmTradeMe(why){
+  const me = mePlayer(), from = meT(); if(!me || !from) return false;
+  let opts = (interestedTeams(me)||[]).map(i => G.teams[i]).filter(t => t && t.idx !== from.idx);
+  if(!opts.length) opts = G.teams.filter(t => t.idx !== from.idx);
+  const to = pick(opts), back = to.roster.filter(p => !p.ir && Math.abs(p.rating - me.rating) <= 8 && p.id !== G.playerId).sort(() => Math.random() - .5)[0];
+  from.roster = from.roster.filter(p => p.id !== me.id); to.roster.push(me);
+  if(back){ to.roster = to.roster.filter(p => p.id !== back.id); from.roster.push(back); logEv(back, 'move', 'Traded to '+from.city, 0); }
+  me.onBlock = false; me.dressed = true; G.userTeam = to.idx;
+  const C = pmCampS(); C.heat = 0; C.tradeReq = null; C.esc = {}; C.boostUntil = 0;
+  logEv(me, 'move', 'Traded to '+to.city+' '+to.name+(back ? ' for '+back.name : ''), 0);
+  pmAlert('Traded', (why ? why+' ' : '')+'You\'re headed to the '+to.city+' '+to.name+(back ? '. '+from.city+' gets '+back.name+' ('+back.pos+').' : '.'), 0);
+  return true;
+}
+function pmCampWeekly(){
+  if(G.mode !== 'player') return; const me = mePlayer(); if(!me) return; const C = pmCampS(), wk = pmWeekKey();
+  // complaint resolves three weeks later
+  if(C.complain && !C.complain.done && wk >= C.complain.at + 3){
+    C.complain.done = true; const rel = (me.rel && me.rel.coach) || 50;
+    const p = .35 + (rel - 50)/150 + ((G.confidence||50) - 50)/200;
+    if(Math.random() < p){ C.boostUntil = wk + 4; C.complain.ok = true; logEv(me, 'rel', 'Coaches answered: more touches coming', 0); pmAlert('Coaches listened', 'The staff is working you in more over the next few weeks.', 0); }
+    else { C.complain.ok = false; logEv(me, 'rel', 'Touches complaint went nowhere', 0); pmAlert('Nothing changed', 'Your touches haven\'t moved. You can take it to the media now from GM\'s Office.', 0); }
+  }
+  // trade request pressure
+  if(me.onBlock && G.phase === 'hub' && (G.week||0) <= 10){
+    const ch = .03 + (C.heat||0)*.04;
+    if(Math.random() < ch){ pmTradeMe('Your trade request paid off.'); }
+  }
+}
+function pmHoldOK(me){ return me && ['offseason','tag','fa','draft','ota'].includes(G.phase) && (me.years||0) >= 1 && marketFor(me, 0) > me.salary*1.25; }
+function pmHoldWeek(){
+  if(G.mode !== 'player') return; const C = pmCampS(), me = mePlayer(); if(!C.hold || !me) return;
+  if(G.phase === 'hub'){ pmEndHoldout('Regular season is here. You reported.'); return; }
+  C.hold.weeks++; const fine = Math.round(me.salary*.04*1000)/1000;
+  G.pmSpend = G.pmSpend || []; G.pmSpend.push({ year:G.year, what:'Holdout fine (week '+C.hold.weeks+')', cat:'Fines', amt: fine });
+  bumpRel(me, 'coach', -3);
+  const r = Math.random(), pRe = Math.min(.55, .2 + .08*C.hold.weeks);
+  if(r < pRe){ const mkt = marketFor(me, 0), ns = Math.round(Math.max(me.salary, mkt*R(1, 1.1))*10)/10, ny = (me.years||1) + 1;
+    me.salary = ns; me.years = ny; me.contract = { base: Array(ny).fill(ns), bonusProration:0, bonusYearsLeft:0, totalBonus:0 };
+    logEv(me, 'ct', 'Holdout ended with a new deal: '+money(ns)+'/yr × '+ny, 0); pmAlert('New deal', 'They caved. '+money(ns)+'/yr for '+ny+' years. You reported to camp.', 0); C.hold = null; }
+  else if(r < pRe + .12){ C.hold = null; pmTradeMe('Tired of the standoff, they moved you.'); }
+  else logEv(me, 'rel', 'Holdout week '+C.hold.weeks+': fined '+pmK(fine)+', no movement', 0);
+}
+function pmEndHoldout(msg){ const C = pmCampS(), me = mePlayer(); if(!C.hold) return; C.hold = null; if(me){ bumpRel(me, 'coach', -2); logEv(me, 'rel', 'Ended holdout', 0); } if(msg) pmAlert('Reported to camp', msg, 0); save(); render(); }
+function pmCampAct(k, arg){
+  const me = mePlayer(); if(!me) return; const C = pmCampS(), wk = pmWeekKey();
+  const media = () => { if(C.mediaWk === wk) return false; C.mediaWk = wk; return true; };
+  if(k === 'happy'){ if(!media()) return; G.confidence = clamp((G.confidence||50) + 5, 0, 100); bumpRel(me, 'coach', 3); logEv(me, 'rel', 'Told the media he loves it here', 0); pmAlert('Good press', 'Fans and the front office liked that. Morale up.', 0); }
+  else if(k === 'ball'){ if(!media()) return; bumpRel(me, 'coach', -4); if(Math.random() < .5){ C.boostUntil = wk + 3; pmAlert('Message received', 'The staff is getting you more touches. They weren\'t thrilled to read it.', 0); } else { me.onBlock = true; C.heat = (C.heat||0) + 1; pmAlert('It backfired', 'The front office started shopping you instead.', 0); } logEv(me, 'rel', 'Told the media: "I need the ball more"', 0); if(C.complain) C.complain.mediaUsed = true; }
+  else if(k === 'out'){ if(!media() || !me.onBlock) return; C.heat = (C.heat||0) + 2; bumpRel(me, 'coach', -3); G.confidence = clamp((G.confidence||50) - 3, 0, 100); logEv(me, 'rel', 'Told the media he wants out', 0); pmAlert('Headlines', 'Your trade demand is all over the news. Teams smell a discount.', 0); }
+  else if(k === 'complain'){ if(C.complain && !C.complain.done) return; C.complain = { at: wk, done:false }; bumpRel(me, 'coach', -1); logEv(me, 'rel', 'Asked the coaches for more touches', 0); pmAlert('Talked to the staff', 'They heard you out. Give it three weeks.', 0); }
+  else if(k === 'meeting'){ C.esc = C.esc || {}; if(C.esc.meeting) return; C.esc.meeting = true; if(Math.random() < .45){ C.heat = (C.heat||0) + 3; pmAlert('GM meeting', 'The GM agreed to shop you hard.', 0); } else { bumpRel(me, 'coach', -2); pmAlert('GM meeting', '"Be patient." Nothing promised.', 0); } logEv(me, 'rel', 'Demanded a meeting with the GM', 0); }
+  else if(k === 'skip'){ C.esc = C.esc || {}; if(C.esc.skipWk === wk) return; C.esc.skipWk = wk; C.heat = (C.heat||0) + 2; bumpRel(me, 'coach', -6); logEv(me, 'rel', 'Skipped voluntary work', 0); pmAlert('Skipped voluntary work', 'The staff noticed. So did every team looking for a deal.', 0); }
+  else if(k === 'hold'){ if(!pmHoldOK(me) || C.hold) return; C.hold = { weeks:0, year:G.year }; logEv(me, 'rel', 'Began a holdout', 0); pmAlert('Holding out', 'You won\'t report until they pay you. Each camp and preseason week costs a fine and coach trust. They may renegotiate, trade you, or call your bluff.', 0); }
+  else if(k === 'report'){ pmEndHoldout('You ended the holdout and reported.'); return; }
+  save(); render(); if(G.pmAlerts && G.pmAlerts.length) setTimeout(() => openModal('pmalert'), 60);
+}
+function pmCampBoxHTML(me){
+  const C = pmCampS(), wk = pmWeekKey(), mediaUsed = C.mediaWk === wk, b = (k, t, dis, cls) => '<button class="btn tiny'+(cls?' '+cls:'')+'" '+(dis?'disabled':'')+' onclick="pmCampAct(\''+k+'\')">'+t+'</button>';
+  const cmpFailed = C.complain && C.complain.done && !C.complain.ok && !C.complain.mediaUsed;
+  let h = '<div class="pc-scroll" style="display:flex;flex-direction:column;gap:6px">';
+  h += '<div><div class="sub pm-go-t"><b>Talk to media</b> · once a week'+(mediaUsed?' · done this week':'')+'</div><div class="pm-camp-r">'+b('happy','Happy here',mediaUsed)+(cmpFailed?b('ball','I need the ball more',mediaUsed,'gold'):'')+(me.onBlock?b('out','I want out',mediaUsed,'danger'):'')+'</div></div>';
+  const cmpTxt = C.boostUntil && C.boostUntil >= wk ? 'More touches coming your way.' : C.complain && !C.complain.done ? 'Waiting on the staff. Check back in a few weeks.' : cmpFailed ? 'Nothing changed. Media remark unlocked above.' : 'Not getting the ball enough? Tell the staff.';
+  h += '<div><div class="sub pm-go-t"><b>Coaching staff</b> · '+cmpTxt+'</div><div class="pm-camp-r">'+b('complain','Ask for more touches', C.complain && !C.complain.done)+'</div></div>';
+  if(C.hold) h += '<div><div class="sub pm-go-t" style="color:var(--red)"><b>Holding out</b> · week '+C.hold.weeks+'. Fines and lost camp reps add up.</div><div class="pm-camp-r">'+b('report','Report to camp')+'</div></div>';
+  else if(pmHoldOK(me)) h += '<div><div class="sub pm-go-t"><b>Hold out</b> · you\'re outplaying your deal ('+money(marketFor(me,0))+' market vs '+money(me.salary)+')</div><div class="pm-camp-r">'+b('hold','Start holdout',false,'danger')+'</div></div>';
+  else h += '<div class="sub pm-go-t"><b>Hold out</b> · offseason only, and only when you\'re well underpaid.</div>';
+  return h + '</div>';
+}
+function pmTradeBoxHTML(me){
+  const C = pmCampS(), wk = pmWeekKey();
+  if(!me.onBlock) return '<p class="sub pm-go-t">Let it be known you would welcome a move. Doesn\'t force anything.</p><button class="btn tiny" onclick="requestTrade()">Put it out there</button>';
+  const since = C.tradeReq ? Math.max(0, Math.floor((wk - C.tradeReq) % 100)) : 0, stalled = C.tradeReq && wk - C.tradeReq >= 4;
+  let h = '<p class="sub pm-go-t" style="color:var(--gold)">Requested'+(C.tradeReq ? ' '+since+' wk ago' : '')+'. Pressure: '+['low','some','rising','high','boiling'][Math.min(4, C.heat||0)]+'.</p>';
+  if(stalled){ C.esc = C.esc || {}; h += '<div class="pm-camp-r"><button class="btn tiny" '+(C.esc.meeting?'disabled':'')+' onclick="pmCampAct(\'meeting\')">Demand GM meeting</button><button class="btn tiny danger" '+(C.esc.skipWk===wk?'disabled':'')+' onclick="pmCampAct(\'skip\')">Skip voluntary work</button></div>'; }
+  else h += '<p class="sub pm-go-t">Nothing yet? After 4 weeks you can push harder.</p>';
+  return h;
+}
+/* ---------- contract counter-offers ---------- */
+function pmCtrObj(kind, ti){ return kind === 'pend' ? G.playerPendingContract : (G.playerFAOffers||[]).find(o => o.teamIdx === ti); }
+function pmCtrInit(o){ if(!o || o.lim != null) return; const p = mePlayer() || G.playerFreeAgent; const mkt = userPrice(p, 1), shark = G.pd && G.pd.agent === 'shark';
+  o.lim = Math.round(Math.max(o.offer*1.02, mkt*R(1.02, 1.2)*(shark ? 1.05 : 1))*10)/10; o.ctr = shark ? 4 : 3; o.ask = Math.round(o.offer*1.1*10)/10; o.askY = o.years || 2; }
+function pmCtrHint(o){ const r = (o.lim - o.offer)/Math.max(.1, o.offer); return r > .12 ? 'Agent: they have room' : r > .04 ? 'Agent: some room left' : 'Agent: near their max'; }
+function pmCtrAdj(kind, ti, f, d){ const o = pmCtrObj(kind, ti); if(!o) return; pmCtrInit(o); if(f === 'a') o.ask = Math.max(.5, Math.round((o.ask + d)*10)/10); else o.askY = Math.max(1, Math.min(5, o.askY + d)); render(); }
+function pmCtrSend(kind, ti){
+  const o = pmCtrObj(kind, ti); if(!o) return; pmCtrInit(o); if(o.ctr <= 0) return;
+  const p = mePlayer() || G.playerFreeAgent, ylim = p.age >= 31 ? 2 : p.age >= 28 ? 4 : 5;
+  if(o.askY > ylim){ o.msg = 'They won\'t go past '+ylim+' year'+(ylim>1?'s':'')+' at your age.'; o.askY = ylim; render(); return; }
+  const L = o.lim*(1 - .02*Math.max(0, o.askY - (o.years||2)));
+  o.ctr--;
+  if(o.ask <= L){ o.offer = o.ask; o.years = o.askY; o.msg = null; if(kind === 'pend') resolvePlayerContract(true); else signWithTeam(ti); return; }
+  if(o.ask <= L*1.12){ o.offer = Math.round(Math.min(L, (o.offer + o.ask)/2 + (L - o.offer)/3)*10)/10; o.years = o.askY; o.msg = 'They came up to '+money(o.offer)+'/yr × '+o.years+'.'; }
+  else if(Math.random() < .35){ if(kind === 'pend'){ o.ctr = 0; o.msg = 'They won\'t negotiate further. Take it or test free agency.'; } else { G.playerFAOffers = G.playerFAOffers.filter(x => x !== o); pmAlert('Offer pulled', G.teams[ti].city+' walked away after your counter.', 0); save(); render(); setTimeout(() => openModal('pmalert'), 60); return; } }
+  else o.msg = 'Too rich. They hold at '+money(o.offer)+'/yr.';
+  if(o.ctr <= 0 && !o.msg) o.msg = 'No counters left.';
+  save(); render();
+}
+function pmCtrHTML(kind, ti){
+  const o = pmCtrObj(kind, ti); if(!o) return ''; pmCtrInit(o);
+  const a = (f, d, t) => '<button class="btn tiny" onclick="pmCtrAdj(\''+kind+'\','+ti+',\''+f+'\','+d+')">'+t+'</button>';
+  return '<div class="pm-ctr"><span class="sub">Counter</span>'+a('a',-.5,'−')+'<b>'+money(o.ask)+'/yr</b>'+a('a',.5,'+')+a('y',-1,'−')+'<b>'+o.askY+' yr'+(o.askY>1?'s':'')+'</b>'+a('y',1,'+') +
+    '<button class="btn tiny gold" '+(o.ctr <= 0 ? 'disabled' : '')+' onclick="pmCtrSend(\''+kind+'\','+ti+')">Send ('+o.ctr+' left)</button><span class="sub">'+pmCtrHint(o)+'</span>'+(o.msg ? '<span class="sub" style="color:var(--gold);width:100%">'+esc(o.msg)+'</span>' : '')+'</div>';
+}
 function playerGMOfficeHTML(){
   const myP = mePlayer(), me = meT();
   if(!myP || G.playerFreeAgent) return '<div class="fit-page"><div class="pc-g"><p class="sub">Between teams right now. Nothing to manage here.</p></div></div>';
@@ -11703,9 +11823,10 @@ function playerGMOfficeHTML(){
   else if(isStarter) griev = '<p class="sub pm-go-t">You are starting. Nothing to grieve right now.</p>';
   else griev = '<p class="sub pm-go-t">Buried on the depth chart? Take it to management. Could get you a bigger role, could go nowhere.</p><button class="btn tiny" onclick="fileGrievance()">Request a meeting</button>';
   const rel = '<p class="sub pm-go-t">Walk away from your deal and hit the market now. Teams know you left money on the table. Expect lighter offers.</p><button class="btn tiny danger" onclick="requestRelease()">Ask to be released</button>';
-  return '<div class="fit-page"><div class="pm-go">' +
+  return '<div class="fit-page"><div class="pm-go" style="grid-template-columns:1fr 1fr 1.15fr .9fr">' +
     '<div class="pc-col">'+pcBox('Your deal', esc(me.abbr), deal)+pcBox('Request a raise', 'once a season', raise, 'flex')+'</div>' +
-    '<div class="pc-col">'+pcBox('Trade rumors', interested.length+' team'+(interested.length!==1?'s':''), rum, 'flex')+pcBox('Request a trade', '', trade)+'</div>' +
+    '<div class="pc-col">'+pcBox('Trade rumors', interested.length+' team'+(interested.length!==1?'s':''), rum, 'flex')+pcBox('Trade request', '', pmTradeBoxHTML(myP))+'</div>' +
+    '<div class="pc-col">'+pcBox('Your camp', 'media · coaches · holdout', pmCampBoxHTML(myP), 'flex')+'</div>' +
     '<div class="pc-col">'+pcBox('File a grievance', 'once a season', griev, 'flex')+pcBox('Request your release', 'cannot undo', rel, 'flex')+'</div></div></div>';
 }
 function playerIsStarter(t, p){
@@ -11718,7 +11839,7 @@ function playerIsStarter(t, p){
 function requestTrade(){
   const myP = mePlayer();
   if(!myP) return;
-  myP.onBlock = true;
+  myP.onBlock = true; pmCampS().tradeReq = pmWeekKey();
   logEv(myP, 'move', 'Requested a trade from '+meT().city, 0);
   alert('Your agent has let the front office know you\'d welcome a trade. They\'ll factor that in going forward.');
   save(); render();
@@ -13379,6 +13500,9 @@ function cutdownHTML(){
 /* ---------- hub (regular season) ---------- */
 /* ================= PLAYER MODE ================= */
 /* ================= PLAYER MODE: ways to grow potential ================= */
+const PM_BANK_CAP = 4;
+function pmBank(p, n, why){ if(!p || n <= 0) return 0; G.pmBank = (G.pmBank||0) + n; logEv(p, 'dev', 'Potential point'+(n>1?'s':'')+' banked +'+n+': '+why, 0); pmAlert('+'+n+' potential banked', why+'. Spend it on the training page (bank: '+G.pmBank+').', n); return n; }
+function pmBankUsed(){ return (G.pmBankUsed||{})[G.year] || 0; }
 function pmPotUp(p, n, why, skills, noCap){
   if(!p || n <= 0) return 0;
   G.pmPotGain = G.pmPotGain || {}; const used = G.pmPotGain[G.year] || 0;
@@ -13408,7 +13532,7 @@ const PM_BREAK = {QB:[['py',350],['ptd',4]], RB:[['ry',150],['rtd',3]], WR:[['cy
 function pmBreakout(p){
   const e = (p.glog||[])[(p.glog||[]).length-1]; if(!e || !e.s || e.y !== G.year) return;
   const hit = (PM_BREAK[p.pos]||[]).find(([k,v]) => (e.s[k]||0) >= v); if(!hit) return;
-  if(Math.random() < .28) pmPotUp(p, 1, 'Breakout game vs '+e.o+': '+e.l);
+  if(Math.random() < .28) pmBank(p, 1, 'Breakout game vs '+e.o+': '+e.l);
 }
 /* 2 + 3. awards and starter reps at season's end */
 function pmSeasonPot(){
@@ -13416,11 +13540,11 @@ function pmSeasonPot(){
   const yr = G.year, a = (p.awards||[]).filter(x => x.startsWith(yr+' ')), got = [];
   if(a.some(x => x.endsWith('MVP') || x.endsWith('Rookie of the Year'))) got.push([2, a.find(x => x.endsWith('MVP') || x.endsWith('Rookie of the Year'))]);
   else if(a.some(x => /All-Pro|All-NGL|Pro Bowl|Player of the Year/.test(x))) got.push([1, a.find(x => /All-Pro|All-NGL|Pro Bowl|Player of the Year/.test(x))]);
-  got.forEach(g => pmPotUp(p, g[0], 'Award: '+g[1]));
+  got.forEach(g => pmBank(p, g[0], 'Award: '+g[1]));
   const st = p.st || {};
-  if(p.age <= 25 && (st.gp||0) >= 10 && playerIsStarter(meT(), p)) pmPotUp(p, 1, 'Starter reps all season at age '+p.age);
+  if(p.age <= 25 && (st.gp||0) >= 10 && playerIsStarter(meT(), p)) pmBank(p, 1, 'Starter reps all season at age '+p.age);
   const mc = pmMainCoach(p), b = mc && p.rel && p.rel.coaches ? (p.rel.coaches[mc.key] ?? 50) : 50;
-  if(mc && mc.c.rating >= 85 && b >= 70) pmPotUp(p, 1, 'Great bond with '+mc.label+' ('+mc.c.rating+')');
+  if(mc && mc.c.rating >= 85 && b >= 70) pmBank(p, 1, 'Great bond with '+mc.label+' ('+mc.c.rating+')');
 }
 /* 6. coach bonds */
 const PM_CTYPE = {grind:'grinders', film:'film rats', quiet:'quiet pros'};
@@ -13503,7 +13627,7 @@ function pmProgHTML(){
   const cares = Object.keys(PM_CARE).map(k => card(k, PM_CARE[k], PMP.care === k, 'PMP.care=\''+k+'\';render()', PM_CARE[k].txt.map(x => x.indexOf('Under 28') === 0 && p.age >= 28 ? '<s>'+x+'</s>' : x), PM_CARE[k].cost > bank + 1e-9)).join('');
   const prev = sk.map((k,i) => { const on = gs.includes(i), up = on ? Math.min(99, k.pot + 3*L.filter(x => PM_PROG[x].grp && pmGrpSkills(p, PM_PROG[x].grp).includes(i)).length) : k.pot; return '<div class="pm-psk"><span>'+k.n+'</span><i><u style="width:'+k.v+'%"></u><s style="left:'+k.pot+'%"></s>'+(on?'<em style="left:'+up+'%"></em>':'')+'</i><b'+(on?' style="color:#7fe0a1"':'')+'>'+k.v+' / '+k.pot+(on?'→'+up:'')+'</b></div>'; }).join('');
   const cap = pmCapUsed();
-  return '<div class="pm-prog"><div class="pm-prog-top"><span class="sub">Age '+p.age+' · banked <b style="color:var(--chalk)">'+money(bank)+'</b> · potential <b style="color:var(--gold)">'+potOf(p)+'</b> · season cap used <b style="color:'+(cap>=3?'var(--red)':'var(--gold)')+'">'+cap+' / 3</b> (programs don\'t count) · cost <b style="color:var(--gold)">'+pmK(cost)+'</b>'+(L.length > 1 ? ' · combined injury risk '+Math.round(risk*100)+'%' : '')+'</span><button class="btn primary" style="margin-left:auto" '+(cost > bank + 1e-9 ? 'disabled' : '')+' onclick="pmProgConfirm()">Confirm</button></div>' +
+  return '<div class="pm-prog"><div class="pm-prog-top"><span class="sub">Age '+p.age+' · banked <b style="color:var(--chalk)">'+money(bank)+'</b> · potential <b style="color:var(--gold)">'+potOf(p)+'</b> · potential bank <b style="color:var(--gold)">'+(G.pmBank||0)+'</b> (programs apply directly) · cost <b style="color:var(--gold)">'+pmK(cost)+'</b>'+(L.length > 1 ? ' · combined injury risk '+Math.round(risk*100)+'%' : '')+'</span><button class="btn primary" style="margin-left:auto" '+(cost > bank + 1e-9 ? 'disabled' : '')+' onclick="pmProgConfirm()">Confirm</button></div>' +
     '<div class="pc-g"><div class="pc-h">Training programs<em>pick any number · each raises potential on its skills · small injury risk each</em></div><div class="pm-pcs">'+progs+'</div></div>' +
     '<div class="pm-prog-bot"><div class="pc-g"><div class="pc-h">Body care<em>matters most after 28</em></div><div class="pm-pcs c3">'+cares+'</div></div>' +
     '<div class="pc-g"><div class="pc-h">Preview<em>green: best case</em></div>'+prev+'</div></div></div>';
@@ -13520,7 +13644,7 @@ function pmProgConfirm(){
   else L.forEach(k => { const o = PM_PROG[k], gs = pmGrpSkills(p, o.grp);
     if(Math.random() < o.risk){ p.injWeeks = Math.max(p.injWeeks||0, RI(1,3)); logEv(p, 'inj', 'Hurt at '+o.n+' ('+p.injWeeks+' wk)', 0); pmAlert('Tweaked something', 'Got hurt at '+o.n+'. Out '+p.injWeeks+' week'+(p.injWeeks>1?'s':'')+' into camp. The work still counted.', 0); }
     if(gs.length){ const g = RI(1,3); pmPotUp(p, g, o.n+' this offseason', gs, true); } });
-  if(PMP.care !== 'basic' && p.age < 28) pmPotUp(p, 1, PM_CARE[PMP.care].n+' body care', null, true);
+  if(PMP.care !== 'basic' && p.age < 28) pmBank(p, 1, PM_CARE[PMP.care].n+' body care');
   pmGrowthSpurt(p);
   save(); render();
   if(G.pmAlerts && G.pmAlerts.length) setTimeout(() => openModal('pmalert'), 60);
@@ -13531,7 +13655,7 @@ function pmGrowthSpurt(p){
   if(yrs < 1 || yrs > 3 || G.pmSpurts >= 2 || Math.random() > .55) return;
   G.pmSpurts++; const n = RI(2,4), before = potOf(p);
   const sk = skillsOf(p).slice().sort(() => Math.random() - .5).slice(0, 2);
-  pmPotUp(p, n, 'Growth spurt (late bloomer, year '+yrs+'). Something clicked. Coaches say you look like a different player.', null, true);
+  pmBank(p, n, 'Growth spurt (late bloomer, year '+yrs+'). Something clicked');
   const al = G.pmAlerts[G.pmAlerts.length-1]; if(al){ al.t = 'Growth spurt'; al.extra = pcKV('Potential', before+' → '+potOf(p)) + pcKV('Spurts left', G.pmSpurts >= 2 ? 'None' : 'Up to 1 more'); }
 }
 
@@ -14086,7 +14210,7 @@ function pmGoalsSettle(){
   g.settled = true; g.results = []; let tp = 0, mor = 0, fan = 0;
   g.picks.forEach(x => { const pr = pmGoalProg(x, me), T = PM_TIER[x.tier]; let mul = 1;
     if(x.slot === 'team' && G.pmOrigin && G.pmOrigin.goal === 'rings') mul = 1.5;
-    if(pr.done){ tp += Math.round(T.tp*mul); mor += T.mor; fan += T.fan; if(x.tier === 'bold'){ pmPotUp(me, 1, 'Bold goal met: '+x.label, null, true); if(G.pmOrigin && G.pmOrigin.goal === 'paid') G.pmLev = (G.pmLev||0) + 5; } }
+    if(pr.done){ tp += Math.round(T.tp*mul); mor += T.mor; fan += T.fan; if(x.tier === 'bold'){ pmBank(me, 1, 'Bold goal met: '+x.label); if(G.pmOrigin && G.pmOrigin.goal === 'paid') G.pmLev = (G.pmLev||0) + 5; } }
     else if(x.tier === 'bold') mor -= 3;
     g.results.push({label:x.label, tier:x.tier, done:pr.done}); });
   G.trainPts = (G.trainPts||0) + tp; me.rel = me.rel || {coach:50, coaches:{}}; me.rel.coach = clamp((me.rel.coach||50) + mor, 0, 100); G.fanApproval = clamp((G.fanApproval||50) + fan, 0, 100);
@@ -14598,13 +14722,13 @@ function playerDashboardHTML(){
       '<div class="ct-facts"><span>'+esc(t.city)+' offers <b style="color:var(--gold)">'+money(pc.offer)+'</b>/yr × '+pc.years+'</span><span>'+pct+'% of market ('+money(mkt)+')</span></div></div>' +
       '<div class="panel ct-card"><div class="ct-years">' + Array.from({length:pc.years},(_, i)=>'<div class="ct-yr"><span class="sub">Yr '+(i+1)+'</span><b>'+money(pc.offer)+'</b><span class="ct-split">base only</span></div>').join('') +
       '</div><div class="ct-sum">Total <b>'+money(Math.round(pc.offer*pc.years*10)/10)+'</b> · '+pc.years+' yrs</div></div>' +
-      '<div class="ct-grid"><button class="btn primary ct-go" onclick="resolvePlayerContract(true)">Accept</button><button class="btn danger ct-go" onclick="resolvePlayerContract(false)">Test Free Agency</button></div></div>';
+      pmCtrHTML('pend', 0) + '<div class="ct-grid"><button class="btn primary ct-go" onclick="resolvePlayerContract(true)">Accept</button><button class="btn danger ct-go" onclick="resolvePlayerContract(false)">Test Free Agency</button></div></div>';
   } else if(G.playerFAOffers){
     s += '<div class="panel ct-card" style="margin-bottom:12px;border-color:var(--gold)"><div class="hd disp" style="margin-bottom:6px">Free Agent Offers</div><div class="ct-offers">';
     G.playerFAOffers.slice().sort((a,b)=>b.offer-a.offer).forEach(o => {
       const ot = G.teams[o.teamIdx];
       s += '<div class="ct-offer"><div><b>'+esc(ot.city+' '+ot.name)+'</b><div class="ct-split">'+money(o.offer)+'/yr × '+(o.years||2)+' · total '+money(Math.round(o.offer*(o.years||2)*10)/10)+(o.daysLeft!=null?' · '+o.daysLeft+'d left':'')+'</div></div>' +
-        '<button class="btn primary" onclick="signWithTeam('+o.teamIdx+')">Sign</button></div>';
+        '<button class="btn primary" onclick="signWithTeam('+o.teamIdx+')">Sign</button></div>' + pmCtrHTML('fa', o.teamIdx);
     });
     s += '</div></div>';
   } else if(G.playerRetireDecision){
@@ -16798,7 +16922,7 @@ function simPracticeDay(dow){
       const f = pl.focus[plGrp(p)] || 'Technique', m = p._pm;
       if(f === 'Technique'){
         p.fatigue = clamp((p.fatigue||0) + Math.round(RI(3,5)*m*prCondMult(p)), 0, 100);
-        if(p.age <= 28 && Math.random() < .012*m && p.rating < (p.ceiling||99)){ p.rating++; logEv(p,'dev','Sharp in individual drills',1); day.dev.push(p); score[p.id] += 8; }
+        if(p.age <= 28 && Math.random() < .012*m && p.rating < (p.ceiling||99)){ if(pmNoAuto(p)){ G.trainPts = (G.trainPts||0) + 1; logEv(p,'dev','Sharp in individual drills: +1 training point',0); } else { p.rating++; logEv(p,'dev','Sharp in individual drills',1); } day.dev.push(p); score[p.id] += 8; }
         if(Math.random() < .08*m){ discOf(p); p.disc = Math.min(97, p.disc + 1); day.disc++; }
       } else if(f === 'Conditioning'){ p.fatigue = clamp((p.fatigue||0) + Math.round(RI(6,9)*m), 0, 100); p.condWk = wkey; }
       else { p.filmWk = wkey; score[p.id] += 3; }
