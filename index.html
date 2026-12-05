@@ -238,6 +238,22 @@ table.tbl.cp-tbl td,table.tbl.cp-tbl th{padding:2px 4px}
 #app:has(.fit-page) > *, #app :has(.fit-page) > *{flex-shrink:0}
 #app .fit-page{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
 .fit-page > *{flex-shrink:0}
+.tg-page{gap:5px}.tg-top{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px 10px}
+.tg-ttl{font:700 15px Oswald,Inter,sans-serif;color:var(--gold);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}.tg-ttl small{display:block;font:500 10px Inter,sans-serif;color:var(--muted);letter-spacing:0;text-transform:none}
+.tg-i{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;border:1px solid var(--gold);font:700 10px Inter,sans-serif;text-transform:none;cursor:pointer;vertical-align:2px;margin-left:4px}
+.tg-tl{display:flex;align-items:center;min-width:0}.tg-tl i{flex:1;height:2px;background:rgba(255,212,71,.25);min-width:4px}.tg-tl b{font:700 8.5px Inter,sans-serif;color:var(--muted);padding:1px 4px;border-radius:6px;border:1px solid rgba(255,212,71,.2);white-space:nowrap}.tg-tl b.on{background:var(--gold);color:#1a140c;border-color:var(--gold)}
+.tg-cta{background:var(--gold);color:#1a140c;font:800 11.5px Inter,sans-serif;border:none;border-radius:8px;padding:4px 11px;white-space:nowrap;cursor:pointer;text-align:left}.tg-cta small{display:block;font-weight:600;font-size:9.5px}
+.tg-kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.tg-kpi{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:3px 9px;min-width:0;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center}.tg-kpi span{grid-column:1/3}.tg-kpi span{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}.tg-kpi b{display:block;font:700 15px Oswald,Inter,sans-serif;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tg-kpi em{display:block;font-style:normal;font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tg-main{flex:1 1 auto !important;min-height:0;display:grid;grid-template-columns:1fr 225px;gap:5px}.tg-side{display:flex;flex-direction:column;gap:5px;min-height:0}
+.tg-box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 8px;min-height:0;display:flex;flex-direction:column;overflow:hidden}.tg-scroll{flex:1;min-height:0;overflow:auto}
+.tg-h{font:700 11px Oswald,Inter,sans-serif;letter-spacing:.12em;color:var(--gold);text-transform:uppercase;display:flex;justify-content:space-between;gap:8px;margin-bottom:3px}.tg-h em{font:500 9.5px Inter,sans-serif;color:var(--muted);letter-spacing:0;text-transform:none;font-style:normal}
+.tg-tbl{width:100%;border-collapse:collapse}.tg-tbl th{font-size:9px;letter-spacing:.08em;color:var(--muted);text-align:left;padding:2px 4px;border-bottom:1px solid var(--line);font-weight:600;text-transform:uppercase;position:sticky;top:0;background:var(--panel)}.tg-tbl td{padding:2px 3px;border-bottom:1px solid rgba(255,255,255,.06);white-space:nowrap;font-size:11px}.tg-tbl th{padding:2px 3px}
+.tg-tbl tr.walk td{opacity:.55}.tg-tbl tr.done td{opacity:.8}.tg-nm{cursor:pointer}.tg-ovr{font:700 14px Oswald,Inter,sans-serif;color:var(--gold)}.tg-hole{color:var(--red);font-weight:700}
+.tg-int{display:inline-flex;gap:2px}.tg-int i{width:5px;height:10px;border-radius:1px;background:rgba(255,255,255,.15)}.tg-int i.f{background:#F2A24A}
+.tg-act{text-align:right}.tg-act button{font:700 9.5px Inter,sans-serif;border-radius:5px;padding:2px 5px;border:1px solid var(--line);background:transparent;color:var(--chalk);margin-left:3px;cursor:pointer}.tg-act button.p{background:var(--gold);color:#1a140c;border-color:var(--gold)}.tg-act button.w{border-color:var(--red);color:#ffb3b8}.tg-act button:disabled{opacity:.35}.tg-ok{font:800 10px Inter,sans-serif;color:var(--green)}
+.tg-bar{height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;display:flex;margin:4px 0}.tg-bar i{display:block;height:100%}.tg-row{display:flex;justify-content:space-between;padding:1px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:11.5px}
+.tg-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-top:1px}.tg-chip{border:1px solid var(--line);border-radius:5px;padding:0 4px;font-size:9.5px;display:flex;justify-content:space-between}.tg-chip b{font-weight:800}.tg-chip.bad{border-color:var(--red);color:#ffb3b8}.tg-chip.warn{border-color:#F2A24A}.tg-note{font-size:9px;color:var(--muted);margin-top:2px;line-height:1.2}
+
 .fit-page > .fit-fix, .fit-page > .lt-card, .fit-page > .dc-fit{flex:1 1 auto;min-height:0}
 .fit-page > .lt-card{display:flex;flex-direction:column}
 .fit-page .fit-box{max-height:none}
@@ -3117,6 +3133,7 @@ function ctSubmit(){
     ctApply(p, s, d.mode, me);
     if(oldBonusLeft > 0){ const pc = p.contract, yrs = Math.max(pc.bonusYearsLeft, Math.min(5, p.years)); pc.bonusProration = Math.round((pc.bonusProration*pc.bonusYearsLeft + oldBonusLeft) / yrs * 100) / 100; pc.bonusYearsLeft = yrs; pc.totalBonus += oldBonusLeft; p.salary = schedHit(pc, 0); }
     p.resigned = d.mode === 'resign' || p.resigned; if(d.mode === 'extend') p.resigned = true;
+    if(d.mode === 'resign' && G.phase === 'tag'){ p.tagWinYear = G.year; if(G.walkPlan) delete G.walkPlan[p.id]; }
     if(p.demand || p.holdout){ if(p.holdout) logEv(p, 'ct', 'Ends holdout with a new deal', 0); p.demand = null; p.holdout = false; p.holdoutWeeks = 0; }
     logEv(p, 'ct', (d.mode==='resign'?'Re-signed':'Extended')+': '+money(s.total)+' / '+d.years+' yrs, '+money(schedGtd(s))+' guaranteed', 0);
     bumpRel(p, 'coach', 3 + (R.share >= .5 ? 1 : 0));
@@ -11514,7 +11531,7 @@ function renderCore(){
     else if(G.phase==='hub') body = G.practiceScene ? practiceSceneHTML() : (timelineHTML() + hubHTML());
     else if(G.phase==='pregame'){ if(GM) body = pregameHTML(); else { G.phase = G.gameFrom || 'hub'; return render(); } }
     else if(G.phase==='game') body = gameHTML();
-    else if(G.phase==='tag') body = timelineHTML() + '<div class="phase-body">' + tagHTML() + '</div>';
+    else if(G.phase==='tag') body = '<div class="phase-body">' + tagHTML() + '</div>';
     else if(G.phase==='fa') body = timelineHTML() + '<div class="phase-body">' + faHTML() + '</div>';
     else if(G.phase==='draft') body = timelineHTML() + '<div class="phase-body">' + draftHTML() + '</div>';
     else if(G.phase==='ota') body = timelineHTML() + '<div class="phase-body">' + otaHTML() + '</div>';
@@ -18287,41 +18304,74 @@ function tradeHTMLLegacy(){
   s += '</div>';
   return s;
 }
+function tgInterest(p){
+  if(p._tgi && p._tgi.y === G.year && p._tgi.d === G.day) return p._tgi.n;
+  const mk = marketFor(p), k = TOVR_DEPTH[p.pos] || 1;
+  const n = G.teams.filter(t => { if(t.idx === G.userTeam || capRoom(t) < mk * .85) return false;
+    const L = t.roster.filter(x => x.pos === p.pos && !x.ir).sort((a,b) => b.rating - a.rating); return !L[k-1] || L[k-1].rating < p.rating - 1; }).length;
+  const v = Math.min(5, Math.ceil(n / 3)); p._tgi = {y:G.year, d:G.day, n:v}; return v;
+}
+function tgWalk(pid){ G.walkPlan = G.walkPlan || {}; if(G.walkPlan[pid]) delete G.walkPlan[pid]; else G.walkPlan[pid] = 1; save(); render(); }
+function tgInfo(){ uiAlert('One tag per club. It binds a pending free agent for one year at top-tier guaranteed money, a 25% premium over market. Everyone you don\'t tag or re-sign hits the open market when the league year turns over on '+fmtDate(leagueYearDate(G.year))+'. Let walk only marks your plan. Unsigned players leave either way.'); }
+function tgTimeline(){
+  const st = [['tag','TAG'],['fa','FA'],['draft','DRAFT'],['ota','OTA'],['camp','CAMP'],['preseason','PRE'],['cutdown','CUT'],['hub','SZN'],['playoffs','PO']];
+  return '<div class="tg-tl">'+st.map((x,i) => (i ? '<i></i>' : '')+'<b'+(x[0]===G.phase?' class="on"':'')+'>'+x[1]+'</b>').join('')+'</div>';
+}
 function tagHTML(){
-  const me = meT();
-  const pending = pendingUFAs(me);
-  let s = '<div class="panel" style="margin-bottom:12px"><div class="hd disp">Franchise Tag Window — '+fmtDate(tagStart(G.year))+' to '+fmtDate(leagueYearDate(G.year))+'</div>' +
-    '<p class="sub">One tag per club. It binds a pending free agent for one year at top-tier guaranteed money — a 25% premium over market. Everyone you don\'t tag or re-sign hits the open market when the league year turns over on Mar 1.</p>' +
-    (G.tagUsed ? '<p class="sub" style="margin-top:6px;color:var(--gold)">Tag used for this year.</p>' : '') +
-    '<div style="text-align:right;margin-top:10px"><button class="btn primary" onclick="openFreeAgency()">Open the New League Year — '+fmtDate(leagueYearDate(G.year))+' →</button></div>' +
-    '</div>';
-  s += posNeedsHTML(me);
-  s += '<div class="panel" style="margin-bottom:12px"><div class="hd disp">Pending Free Agents</div>';
-  if(!pending.length){
-    s += '<p class="sub">No expiring contracts on your roster — nothing to tag.</p>';
-  } else {
-    s += '<table class="tbl"><tr><th>Player</th><th>Pos</th><th>Age</th><th>OVR</th><th>Cost</th><th></th></tr>';
-    pending.sort((a,b)=>b.rating-a.rating).forEach(p => {
-      const worthTagging = isPremiumFA(p) || interestedTeams(p).length > 0;
-      if(worthTagging){
-        const sal = tagSalaryFor(p);
-        const afford = !G.tagUsed;
-        s += '<tr><td>'+pn(p)+'</td><td><b>'+p.spot+'</b></td><td>'+p.age+'</td><td style="color:var(--gold);font-weight:700">'+p.rating+'</td><td>'+money(sal)+' <span class="sub">gtd</span></td>' +
-          '<td><button class="btn tiny primary" '+(afford?'':'disabled')+' onclick="tagPlayer('+p.id+')" title="Franchise tag — 1yr guaranteed">Tag</button></td></tr>';
-      } else {
-        const sal = userPrice(p, 1);
-        const afford = true;
-        s += '<tr><td>'+pn(p)+'</td><td><b>'+p.spot+'</b></td><td>'+p.age+'</td><td style="color:var(--gold);font-weight:700">'+p.rating+'</td><td>'+money(sal)+' <span class="sub">/yr</span></td>' +
-          '<td><button class="btn tiny primary" '+(afford?'':'disabled')+' onclick="openContract(\'resign\','+p.id+')" title="Build the re-sign deal">Re-sign</button></td></tr>';
-      }
-    });
-    s += '</table>';
-    s += '<p class="sub" style="margin-top:8px">Only players rated '+PREMIUM_FA_RATING+'+ OVR or drawing real outside interest get a tag option here — burning your one tag on a role player is rarely worth it. Want to tag someone else anyway? You can still do it from his player profile.</p>';
-  }
-  const tagged = me.roster.find(p => p.tagged && p.years === 1);
-  if(tagged) s += '<p class="sub" style="margin-top:8px">Tagged: <b style="color:var(--chalk)">'+esc(tagged.name)+'</b> — '+money(tagged.salary)+' guaranteed for '+G.year+'.</p>';
-  s += '</div>';
-  return s;
+  const me = meT(), walk = G.walkPlan || {};
+  const pending = pendingUFAs(me).sort((a,b) => b.rating - a.rating);
+  const done = me.roster.filter(p => (p.tagged && p.years === 1 && p.contractYear === G.year) || p.tagWinYear === G.year);
+  const tagged = me.roster.find(p => p.tagged && p.years === 1 && p.contractYear === G.year);
+  const nextPay = me.roster.filter(p => p.years > 0).reduce((a,p) => a + p.salary, 0) + deadCapFor(me);
+  const tagAmt = tagged ? tagged.salary : 0, rsAmt = me.roster.filter(p => p.tagWinYear === G.year && !p.tagged).reduce((a,p) => a + p.salary, 0);
+  const committed = nextPay - tagAmt - rsAmt, room = Math.round((capNow() - nextPay) * 10) / 10, cap = capNow();
+  const days = Math.max(0, Math.round((leagueYearDate(G.year) - currentDate()) / 864e5));
+  // holes: position group would fall below minimum if every unsigned pending player leaves
+  const leaveAll = POS_ORDER.filter(pos => posCount(me, pos) - pending.filter(p => p.pos === pos && !p.ir).length < MIN53[pos]);
+  const startersExp = pending.filter(p => /^Starter/.test(depthRoleOf(p, me))).length;
+  // staff advice: one tag candidate, then re-sign or walk
+  const tagPick = G.tagUsed ? null : pending.filter(p => (isPremiumFA(p) && tgInterest(p) >= 2 || p.rating >= 85) && p.age <= 30).sort((a,b) => b.rating - a.rating)[0];
+  const advise = p => { if(p === tagPick) return 'tag'; const role = depthRoleOf(p, me); const hole = leaveAll.includes(p.pos);
+    const old = p.age >= ageCurve(p)[1]; if(hole || (/^Starter/.test(role) && !old) || (p.rating >= 75 && !old) || p.rating >= 85) return 'rs'; return 'walk'; };
+  const bars = n => '<span class="tg-int">'+[0,1,2,3,4].map(i => '<i'+(i < n ? ' class="f"' : '')+'></i>').join('')+'</span>';
+  const kpi = (l, v, sub, col) => '<div class="tg-kpi"><span>'+l+'</span><b'+(col?' style="color:'+col+'"':'')+'>'+v+'</b><em>'+sub+'</em></div>';
+  let s = '<div class="fit-page tg-page">';
+  s += '<div class="tg-top"><div class="tg-ttl">Franchise Tag Window <span class="tg-i" onclick="tgInfo()">i</span><small>'+fmtDate(tagStart(G.year))+' to '+fmtDate(leagueYearDate(G.year))+'</small></div>'+tgTimeline() +
+    '<button class="tg-cta" onclick="openFreeAgency()">Open League Year →<small>Unsigned players hit FA '+fmtDate(leagueYearDate(G.year)).replace(/^\w+, /,'').replace(/, \d{4}$/,'')+'</small></button></div>';
+  s += '<div class="tg-kpis">' +
+    kpi('Cap room', money(room), 'after moves', room >= 0 ? 'var(--green)' : 'var(--red)') +
+    kpi('Franchise tag', G.tagUsed ? 'Used' : 'Available', tagged ? esc(tagged.name) : '1 per club', G.tagUsed ? 'var(--muted)' : 'var(--gold)') +
+    kpi('Expiring deals', pending.length, startersExp+' starter'+(startersExp===1?'':'s')) +
+    kpi('Holes if they walk', leaveAll.length, leaveAll.length ? leaveAll.join(', ')+' below min' : 'all groups covered', leaveAll.length ? 'var(--red)' : 'var(--green)') +
+    kpi('Days left', days, 'until '+fmtDate(leagueYearDate(G.year)).replace(/^\w+, /,'').replace(/, \d{4}$/,'')) + '</div>';
+  // table
+  let tb = '<table class="tg-tbl"><tr><th>Player</th><th>Pos</th><th>Age</th><th>OVR</th><th>Depth</th><th>Market</th><th>Tag cost</th><th>Interest</th><th style="text-align:right">Action</th></tr>';
+  if(!pending.length && !done.length) tb += '<tr><td colspan="9" class="sub">No expiring contracts on your roster. Nothing to tag.</td></tr>';
+  pending.forEach(p => {
+    const role = depthRoleOf(p, me), st = /^Starter/.test(role), hole = leaveAll.includes(p.pos), adv = advise(p), w = !!walk[p.id];
+    const tagBtn = '<button class="'+(adv==='tag'?'p':'')+'" '+(G.tagUsed?'disabled':'')+' onclick="tagPlayer('+p.id+')">Tag</button>';
+    const rsBtn = '<button class="'+(adv==='rs'?'p':'')+'" onclick="openContract(\'resign\','+p.id+')">Re-sign</button>';
+    const wkBtn = '<button class="'+(w ? 'w' : adv==='walk' ? 'p' : '')+'" onclick="tgWalk('+p.id+')">'+(w ? 'Walking' : 'Let walk')+'</button>';
+    const showTag = !G.tagUsed && (adv === 'tag' || isPremiumFA(p) || tgInterest(p) > 0);
+    tb += '<tr'+(w?' class="walk"':'')+'><td><b class="tg-nm" onclick="openModal(\'player\','+p.id+')">'+esc(p.name)+'</b></td><td>'+PL(p)+'</td><td>'+p.age+'</td><td class="tg-ovr">'+p.rating+'</td>' +
+      '<td>'+(st ? 'Starter' : role.replace(/ at .*/,'').replace('Reserve','Depth'))+(hole && st ? ' <span class="tg-hole">hole</span>' : '')+'</td><td>'+money(userPrice(p,1))+'</td><td>'+(showTag || adv==='tag' ? money(tagSalaryFor(p)) : '-')+'</td><td>'+bars(tgInterest(p))+'</td>' +
+      '<td class="tg-act">'+(showTag && adv !== 'walk' ? tagBtn+rsBtn : rsBtn+wkBtn)+'</td></tr>';
+  });
+  done.forEach(p => { tb += '<tr class="done"><td><b class="tg-nm" onclick="openModal(\'player\','+p.id+')">'+esc(p.name)+'</b></td><td>'+PL(p)+'</td><td>'+p.age+'</td><td class="tg-ovr">'+p.rating+'</td><td colspan="4" class="sub">'+(p.tagged ? 'Franchise tagged · '+money(p.salary)+' gtd for '+G.year : 'Re-signed · '+money(p.salary)+' this year · '+p.years+' yr'+(p.years===1?'':'s'))+'</td><td class="tg-act"><span class="tg-ok">'+(p.tagged?'Tagged':'Signed')+'</span></td></tr>'; });
+  tb += '</table>';
+  s += '<div class="tg-main"><div class="tg-box"><div class="tg-h">Expiring contracts<em>Gold button = staff advice · tap name for card</em></div><div class="tg-scroll">'+tb+'</div></div>';
+  // cap plan
+  const pc = v => Math.max(0, Math.min(100, v / cap * 100)).toFixed(1)+'%';
+  s += '<div class="tg-side"><div class="tg-box"><div class="tg-h">Cap plan<em>'+G.year+'</em></div><div class="tg-bar"><i style="width:'+pc(committed)+';background:rgba(255,255,255,.35)"></i><i style="width:'+pc(tagAmt)+';background:var(--gold)"></i><i style="width:'+pc(rsAmt)+';background:var(--green)"></i></div>' +
+    '<div class="tg-row"><span>Committed</span><b>'+money(Math.round(committed*10)/10)+'</b></div>' +
+    '<div class="tg-row"><span style="color:var(--gold)">Tag'+(tagged ? ': '+esc(tagged.name.split(' ').slice(-1)[0]) : '')+'</span><b>'+money(tagAmt)+'</b></div>' +
+    '<div class="tg-row"><span style="color:var(--green)">Re-signed ('+me.roster.filter(p => p.tagWinYear === G.year && !p.tagged).length+')</span><b>'+money(Math.round(rsAmt*10)/10)+'</b></div>' +
+    '<div class="tg-row"><span>Room left</span><b style="color:'+(room>=0?'var(--green)':'var(--red)')+'">'+money(room)+'</b></div></div>';
+  // depth chips after walks
+  const chips = POS_ORDER.map(pos => { const have = posCount(me, pos) - pending.filter(p => p.pos === pos && walk[p.id] && !p.ir).length, need = MIN53[pos];
+    return '<div class="tg-chip'+(have < need ? ' bad' : have === need ? ' warn' : '')+'"><span>'+pos+'</span><b>'+have+'/'+need+'</b></div>'; }).join('');
+  s += '<div class="tg-box" style="flex:1"><div class="tg-h">Position depth<em>after walks</em></div><div class="tg-chips">'+chips+'</div></div></div></div>';
+  return s + '</div>';
 }
 function otaHTML(){
   const me = meT();
