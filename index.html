@@ -9456,7 +9456,7 @@ const PM_LIMIT_COST = 60;
 function trainLimit(pid, i){
   const p = meT().roster.find(x => x.id === pid); if(!p || G.mode !== 'player' || p.id !== G.playerId) return; ensureSkills(p);
   if(skillPot(p, i) >= 99) return;
-  if((G.pmBank||0) > 0 && pmBankUsed() < PM_BANK_CAP){ G.pmBank--; G.pmBankUsed = G.pmBankUsed || {}; G.pmBankUsed[G.year] = pmBankUsed() + 1; pmPotUp(p, 1, 'Raised '+skNames(p)[i]+' limit (bank point)', [i], true); }
+  if((G.pmBank||0) > 0 && pmBankUsed() < pmBankCap()){ G.pmBank--; G.pmBankUsed = G.pmBankUsed || {}; G.pmBankUsed[G.year] = pmBankUsed() + 1; pmPotUp(p, 1, 'Raised '+skNames(p)[i]+' limit (bank point)', [i], true); }
   else if((G.trainPts||0) >= PM_LIMIT_COST){ G.trainPts = Math.round((G.trainPts - PM_LIMIT_COST)*10)/10; pmPotUp(p, 1, 'Raised '+skNames(p)[i]+' limit with training points', [i], true); }
   else return;
   save(); render(); if(G.pmAlerts && G.pmAlerts.length) setTimeout(() => openModal('pmalert'), 60);
@@ -9466,11 +9466,11 @@ function trainMenuHTML(pid){
   const p = ensureSkills(hit.p), t = hit.t, cost = trainCostFor(p), studying = p.study && p.study.on;
   const sc = teamScheme(t), eff = p.study && p.study.to === sc ? schemePen(p, sc) : SCHEME_PENALTY;
   let s = '<div class="tm-top"><span class="sub">'+PL(p)+' · '+p.age+' · <b style="color:var(--gold)">'+p.rating+'</b>'+((p.pos==='DL'||p.pos==='LB')?' · '+SCHEME_TAG[p.scheme]+(sc&&p.scheme!=='any'&&p.scheme!==sc?' in your '+SCHEME_TAG[sc]+' · plays as <b style="color:#ff9a9a">'+Math.round(p.rating-eff)+'</b>':''):'')+'</span><span class="sub" style="margin-left:auto">You have <b style="color:var(--chalk)">'+(G.trainPts||0)+'</b> pts · '+(p.trained||0)+' of 5 used</span></div>';
-  s += '<div class="tm-box"><div class="tm-h">Skill training <span class="sub">'+cost+' pt'+(cost>1?'s':'')+' each · +2 to +4 · can\'t pass potential</span>'+(G.mode === 'player' && p.id === G.playerId ? '<span class="sub" style="margin-left:auto">Potential bank <b style="color:var(--gold)">'+(G.pmBank||0)+'</b> · used '+pmBankUsed()+' / '+PM_BANK_CAP+' this season</span>' : '')+'</div>';
+  s += '<div class="tm-box"><div class="tm-h">Skill training <span class="sub">'+cost+' pt'+(cost>1?'s':'')+' each · +2 to +4 · can\'t pass potential</span>'+(G.mode === 'player' && p.id === G.playerId ? '<span class="sub" style="margin-left:auto">Potential bank <b style="color:var(--gold)">'+(G.pmBank||0)+'</b> · used '+pmBankUsed()+' / '+pmBankCap()+' this season'+(pmBankCap() < PM_BANK_CAP ? ' (age 33+)' : '')+'</span>' : '')+'</div>';
   skillsOf(p).forEach(k => { const room = k.pot - k.v, can = !studying && p.trained < 5 && (G.trainPts||0) >= cost && room > 0;
     s += '<div class="tm-row'+(G.mode === 'player' && p.id === G.playerId ? ' lim' : '')+'"><b>'+k.n+'</b><span class="tm-bar"><u style="width:'+k.v+'%"></u><s style="left:'+k.pot+'%"></s></span><span>'+k.v+' <em>/ '+k.pot+'</em></span><span class="sub">'+Math.round(k.w*100)+'%</span>' +
       '<button class="btn tiny'+(can?' primary':'')+'" '+(can?'':'disabled')+' onclick="trainSkill('+p.id+','+k.i+')">'+(room<=0?'Maxed':'Train')+'</button>' +
-      (G.mode === 'player' && p.id === G.playerId ? (() => { const bk = (G.pmBank||0) > 0 && pmBankUsed() < PM_BANK_CAP, tp = (G.trainPts||0) >= PM_LIMIT_COST; return '<button class="btn tiny'+(bk?' gold':'')+'" '+((bk || tp) && k.pot < 99 ? '' : 'disabled')+' onclick="trainLimit('+p.id+','+k.i+')" title="Raise this skill\'s limit by 1">+1 limit · '+(bk ? 'bank' : PM_LIMIT_COST+' pts')+'</button>'; })() : '')+'</div>'; });
+      (G.mode === 'player' && p.id === G.playerId ? (() => { const bk = (G.pmBank||0) > 0 && pmBankUsed() < pmBankCap(), tp = (G.trainPts||0) >= PM_LIMIT_COST; return '<button class="btn tiny'+(bk?' gold':'')+'" '+((bk || tp) && k.pot < 99 ? '' : 'disabled')+' onclick="trainLimit('+p.id+','+k.i+')" title="Raise this skill\'s limit by 1">+1 limit · '+(bk ? 'bank' : PM_LIMIT_COST+' pts')+'</button>'; })() : '')+'</div>'; });
   if(studying) s += '<div class="sub" style="font-size:10.5px">Skill training paused while he studies a scheme.</div>';
   s += '</div>';
   if(studyEligible(p, t) || p.study){
@@ -13603,6 +13603,7 @@ function cutdownHTML(){
 /* ================= PLAYER MODE ================= */
 /* ================= PLAYER MODE: ways to grow potential ================= */
 const PM_BANK_CAP = 4;
+function pmBankCap(){ const me = mePlayer(); return me && me.age >= 33 ? 2 : PM_BANK_CAP; }
 function pmBank(p, n, why){ if(!p || n <= 0) return 0; G.pmBank = (G.pmBank||0) + n; logEv(p, 'dev', 'Potential point'+(n>1?'s':'')+' banked +'+n+': '+why, 0); pmAlert('+'+n+' potential banked', why+'. Spend it on the training page (bank: '+G.pmBank+').', n); return n; }
 function pmBankUsed(){ return (G.pmBankUsed||{})[G.year] || 0; }
 function pmPotUp(p, n, why, skills, noCap){
@@ -14733,10 +14734,93 @@ function pmRescue(posPick){
 }
 function retirePlayer(){
   const myP = mePlayer();
-  if(myP) G.playerCareerSnapshot = { name: myP.name, pos: myP.spot, finalRating: myP.rating, finalAge: myP.age };
+  if(myP){
+    G.playerCareerSnapshot = { name: myP.name, pos: myP.spot, finalRating: myP.rating, finalAge: myP.age };
+    const t = meT(), c = Object.assign(blankStats(), myP.cst || {});
+    const pend = myP.st && (myP.st.gp||0) && !(myP.seasonLog||[]).some(l => l.year === G.year);
+    if(pend) Object.keys(myP.st).forEach(k => c[k] = (c[k]||0) + (myP.st[k]||0));
+    const snap = JSON.parse(JSON.stringify(myP)); snap.cst = c;
+    if(pend) (snap.seasonLog = snap.seasonLog || []).push({ year:G.year, team:t.abbr, pos:myP.pos, spot:myP.spot, st:Object.assign({}, myP.st), salary:myP.salary });
+    snap.peak = Math.max(snap.peak||0, snap.rating);
+    const score = hofScore(snap);
+    G.hofBallot = (G.hofBallot||[]).filter(b => b.id !== myP.id);
+    G.pmRet = { stage:'farewell', year:G.year, team:t.abbr, teamName:t.city+' '+t.name, p:snap, score, votes:[], shown:0, done:false };
+    logEv(myP, 'move', 'Retired at '+myP.age, 0);
+    t.roster = t.roster.filter(x => x.id !== myP.id);
+  }
   G.playerRetired = true;
   G.playerRetireDecision = false;
   save(); render();
+}
+function pmRetGo(st){ if(!G.pmRet) return; G.pmRet.stage = st; if(st === 'hof' && !G.pmRet.votes.length) pmRetVote(); save(); render(); }
+function pmRetVote(){
+  const R = G.pmRet, b = R.p, sc = R.score;
+  if(sc < 45){ R.votes = []; R.noBallot = true; return; }
+  for(let tries = 0; tries < 6; tries++){
+    const y = R.year + 2 + tries, bar = 75 - tries*4;
+    const ahead = (G.hofBallot||[]).filter(x => x.score > sc && x.eligible <= y && x.score >= 75 - (x.tries||0)*4).length;
+    const pct = Math.max(5, Math.min(99, Math.round(80 * sc / bar + (Math.random()*6 - 3))));
+    const inn = sc >= bar && ahead < 5;
+    R.votes.push({ y, bar, pct: inn ? Math.max(80, pct) : Math.min(79, pct), inn, first: inn && tries === 0 });
+    if(inn){ R.hofYear = y; break; }
+  }
+}
+function pmRetNext(){ const R = G.pmRet; if(!R) return; R.shown++; const v = R.votes[R.shown-1];
+  if(v && v.inn){ R.done = true; const b = R.p; G.hallOfFame = G.hallOfFame || [];
+    if(!G.hallOfFame.some(x => x.id === b.id)) G.hallOfFame.push({ id:b.id, name:b.name, pos:b.pos, spot:b.spot, team:R.team, teamIdx:G.userTeam, score:R.score, retired:R.year, eligible:R.year+2, tries:R.shown-1, year:v.y, firstBallot:v.first, awards:(b.awards||[]).slice(), rings:b.rings||0, peak:b.peak, cst:Object.assign({}, b.cst), seasons:(b.seasonLog||[]).length });
+    b.hof = true; b.hofYear = v.y; }
+  if(R.shown >= R.votes.length) R.done = true;
+  save(); render(); }
+function pmRetTeams(p){ const L = []; (p.seasonLog||[]).forEach(l => { const last = L[L.length-1]; if(last && last.t === l.team) last.to = l.year; else L.push({t:l.team, from:l.year, to:l.year}); }); return L; }
+function pmRetHTML(){
+  const R = G.pmRet, p = R.p, KSP = ksOf(p), c = p.cst || blankStats();
+  const stv = (o, k) => k === 'puy' ? (o.pu ? Math.round((o.puy||0)/o.pu*10)/10 : 0) : (o[k]||0);
+  const tiles = o => '<div class="pc-tiles">'+KSP.map(k => '<div><b class="disp">'+Number(stv(o,k[0])).toLocaleString()+'</b><span>'+(k[0]==='puy'?'avg':k[1])+'</span></div>').join('')+'</div>';
+  const steps = [['farewell','Farewell'],['summary','Career'],['hof','Hall of Fame'],['final','Legacy']];
+  const nav = '<div class="pc-tabs" style="margin-bottom:6px">'+steps.map(x => '<span class="fbtn'+(R.stage===x[0]?' on':'')+'" style="cursor:default">'+x[1]+'</span>').join('')+'</div>';
+  const head = (t, sub) => '<div class="pc-h" style="font-size:13px">'+t+'<em>'+sub+'</em></div>';
+  const seasons = (p.seasonLog||[]).length, earn = (G.playerEarnings||[]).reduce((a,e) => a + (e.salary||0) + (e.bonus||0), 0);
+  let body = '';
+  if(R.stage === 'farewell'){
+    const last = (p.seasonLog||[]).slice(-1)[0], teams = pmRetTeams(p);
+    body = '<div class="pc-body" style="grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr">' +
+      pcBox('Farewell, '+esc(p.name), p.spot+' · age '+p.age, '<p style="margin:2px 0 4px">Retires at <b>'+p.age+'</b> with a <b style="color:var(--gold)">'+p.rating+'</b> OVR after '+seasons+' season'+(seasons===1?'':'s')+'. Peak <b>'+p.peak+'</b>.</p>'+(last ? '<div class="sub" style="font-size:10px">Final season '+last.year+' · '+esc(last.team)+'</div>'+tiles(last.st||{}) : '')) +
+      pcBox('Trophy case', '', '<div class="pc-scroll">'+awardCaseHTML(p)+'</div>', 'flex') +
+      pcBox('Career totals', (c.gp||0)+' games', tiles(c)+'<div class="pc-chips" style="margin-top:6px">'+teams.map(x => '<span>'+esc(x.t)+' <b>'+x.from+(x.to!==x.from?'-'+x.to:'')+'</b></span>').join('')+'<span>Earned <b>'+money(Math.round(earn*10)/10)+'</b></span></div>') +
+      '<div class="pc-g" style="justify-content:center;align-items:center;text-align:center"><p class="sub" style="margin-bottom:8px">Thanks for the ride.</p><button class="btn primary" onclick="pmRetGo(\'summary\')">Career Summary →</button></div></div>';
+  } else if(R.stage === 'summary'){
+    const KS2 = KSP.filter(k => k[0] !== 'gp');
+    const tbl = '<div class="pc-scroll"><table class="tbl pc-tbl"><tr><th>Year</th><th>Team</th><th>GP</th>'+KS2.map(k => '<th>'+k[1]+'</th>').join('')+'</tr>'+(p.seasonLog||[]).map(l => '<tr><td>'+l.year+'</td><td>'+esc(l.team)+'</td><td>'+((l.st||{}).gp||0)+'</td>'+KS2.map(k => '<td>'+stv(l.st||{},k[0])+'</td>').join('')+'</tr>').join('')+'<tr style="font-weight:800;color:var(--gold)"><td>Total</td><td></td><td>'+(c.gp||0)+'</td>'+KS2.map(k => '<td>'+stv(c,k[0])+'</td>').join('')+'</tr></table></div>';
+    const recs = []; const RS = G.records || {};
+    ['game','season','career'].forEach(sc => Object.keys(RS[sc]||{}).forEach(k => { const e = RS[sc][k], L = Array.isArray(e) ? e : [e]; if(L[0] && L[0].id === p.id) recs.push({sc, k, v:L[0].v}); }));
+    const rl = recs.length ? recs.map(r => '<div class="aw-row" style="cursor:default"><span>'+((REC_KEYS.find(x => x[0] === r.k)||[r.k,r.k])[1])+' · '+r.sc+'</span><b>'+Number(r.v||0).toLocaleString()+'</b></div>').join('') : '<div class="sub" style="font-size:10.5px">No league records held.</div>';
+    const top = (p.glog||[]).filter(g => g.w !== 'Pre' && g.s).map(g => ({g, sc:lineScore(g.s)})).sort((a,b) => b.sc - a.sc).slice(0,5);
+    const tg = top.length ? top.map(x => '<div class="aw-row" style="cursor:default"><span>'+x.g.y+' Wk '+x.g.w+' '+esc(x.g.o)+' <i class="sub" style="font-style:normal">'+esc(x.g.r)+'</i></span><em style="border:none;color:var(--chalk)">'+esc(x.g.l)+'</em></div>').join('') : '<div class="sub" style="font-size:10.5px">No games logged.</div>';
+    body = '<div class="pc-body" style="grid-template-columns:3fr 2fr;grid-template-rows:1fr auto">' +
+      pcBox('Season by season', seasons+' seasons', tbl, 'flex') + pcBox('Top games', 'best lines', '<div class="pc-scroll">'+tg+'</div>', 'flex') +
+      pcBox('Records held', '', rl) + '<div class="pc-g" style="justify-content:center;align-items:center"><button class="btn primary" onclick="pmRetGo(\'hof\')">Wait for the Hall of Fame →</button></div></div>';
+  } else if(R.stage === 'hof'){
+    let inner;
+    if(R.noBallot) inner = '<p style="margin:4px 0">Career score <b>'+R.score+'</b>. Ballot needs <b>45</b>.</p><p class="sub">Not enough for a spot on the Hall of Fame ballot.</p><div style="margin-top:10px"><button class="btn primary" onclick="pmRetGo(\'final\')">Finish →</button></div>';
+    else {
+      const shown = R.votes.slice(0, R.shown);
+      inner = '<p class="sub" style="margin-bottom:6px">Eligible in '+(R.year+2)+', two years after retiring. Career score <b style="color:var(--chalk)">'+R.score+'</b>. Bar starts at 75 and drops 4 each year. 80% of the vote gets you in. Up to 6 tries.</p>' +
+        shown.map((v, i) => '<div class="aw-row" style="cursor:default;font-size:12px;padding:4px 0"><span>'+v.y+' vote · try '+(i+1)+'</span><span style="flex:0 0 auto"><b style="color:'+(v.inn?'var(--green)':'var(--muted)')+'">'+v.pct+'%</b> <span class="sub">score '+R.score+' / bar '+v.bar+'</span></span><b style="color:'+(v.inn?'var(--gold)':'var(--muted)')+'">'+(v.inn?(v.first?'First ballot!':'Inducted'):'Not this year')+'</b></div>').join('');
+      const last = shown[shown.length-1];
+      if(last && last.inn) inner += '<div style="text-align:center;margin-top:10px"><div class="disp" style="font-size:22px;color:var(--gold)">Hall of Fame · Class of '+last.y+'</div></div>';
+      else if(R.done) inner += '<p class="sub" style="margin-top:8px">Off the ballot after 6 tries.</p>';
+      R._btn = '<div style="margin-top:6px;flex:0 0 auto">'+(R.done ? '<button class="btn primary" onclick="pmRetGo(\'final\')">Finish →</button>' : '<button class="btn primary" onclick="pmRetNext()">'+(R.shown ? 'Next year\'s vote' : 'Two years pass. Open the '+(R.year+2)+' vote')+' →</button>')+'</div>';
+    }
+    body = '<div class="pc-body" style="grid-template-columns:1fr"><div class="pc-g flex">'+head('Hall of Fame watch', esc(p.name))+'<div class="pc-scroll">'+inner+'</div>'+(R.noBallot ? '' : (R._btn||''))+'</div></div>';
+  } else {
+    const hof = p.hof, v = (R.votes||[]).find(x => x.inn);
+    body = '<div class="pc-body" style="grid-template-columns:1fr 1fr"><div class="pc-g" style="justify-content:center;text-align:center">' +
+      '<div class="disp" style="font-size:22px">'+esc(p.name)+'</div><div class="sub">'+p.spot+' · '+(((p.seasonLog||[])[0]||{}).year||R.year)+'-'+R.year+' · '+esc(R.teamName)+'</div>' +
+      '<div style="margin:10px 0;font:700 16px Oswald,Inter,sans-serif;color:'+(hof?'var(--gold)':'var(--muted)')+'">'+(hof ? 'Hall of Fame · Class of '+v.y+(v.first?' (first ballot)':'') : R.noBallot ? 'Not on the Hall of Fame ballot' : 'Not inducted')+'</div>' +
+      tiles(c) + '<div style="display:flex;gap:8px;justify-content:center;margin-top:12px"><button class="btn" onclick="leagueTab=\'hof\';openPage(\'league\')">View Hall of Fame</button><button class="btn primary" onclick="quitToMenu()">New Career</button></div></div>' +
+      pcBox('Trophy case', '', '<div class="pc-scroll">'+awardCaseHTML(p)+'</div>', 'flex') + '</div>';
+  }
+  return '<div class="fit-page" style="display:flex;flex-direction:column">'+nav+body+'</div>';
 }
 function playContinue(){
   G.playerRetireDecision = false;
@@ -14809,6 +14893,7 @@ function playerDashboardHTML(){
       '<div style="text-align:left;flex:1;min-height:0;display:flex;flex-direction:column"><div class="pc-scroll">'+(pjMe ? pmJerseyHTML() : '')+'</div></div>' +
       '<div><button class="btn primary big" onclick="acknowledgeDraftReveal()">Report to Camp</button></div></div></div>';
   }
+  if(G.playerRetired && G.pmRet) return pmRetHTML();
   if(G.playerRetired){
     const snap = G.playerCareerSnapshot || {};
     return '<div class="panel" style="text-align:center"><div class="hd disp" style="font-size:20px">Career Retrospective</div>' +
