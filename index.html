@@ -1112,6 +1112,7 @@ table.tbl.lt-tbl td,table.tbl.lt-tbl th{padding:3px 4px}
 .pmb-sk>i{position:relative}.pmb-sk>i u.add{position:absolute;top:0;bottom:0;background:#7fe0a1}.pmb-sk>i u:first-child{position:absolute;left:0;top:0;bottom:0}
 .pm-gsel{display:grid;grid-template-columns:36px 1fr;gap:5px;align-items:center;margin-bottom:4px}.pm-gsel>span{font-size:10px;color:var(--muted)}.pm-gsel select{width:100%;font-size:10.5px}
 .pc-tbl.tt{font-size:10px}.pc-tbl.tt td,.pc-tbl.tt th{padding:2px 2.5px!important}
+.aw-case{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:3px}.aw-tro{position:relative;border:1px solid rgba(255,212,71,.45);border-radius:7px;padding:6px 4px 5px;text-align:center;background:linear-gradient(180deg,rgba(255,212,71,.08),rgba(255,212,71,.02));cursor:pointer}.aw-tro.off{opacity:.35;cursor:default;border-color:var(--line)}.aw-tro.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}.aw-tro svg{width:18px;height:18px;fill:none;stroke:var(--gold);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;margin:0 auto 2px}.aw-tro b{display:block;font:700 12px Oswald,Inter,sans-serif;color:var(--chalk)}.aw-tro i{display:block;font-style:normal;font-size:8.5px;white-space:nowrap;letter-spacing:-.02em;line-height:1.25;color:var(--muted)}.aw-tro .n{position:absolute;top:3px;right:4px;background:var(--gold);color:#1a140c;font:800 9px Inter,sans-serif;border-radius:7px;padding:0 4px}.aw-led{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:6px;padding-right:6px}.aw-case{padding-right:6px}.aw-pop{margin-right:6px}.aw-sh{font:700 9px Oswald,Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:1px;display:flex;justify-content:space-between}.aw-sh span{color:var(--gold);cursor:pointer;letter-spacing:.05em}.aw-row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.aw-row>*{flex:0 0 auto}.aw-row>span:first-child{flex:1 1 auto}.aw-row{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:10.5px;padding:2px 0;border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer}.aw-row.sel span{color:var(--gold)}.aw-row b{color:var(--gold);font-weight:800}.aw-row em{font-style:normal;font-size:9.5px;color:var(--gold);border:1px solid rgba(255,212,71,.5);border-radius:8px;padding:0 5px}.aw-pop{margin-top:6px;border:1px solid rgba(255,212,71,.35);border-radius:7px;padding:5px 7px}
 .aw-yrs{display:flex;flex-direction:column;gap:4px;margin-top:3px}.aw-yr{display:grid;grid-template-columns:38px 1fr;gap:6px;font-size:10.5px}.aw-yr b{color:var(--gold);font-family:Oswald,Inter,sans-serif}.aw-yr ul{margin:0;padding:0;list-style:none}.aw-yr li{padding:1px 0;border-bottom:1px solid rgba(255,255,255,.06)}
 .hof-t td{vertical-align:top;font-size:11px}.hof-r{cursor:pointer}.hof-r:hover{background:rgba(255,255,255,.04)}.hof-r.mine{background:rgba(255,212,71,.08)}
 .life-yr{margin-bottom:6px}.life-yh{display:flex;justify-content:space-between;font-family:Oswald,Inter,sans-serif;color:var(--gold);font-size:12px;border-bottom:1px solid rgba(255,212,71,.3);margin-bottom:2px}
@@ -7220,7 +7221,49 @@ function awardBadgesHTML(p){
   if(p.rings) bits.push('💍 ×'+p.rings);
   return '<p class="sub" style="font-size:11px;margin-top:2px;color:var(--gold)">'+bits.join(' · ')+'</p>';
 }
-function awardRings(champIdx){ const t = G.teams[champIdx]; if(t) t.roster.forEach(p => { p.rings = (p.rings||0) + 1; }); }
+function awardRings(champIdx){ const t = G.teams[champIdx]; if(!t) return; const g = G.playoffs && G.playoffs.r3 && G.playoffs.r3[0]; let res = '';
+  if(g){ const mine = g.a === champIdx, o = G.teams[mine ? g.b : g.a]; if(o && g.as != null) res = 'beat '+o.abbr+' '+(mine ? g.as+'-'+g.bs : g.bs+'-'+g.as); }
+  t.roster.forEach(p => { p.rings = (p.rings||0) + 1; (p.ringLog = p.ringLog || []).push({y:G.year, r:res}); }); }
+let pcAwOpen = null;
+function pcAwToggle(k){ pcAwOpen = pcAwOpen === k ? null : k; render(); }
+const AW_SVG = { ring:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3.5"/></svg>',
+  cup:'<svg viewBox="0 0 24 24"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/></svg>',
+  star:'<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg>' };
+function awardCaseHTML(p){
+  const A = (p.awards||[]).map(x => { const m = /^(\d{4})\s+(.*)$/.exec(String(x)); return m ? {y:+m[1], t:m[2]} : {y:0, t:String(x)}; });
+  const pick = f => A.filter(x => f(x.t)).sort((a,b) => a.y-b.y);
+  const def = !!DEF_POS[p.pos];
+  const rl = (p.ringLog||[]).slice().sort((a,b) => a.y-b.y), nR = Math.max(p.rings||0, rl.length);
+  const ringItems = rl.map(x => ({y:x.y, d:x.r||''})); for(let i = rl.length; i < nR; i++) ringItems.push({y:0, d:'Year not recorded'});
+  const poyName = def ? 'Defensive Player of the Year' : 'Offensive Player of the Year';
+  const G3 = [
+    {k:'ring', ic:'ring', one:'Ring', many:'Rings', items:ringItems},
+    {k:'poy', ic:'cup', one:def?'DPOY':'OPOY', many:def?'DPOY':'OPOY', items:pick(t => t === poyName).map(x => ({y:x.y}))},
+    {k:'mvp', ic:'star', one:'MVP', many:'MVP', items:pick(t => t === 'MVP').map(x => ({y:x.y}))} ];
+  const yl = it => { const ys = it.filter(x => x.y).map(x => x.y); return ys.length ? ys.slice(0,3).join(' · ')+(ys.length > 3 ? '<br>+'+(ys.length-3)+' more' : '') : (it.length ? '' : 'Not yet'); };
+  let h = '<div class="aw-case">'+G3.map(g => { const n = g.items.length;
+    return '<div class="aw-tro'+(n?'':' off')+(pcAwOpen===g.k?' sel':'')+'"'+(n?' onclick="pcAwToggle(\''+g.k+'\')"':'')+'>'+(n>1?'<span class="n">×'+n+'</span>':'')+AW_SVG[g.ic]+'<b>'+(n>1?n+' '+g.many:g.one)+'</b><i>'+yl(g.items)+'</i></div>'; }).join('')+'</div>';
+  const other = def ? 'Offensive Player of the Year' : 'Defensive Player of the Year';
+  const HON = [
+    {k:'hof', t:'Hall of Fame', items:p.hof ? [{y:p.hofYear||0}] : []},
+    {k:'ap', t:'All-Pro', items:pick(t => t === 'All-Pro').map(x => ({y:x.y}))},
+    {k:'roy', t:'ROY', items:pick(t => /Rookie of the Year$/.test(t)).map(x => ({y:x.y}))},
+    {k:'opp', t:def?'OPOY':'DPOY', items:pick(t => t === other).map(x => ({y:x.y}))} ];
+  const MIL = [
+    {k:'gb', t:'Game balls', items:pick(t => /^Game ball/.test(t)).map(x => ({y:x.y, d:x.t.replace(/^Game ball\s*·\s*/,'')}))},
+    {k:'rec', t:'League records', items:pick(t => /^League record/.test(t)).map(x => ({y:x.y, d:x.t.replace(/^League record\s*·?\s*/,'')}))},
+    {k:'bold', t:'Bold goals met', items:(p.boldMet||[]).map(x => ({y:x.y, d:x.t}))} ];
+  const used = /^(MVP|All-Pro|Offensive Player of the Year|Defensive Player of the Year|.*Rookie of the Year|Game ball.*|League record.*)$/;
+  A.filter(x => !used.test(x.t)).forEach(x => HON.push({k:'o'+x.y+x.t, t:x.t, items:[{y:x.y}]}));
+  const row = r => { const n = r.items.length; return '<div class="aw-row'+(pcAwOpen===r.k?' sel':'')+'" onclick="pcAwToggle(\''+esc(r.k).replace(/'/g,'')+'\')"><span>'+esc(noEmo(r.t))+'</span>'+(n>1?'<b>×'+n+'</b>':'<em>'+(r.items[0].y||'')+'</em>')+'</div>'; };
+  const col = (t, L) => { const f = L.filter(r => r.items.length); return f.length ? '<div><div class="aw-sh">'+t+'</div>'+f.map(row).join('')+'</div>' : ''; };
+  const hon = col('Honors', HON), mil = col('Milestones', MIL);
+  if(hon || mil) h += '<div class="aw-led">'+(hon||'<div></div>')+(mil||'<div></div>')+'</div>';
+  const all = G3.concat(HON, MIL), open = all.find(g => g.k.replace(/'/g,'') === pcAwOpen && g.items.length);
+  if(open) h += '<div class="aw-pop"><div class="aw-sh">'+esc(noEmo(open.many||open.t))+'<span onclick="pcAwToggle(null)">Close</span></div>'+open.items.slice().sort((a,b) => (b.y||-1)-(a.y||-1)).map(x => '<div class="aw-row"><span>'+(x.y||'')+'</span><em style="border:none;color:var(--chalk)">'+esc(noEmo(x.d||''))+'</em></div>').join('')+'</div>';
+  else if(!hon && !mil && !nR && !G3.some(g => g.items.length)) h += '<div class="sub" style="font-size:10px;margin-top:4px">No awards yet</div>';
+  return h;
+}
 function awardsModalHTML(){
   const A = G.awards && G.awards[G.awardsShow]; if(!A) return '<p class="sub">No awards yet.</p>';
   const row = (k, a) => a ? '<tr'+(a.teamIdx===G.userTeam?' style="background:rgba(255,212,71,.08)"':'')+'><td><b>'+AWARD_NAME[k]+'</b></td><td>'+(a.id?'<span class="pname" onclick="openModal(\'player\','+a.id+')">'+esc(a.name)+'</span>':esc(a.name))+' <span class="sub">'+(a.pos||'')+' · '+esc(a.team)+'</span></td><td class="sub">'+esc(a.line)+'</td></tr>' : '';
@@ -7264,7 +7307,7 @@ function hofVote(){
     else b.tries++;
   });
   G.hofBallot = G.hofBallot.filter(b => !inducted.includes(b) && b.tries < 6);
-  if(inducted.length){ G.hofShow = G.year; inducted.forEach(b => { const hit = findPlayer(b.id); if(hit) hit.p.hof = true; }); }
+  if(inducted.length){ G.hofShow = G.year; inducted.forEach(b => { const hit = findPlayer(b.id); if(hit){ hit.p.hof = true; hit.p.hofYear = G.year; } }); }
   return inducted;
 }
 function hofCareer(b, full){ const c = Object.assign(blankStats(), b.cst||{}), ks = (KS[b.pos]||KS.WR).filter(k => k[0] !== 'gp'), v = k => k === 'puy' ? (c.pu ? Math.round((c.puy||0)/c.pu*10)/10 : 0) : (c[k]||0); return (full ? ks : ks.slice(0, 4)).map(k => v(k[0]).toLocaleString()+' '+k[1]).join(' · '); }
@@ -9590,12 +9633,7 @@ function profileHTML(pid, closeLabel){
       (p.draftInfo ? chip('Drafted', p.draftInfo.year+' R'+p.draftInfo.round+' #'+p.draftInfo.pick) : chip('Drafted', 'Undrafted')) + chip('Natural', p.natPos||p.pos) + chip('Discipline', dc) +
       (hb ? chip('Build', (hb>0?'+':'')+hb+' '+(hb>0?'edge':'')) : '') + (p.traits||[]).map(x => chip('Trait', esc(x))).join('') + (disc<1 ? chip('Hometown discount', Math.round((1-disc)*100)+'%') : '') +
       (top ? chip('Plays like', esc(top.q.name.split(' ').pop())+' '+top.pct+'%') : '') + '</div>';
-    const aw = noEmo(awardBadgesHTML(p)).replace(/<[^>]+>/g,'|').split('|').map(x => x.trim()).filter(x => x && x !== '·');
-    const byY = {}; (p.awards||[]).forEach(x => { const m = /^(\d{4})\s+(.*)$/.exec(String(x)); const y = m ? m[1] : 'Other'; (byY[y] = byY[y] || []).push(m ? m[2] : String(x)); });
-    const extra = []; if(p.rings) extra.push(p.rings+' ring'+(p.rings>1?'s':'')); if(p.hof) extra.push('Hall of Fame');
-    const yrs = Object.keys(byY).sort((a,b) => b.localeCompare(a));
-    bio += '<div class="pc-h" style="margin-top:6px">Awards</div>' + (extra.length ? '<div class="pc-chips aw">'+extra.map(x => '<span>'+esc(x)+'</span>').join('')+'</div>' : '') +
-      (yrs.length ? '<div class="aw-yrs">'+yrs.map(y => '<div class="aw-yr"><b>'+y+'</b><ul>'+byY[y].map(x => '<li>'+esc(noEmo(x))+'</li>').join('')+'</ul></div>').join('')+'</div>' : (extra.length ? '' : '<div class="pc-chips aw"><span class="sub" style="border:none">None yet</span></div>'));
+    bio += '<div class="pc-h" style="margin-top:6px">Awards</div>' + awardCaseHTML(p);
     R += '<div class="pc-body" style="grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr">' +
       pcBox(G.year+' season', (st.gp||0)+' games', tiles) + pcBox('Skills', 'now / potential', sk) +
       pcBox('Last 5 games', '', last, 'flex') + pcBox('Bio', '', '<div class="pc-scroll">'+bio+'</div>', 'flex') + '</div>';
@@ -14274,7 +14312,7 @@ function pmGoalsSettle(){
   g.settled = true; g.results = []; let tp = 0, mor = 0, fan = 0;
   g.picks.forEach(x => { const pr = pmGoalProg(x, me), T = PM_TIER[x.tier]; let mul = 1;
     if(x.slot === 'team' && G.pmOrigin && G.pmOrigin.goal === 'rings') mul = 1.5;
-    if(pr.done){ tp += Math.round(T.tp*mul); mor += T.mor; fan += T.fan; if(x.tier === 'bold'){ pmBank(me, 1, 'Bold goal met: '+x.label); if(G.pmOrigin && G.pmOrigin.goal === 'paid') G.pmLev = (G.pmLev||0) + 5; } }
+    if(pr.done){ tp += Math.round(T.tp*mul); mor += T.mor; fan += T.fan; if(x.tier === 'bold'){ pmBank(me, 1, 'Bold goal met: '+x.label); (me.boldMet = me.boldMet || []).push({y:g.year, t:x.label}); if(G.pmOrigin && G.pmOrigin.goal === 'paid') G.pmLev = (G.pmLev||0) + 5; } }
     else if(x.tier === 'bold') mor -= 3;
     g.results.push({label:x.label, tier:x.tier, done:pr.done}); });
   G.trainPts = (G.trainPts||0) + tp; me.rel = me.rel || {coach:50, coaches:{}}; me.rel.coach = clamp((me.rel.coach||50) + mor, 0, 100); G.fanApproval = clamp((G.fanApproval||50) + fan, 0, 100);
