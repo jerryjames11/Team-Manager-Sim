@@ -4959,7 +4959,7 @@ function advanceToTag(){
   }
   G.teams.forEach(t => {
     t.roster.forEach(p => develop(p, t));
-    const retiring = t.roster.filter(p => (p.age >= 33 && Math.random() < (p.age-32)*.25) || (p.rating <= 54 && Math.random() < .4));
+    const retiring = t.roster.filter(p => !(G.mode === 'player' && p.id === G.playerId) && ((p.age >= 33 && Math.random() < (p.age-32)*.25) || (p.rating <= 54 && Math.random() < .4)));
     if(G.mode === 'owner' && t.idx === G.userTeam && retiring.length){
       if(!G.recentRetirees) G.recentRetirees = [];
       retiring.forEach(p => G.recentRetirees.push(Object.assign({}, p, { joinYear: joinYear(p), retiredYear: G.year })));
@@ -14686,6 +14686,51 @@ function playerHandleOffseason(){
   G.playerRetireDecision = false;
   advanceToTag();
 }
+function pmRescueFind(){
+  const id = G.playerId;
+  return (G.hallOfFame||[]).find(x => x.id === id) || (G.hofBallot||[]).find(x => x.id === id) || null;
+}
+function pmRescueName(){
+  const R = G.records; let nm = null;
+  if(R) ['game','season','career'].forEach(sc => Object.values(R[sc]||{}).forEach(e => { const L = Array.isArray(e) ? e : [e]; L.forEach(x => { if(x && x.id === G.playerId && x.name) nm = x.name; }); }));
+  return nm;
+}
+function pmRescueHTML(){
+  const b = pmRescueFind();
+  let s = '<div class="fit-page"><div class="pc-g flex" style="flex:1"><div class="pc-h">Your player went missing</div>' +
+    '<p class="sub" style="margin:4px 0 8px">A league retirement roll removed your player after you chose Keep Playing. That bug is fixed. Restore him below.</p>';
+  if(b){
+    s += '<p style="margin:0 0 6px"><b style="color:var(--gold)">'+esc(b.name)+'</b> · '+esc(b.spot||b.pos)+' · peak '+(b.peak||'')+' OVR · '+(b.rings||0)+' ring'+(b.rings===1?'':'s')+' · '+(b.awards||[]).length+' award'+((b.awards||[]).length===1?'':'s')+'</p>' +
+      '<p class="sub" style="margin-bottom:10px">Brings back name, awards, rings and career stats. Rating and skills are estimated. Game logs and season log can\'t be recovered.</p>' +
+      '<div><button class="btn primary" onclick="pmRescue()">Restore My Player</button></div>';
+  } else {
+    const nm = pmRescueName();
+    s += '<p class="sub" style="margin-bottom:8px">No saved record of your career was found. Pick your position to rebuild '+(nm ? esc(nm) : 'your player')+'. Career history can\'t be recovered.</p>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap">'+['QB','RB','WR','TE','OL','DL','LB','CB','S'].map(x => '<button class="btn" onclick="pmRescue(\''+x+'\')">'+x+'</button>').join('')+'</div>';
+  }
+  return s + '</div></div>';
+}
+function pmRescue(posPick){
+  if(mePlayer()) return;
+  const b = pmRescueFind(), t = G.teams[G.userTeam != null ? G.userTeam : (b && b.teamIdx != null ? b.teamIdx : 0)];
+  const dy = G.pmDraftYear || (b && b.seasons ? G.year - b.seasons : G.year - 10);
+  const age = clamp(22 + (G.year - dy), 22, 45);
+  const pos = b ? b.pos : posPick, peak = b ? (b.peak || 80) : 75;
+  const rating = clamp(Math.round(peak - Math.max(0, age - 30) * 2), 58, 99);
+  const p = makePlayer(pos, rating, age, 1, b ? b.spot : undefined);
+  p.id = G.playerId; p.name = (b && b.name) || pmRescueName() || p.name;
+  if(b){ p.awards = (b.awards||[]).slice(); p.rings = b.rings || 0; p.cst = Object.assign(blankStats(), b.cst || {}); p.peak = b.peak; }
+  const earn = (G.playerEarnings||[]).slice(-1)[0];
+  if(earn && earn.salary) p.salary = earn.salary;
+  p.years = 1; p.contract = { base:[p.salary], bonusProration:0, bonusYearsLeft:0, totalBonus:0 };
+  p.dressed = true;
+  try { ensureSkills(p); } catch(e){}
+  if(b){ G.hofBallot = (G.hofBallot||[]).filter(x => x.id !== p.id); G.hallOfFame = (G.hallOfFame||[]).filter(x => x.id !== p.id); }
+  logEv(p, 'move', 'Restored after a retirement bug. Back with '+t.city+' for one more year', 0);
+  t.roster.push(p); G.userTeam = t.idx;
+  G.playerRetireDecision = false;
+  save(); render();
+}
 function retirePlayer(){
   const myP = mePlayer();
   if(myP) G.playerCareerSnapshot = { name: myP.name, pos: myP.spot, finalRating: myP.rating, finalAge: myP.age };
@@ -14805,7 +14850,8 @@ function playerDashboardHTML(){
       s += '<div class="panel" style="text-align:center"><button class="btn primary" onclick="playerAdvance()">Let Another Day Pass →</button></div>';
       return s;
     }
-    return '<div class="panel"><p class="sub">Between teams right now — check back after the next Advance.</p></div>' +
+    if(G.playerId != null && !G.playerFreeAgent && !G.playerRetired) return pmRescueHTML();
+    return '<div class="panel"><p class="sub">Between teams right now. Check back after the next Advance.</p></div>' +
       '<div class="panel" style="text-align:center"><button class="btn primary" onclick="playerAdvance()">Advance →</button></div>';
   }
   const t = G.teams[G.userTeam];
