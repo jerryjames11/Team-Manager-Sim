@@ -1114,7 +1114,7 @@ table.tbl.lt-tbl td,table.tbl.lt-tbl th{padding:3px 4px}
 .pc-tbl.tt{font-size:10px}.pc-tbl.tt td,.pc-tbl.tt th{padding:2px 2.5px!important}
 .aw-case{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:3px}.aw-tro{position:relative;border:1px solid rgba(255,212,71,.45);border-radius:7px;padding:6px 4px 5px;text-align:center;background:linear-gradient(180deg,rgba(255,212,71,.08),rgba(255,212,71,.02));cursor:pointer}.aw-tro.off{opacity:.35;cursor:default;border-color:var(--line)}.aw-tro.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}.aw-tro svg{width:18px;height:18px;fill:none;stroke:var(--gold);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;margin:0 auto 2px}.aw-tro b{display:block;font:700 12px Oswald,Inter,sans-serif;color:var(--chalk)}.aw-tro i{display:block;font-style:normal;font-size:8.5px;white-space:nowrap;letter-spacing:-.02em;line-height:1.25;color:var(--muted)}.aw-tro .n{position:absolute;top:3px;right:4px;background:var(--gold);color:#1a140c;font:800 9px Inter,sans-serif;border-radius:7px;padding:0 4px}.aw-led{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:6px;padding-right:6px}.aw-case{padding-right:6px}.aw-pop{margin-right:6px}.aw-sh{font:700 9px Oswald,Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:1px;display:flex;justify-content:space-between}.aw-sh span{color:var(--gold);cursor:pointer;letter-spacing:.05em}.aw-row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.aw-row>*{flex:0 0 auto}.aw-row>span:first-child{flex:1 1 auto}.aw-row{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:10.5px;padding:2px 0;border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer}.aw-row.sel span{color:var(--gold)}.aw-row b{color:var(--gold);font-weight:800}.aw-row em{font-style:normal;font-size:9.5px;color:var(--gold);border:1px solid rgba(255,212,71,.5);border-radius:8px;padding:0 5px}.aw-pop{margin-top:6px;border:1px solid rgba(255,212,71,.35);border-radius:7px;padding:5px 7px}
 .aw-yrs{display:flex;flex-direction:column;gap:4px;margin-top:3px}.aw-yr{display:grid;grid-template-columns:38px 1fr;gap:6px;font-size:10.5px}.aw-yr b{color:var(--gold);font-family:Oswald,Inter,sans-serif}.aw-yr ul{margin:0;padding:0;list-style:none}.aw-yr li{padding:1px 0;border-bottom:1px solid rgba(255,255,255,.06)}
-.hof-t td{vertical-align:top;font-size:11px}.hof-r{cursor:pointer}.hof-r:hover{background:rgba(255,255,255,.04)}.hof-r.mine{background:rgba(255,212,71,.08)}
+.hof-t td{vertical-align:top;font-size:11px}.hof-th{cursor:pointer;white-space:nowrap;user-select:none}.hof-th.on{color:var(--gold)}.hof-r{cursor:pointer}.hof-r:hover{background:rgba(255,255,255,.04)}.hof-r.mine{background:rgba(255,212,71,.08)}
 .life-yr{margin-bottom:6px}.life-yh{display:flex;justify-content:space-between;font-family:Oswald,Inter,sans-serif;color:var(--gold);font-size:12px;border-bottom:1px solid rgba(255,212,71,.3);margin-bottom:2px}
 .save-badge{align-items:center;margin-left:6px;padding:1px 6px;border-radius:5px;background:#E25555;color:#fff;font:800 9px Inter,sans-serif;letter-spacing:.08em}
 .pm-camp-r{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}.pm-ctr{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:4px 0 8px;font-size:11px}.pm-ctr b{min-width:54px;text-align:center}
@@ -7317,20 +7317,25 @@ function hofVote(){
 function hofCareer(b, full){ const c = Object.assign(blankStats(), b.cst||{}), ks = (KS[b.pos]||KS.WR).filter(k => k[0] !== 'gp'), v = k => k === 'puy' ? (c.pu ? Math.round((c.puy||0)/c.pu*10)/10 : 0) : (c[k]||0); return (full ? ks : ks.slice(0, 4)).map(k => v(k[0]).toLocaleString()+' '+k[1]).join(' · '); }
 function hofHonors(b){ const a = b.awards||[], c = k => a.filter(x => x.endsWith(k)).length, gb = a.filter(x => x.includes('Game ball')).length;
   return [c('MVP')?c('MVP')+'× MVP':'', c('Player of the Year')?c('Player of the Year')+'× POY':'', c('All-Pro')?c('All-Pro')+'× All-Pro':'', c('Rookie of the Year')?'ROY':'', b.rings?b.rings+'× champ':'', gb?gb+' game ball'+(gb>1?'s':''):''].filter(Boolean).join(' · ') || 'no major awards'; }
+let hofSort = { in:{k:'year', d:-1}, bal:{k:'score', d:-1} };
+function hofSortBy(t, k){ const S = hofSort[t]; if(S.k === k) S.d = -S.d; else { S.k = k; S.d = (k === 'name' || k === 'pos' || k === 'team') ? 1 : -1; } render(); }
+function hofVal(b, k){ return k === 'year' ? (b.year||0) : k === 'status' ? (b.eligible||0)*10 - (b.tries||0) : k === 'name' ? String(b.name||'') : k === 'pos' ? String(b.spot||b.pos||'') : k === 'team' ? String(b.team||'') : k === 'seasons' ? (b.seasons||0) : k === 'gp' ? ((b.cst||{}).gp||0) : k === 'peak' ? (b.peak||0) : (b.score||0); }
+function hofSorted(L, t){ const S = hofSort[t]; return L.slice().sort((a,b) => { const x = hofVal(a, S.k), y = hofVal(b, S.k); const c = typeof x === 'string' ? x.localeCompare(y) : x - y; return c * S.d || (b.score - a.score); }); }
 function hofRow(b, kind){
   const bar = 75 - (b.tries||0)*4, gp = (b.cst||{}).gp || 0, sc = '<b style="color:'+(b.score >= bar ? 'var(--green)' : b.score >= bar - 10 ? 'var(--gold)' : 'var(--muted)')+'">'+b.score+'</b><span class="sub"> / '+bar+'</span>';
   const id = 'hof'+kind+b.id;
   const first = kind === 'in' ? '<td>'+b.year+(b.firstBallot?' <span class="tag w">1st</span>':'')+'</td>' : '<td class="sub">'+(b.eligible > G.year ? 'elig '+b.eligible : 'yr '+((b.tries||0)+1))+'</td>';
-  return '<tr class="hof-r'+(b.teamIdx===G.userTeam?' mine':'')+'" onclick="const r=document.getElementById(\''+id+'\');if(r)r.style.display=r.style.display===\'none\'?\'\':\'none\'">'+first+'<td><b>'+esc(b.name)+'</b><div class="sub">'+PL(b)+' · '+esc(b.team)+'</div></td><td class="sub">'+(b.seasons ? b.seasons+' yrs · ' : '')+gp+' g · peak '+b.peak+'</td><td>'+hofCareer(b)+'</td><td class="sub">'+hofHonors(b)+'</td><td style="white-space:nowrap">'+sc+'</td></tr>' +
-    '<tr id="'+id+'" style="display:none" class="hof-x"><td></td><td colspan="5"><div class="sub" style="font-size:10.5px">Career: '+hofCareer(b, true)+'</div><div class="sub" style="font-size:10.5px;margin-top:2px">Awards: '+((b.awards||[]).length ? esc((b.awards||[]).map(x => noEmo(x)).join(' · ')) : 'none')+'</div></td></tr>';
+  return '<tr class="hof-r'+(b.teamIdx===G.userTeam?' mine':'')+'" onclick="const r=document.getElementById(\''+id+'\');if(r)r.style.display=r.style.display===\'none\'?\'\':\'none\'">'+first+'<td><b>'+esc(b.name)+'</b></td><td>'+PL(b)+'</td><td>'+esc(b.team)+'</td><td>'+(b.seasons||'-')+'</td><td>'+gp+'</td><td>'+b.peak+'</td><td>'+hofCareer(b)+'</td><td style="white-space:nowrap">'+sc+'</td></tr>' +
+    '<tr id="'+id+'" style="display:none" class="hof-x"><td></td><td colspan="8"><div class="sub" style="font-size:10.5px">Honors: '+hofHonors(b)+'</div><div class="sub" style="font-size:10.5px;margin-top:2px">Career: '+hofCareer(b, true)+'</div><div class="sub" style="font-size:10.5px;margin-top:2px">Awards: '+((b.awards||[]).length ? esc((b.awards||[]).map(x => noEmo(x)).join(' · ')) : 'none')+'</div></td></tr>';
 }
 function hofHTML(){
-  const list = (G.hallOfFame||[]).slice().sort((a,b) => (b.year - a.year) || (b.score - a.score));
-  let s = '<div class="panel" style="margin-bottom:10px"><div class="hd disp">League Hall of Fame</div><p class="sub">Retired players become eligible two years later. Score weighs career stats, MVPs, All-Pros, titles and peak level. The bar starts at 75 and drops 4 for each year on the ballot (max 6 tries). Tap a row for the full career.</p></div>';
-  const head = k => '<tr><th>'+(k === 'in' ? 'Class' : 'Status')+'</th><th>Player</th><th>Career</th><th>Key stats</th><th>Honors</th><th>Score / bar</th></tr>';
+  const list = hofSorted(G.hallOfFame||[], 'in');
+  let s = '<div class="panel" style="margin-bottom:10px"><div class="hd disp">League Hall of Fame</div><p class="sub">Retired players become eligible two years later. Score weighs career stats, MVPs, All-Pros, titles and peak level. The bar starts at 75 and drops 4 for each year on the ballot (max 6 tries). Tap a header to sort. Tap a row for the full career.</p></div>';
+  const head = t => { const S = hofSort[t], th = (k, l) => '<th class="hof-th'+(S.k===k?' on':'')+'" onclick="hofSortBy(\''+t+'\',\''+k+'\')">'+l+(S.k===k ? (S.d>0?' ▲':' ▼') : '')+'</th>';
+    return '<tr>'+th(t === 'in' ? 'year' : 'status', t === 'in' ? 'Class' : 'Status')+th('name','Player')+th('pos','Pos')+th('team','Team')+th('seasons','Yrs')+th('gp','G')+th('peak','Peak')+'<th>Key stats</th>'+th('score','Score / bar')+'</tr>'; };
   if(!list.length) s += '<div class="panel"><p class="sub">No one enshrined yet.</p></div>';
   else s += '<div class="panel"><table class="tbl hof-t">'+head('in')+list.map(b => hofRow(b, 'in')).join('')+'</table></div>';
-  const ballot = (G.hofBallot||[]).filter(b => b.eligible <= G.year + 2).sort((a,b) => b.score - a.score).slice(0, 12);
+  const ballot = hofSorted((G.hofBallot||[]).filter(b => b.eligible <= G.year + 2).sort((a,b) => b.score - a.score).slice(0, 12), 'bal');
   if(ballot.length) s += '<div class="panel" style="margin-top:10px"><div class="hd disp" style="font-size:14px">On the ballot</div><table class="tbl hof-t">'+head('bal')+ballot.map(b => hofRow(b, 'bal')).join('')+'</table></div>';
   return s;
 }
@@ -14775,20 +14780,38 @@ function retirePlayer(){
   G.playerRetireDecision = false;
   save(); render();
 }
-function pmRetGo(st){ if(!G.pmRet) return; G.pmRet.stage = st; if(st === 'hof' && !G.pmRet.votes.length) pmRetVote(); save(); render(); }
+function pmRetGo(st){ if(!G.pmRet) return; G.pmRet.stage = st; if(st === 'final' && G.pmRet.classes) pmRetApply(9999); if(st === 'hof' && !G.pmRet.votes.length) pmRetVote(); save(); render(); }
 function pmRetVote(){
-  const R = G.pmRet, b = R.p, sc = R.score;
-  if(sc < 45){ R.votes = []; R.noBallot = true; return; }
-  for(let tries = 0; tries < 6; tries++){
-    const y = R.year + 2 + tries, bar = 75 - tries*4;
-    const ahead = (G.hofBallot||[]).filter(x => x.score > sc && x.eligible <= y && x.score >= 75 - (x.tries||0)*4).length;
-    const pct = Math.max(5, Math.min(99, Math.round(80 * sc / bar + (Math.random()*6 - 3))));
-    const inn = sc >= bar && ahead < 5;
-    R.votes.push({ y, bar, pct: inn ? Math.max(80, pct) : Math.min(79, pct), inn, first: inn && tries === 0 });
-    if(inn){ R.hofYear = y; break; }
+  const R = G.pmRet, sc = R.score; R.classes = []; R.votes = [];
+  if(sc < 45) R.noBallot = true;
+  const sim = (G.hofBallot||[]).map(b => ({id:b.id, name:b.name, spot:b.spot||b.pos, team:b.team, score:b.score, eligible:b.eligible, tries:b.tries||0}));
+  const me = R.noBallot ? null : {id:R.p.id, me:true, score:sc, eligible:R.year+2, tries:0};
+  if(me) sim.push(me);
+  const lastY = R.year + 2 + 5;
+  for(let y = R.year + 1; y <= lastY; y++){
+    const due = sim.filter(b => !b.out && b.eligible <= y).sort((a,b) => b.score - a.score), inn = [], fail = [];
+    due.forEach(b => { const bar = 75 - b.tries*4; if(b.score >= bar && inn.length < 5){ inn.push(b); b.out = true; b.first = b.tries === 0; } else { fail.push(b); b.tries++; if(b.tries >= 6) b.out = true; } });
+    R.classes.push({ y, inn: inn.filter(b => !b.me).map(b => ({id:b.id, name:b.name, spot:b.spot, team:b.team, first:b.first})), fail: fail.filter(b => !b.me).map(b => b.id) });
+    if(me && me.eligible <= y && (inn.includes(me) || fail.includes(me))){
+      const bar = 75 - (inn.includes(me) ? me.tries : me.tries - 1)*4, pct = Math.max(5, Math.min(99, Math.round(80 * sc / bar + (Math.random()*6 - 3))));
+      const won = inn.includes(me), bumped = !won && sc >= bar;
+      R.votes.push({ y, bar, pct: won ? Math.max(80, pct) : Math.min(79, pct), inn: won, first: won && me.first, bumped });
+      if(won || me.out) break;
+    }
+    if(!me && y >= R.year + 2) break;
   }
+  R.applied = R.year;
+}
+function pmRetApply(uptoY){
+  const R = G.pmRet; if(!R.classes) return; G.hallOfFame = G.hallOfFame || [];
+  R.classes.filter(c => c.y > (R.applied||0) && c.y <= uptoY).forEach(c => {
+    c.fail.forEach(id => { const b = (G.hofBallot||[]).find(x => x.id === id); if(b) b.tries = (b.tries||0) + 1; });
+    c.inn.forEach(x => { const b = (G.hofBallot||[]).find(z => z.id === x.id); if(!b) return; b.year = c.y; b.firstBallot = x.first; if(!G.hallOfFame.some(z => z.id === b.id)) G.hallOfFame.push(b); });
+    G.hofBallot = (G.hofBallot||[]).filter(b => !c.inn.some(x => x.id === b.id) && (b.tries||0) < 6);
+    R.applied = c.y; });
 }
 function pmRetNext(){ const R = G.pmRet; if(!R) return; R.shown++; const v = R.votes[R.shown-1];
+  if(v) pmRetApply(v.y);
   if(v && v.inn){ R.done = true; const b = R.p; G.hallOfFame = G.hallOfFame || [];
     if(!G.hallOfFame.some(x => x.id === b.id)) G.hallOfFame.push({ id:b.id, name:b.name, pos:b.pos, spot:b.spot, team:R.team, teamIdx:G.userTeam, score:R.score, retired:R.year, eligible:R.year+2, tries:R.shown-1, year:v.y, firstBallot:v.first, awards:(b.awards||[]).slice(), rings:b.rings||0, peak:b.peak, cst:Object.assign({}, b.cst), seasons:(b.seasonLog||[]).length });
     b.hof = true; b.hofYear = v.y; }
@@ -14828,7 +14851,9 @@ function pmRetHTML(){
     else {
       const shown = R.votes.slice(0, R.shown);
       inner = '<p class="sub" style="margin-bottom:6px">Eligible in '+(R.year+2)+', two years after retiring. Career score <b style="color:var(--chalk)">'+R.score+'</b>. Bar starts at 75 and drops 4 each year. 80% of the vote gets you in. Up to 6 tries.</p>' +
-        shown.map((v, i) => '<div class="aw-row" style="cursor:default;font-size:12px;padding:4px 0"><span>'+v.y+' vote · try '+(i+1)+'</span><span style="flex:0 0 auto"><b style="color:'+(v.inn?'var(--green)':'var(--muted)')+'">'+v.pct+'%</b> <span class="sub">score '+R.score+' / bar '+v.bar+'</span></span><b style="color:'+(v.inn?'var(--gold)':'var(--muted)')+'">'+(v.inn?(v.first?'First ballot!':'Inducted'):'Not this year')+'</b></div>').join('');
+        shown.map((v, i) => { const prevY = i ? shown[i-1].y : R.year, cls = (R.classes||[]).filter(c => c.y > prevY && c.y <= v.y && c.inn.length);
+          return '<div class="aw-row" style="cursor:default;font-size:12px;padding:4px 0"><span>'+v.y+' vote · try '+(i+1)+'</span><span style="flex:0 0 auto"><b style="color:'+(v.inn?'var(--green)':'var(--muted)')+'">'+v.pct+'%</b> <span class="sub">score '+R.score+' / bar '+v.bar+'</span></span><b style="color:'+(v.inn?'var(--gold)':'var(--muted)')+'">'+(v.inn?(v.first?'First ballot!':'Inducted'):v.bumped?'Class full':'Not this year')+'</b></div>' +
+            cls.map(c => '<div class="sub" style="font-size:10.5px;padding:2px 0 4px">Class of '+c.y+(c.y === v.y && v.inn ? ': you, plus ' : ': ')+c.inn.map(x => esc(x.name)+' ('+esc(x.spot)+(x.first?', 1st ballot':'')+')').join(', ')+'</div>').join(''); }).join('');
       const last = shown[shown.length-1];
       if(last && last.inn) inner += '<div style="text-align:center;margin-top:10px"><div class="disp" style="font-size:22px;color:var(--gold)">Hall of Fame · Class of '+last.y+'</div></div>';
       else if(R.done) inner += '<p class="sub" style="margin-top:8px">Off the ballot after 6 tries.</p>';
