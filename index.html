@@ -238,6 +238,18 @@ table.tbl.cp-tbl td,table.tbl.cp-tbl th{padding:2px 4px}
 #app:has(.fit-page) > *, #app :has(.fit-page) > *{flex-shrink:0}
 #app .fit-page{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
 .fit-page > *{flex-shrink:0}
+.cl-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cl-card{border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;background:rgba(0,0,0,.15)}.cl-card.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset;background:rgba(255,212,71,.07)}.cl-card b.t{display:block;font:700 14px Oswald,Inter,sans-serif;margin-bottom:3px}
+.cl-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:11px}.cl-row .up,.cl-card .up,.cl-tbl .up,.cl-row b.up{color:var(--green)}.cl-row .dn,.cl-card .dn,.cl-tbl .dn{color:var(--red)}
+.cl-page{gap:5px}.cl-top{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 10px}.cl-ttl{font:700 14px Oswald,Inter,sans-serif;color:var(--gold);letter-spacing:.04em;text-transform:uppercase}.cl-ttl small{display:block;font:500 10px Inter,sans-serif;color:var(--muted);text-transform:none;letter-spacing:0}.cl-tabs{margin-left:auto;display:flex;gap:4px}
+.cl-strip{display:flex;align-items:center;gap:5px;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:3px 8px}
+.cl-main{flex:1 1 auto !important;min-height:0;display:grid;gap:5px}.cl-col{display:flex;flex-direction:column;gap:5px;min-height:0}.cl-two{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.cl-box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 8px;min-height:0;overflow:hidden;display:flex;flex-direction:column}.cl-box.flex{flex:1}.cl-scroll{flex:1;min-height:0;overflow:auto}
+.cl-h{font:700 10.5px Oswald,Inter,sans-serif;letter-spacing:.12em;color:var(--gold);text-transform:uppercase;display:flex;justify-content:space-between;gap:8px;margin-bottom:2px}.cl-h em{font:500 9px Inter,sans-serif;color:var(--muted);letter-spacing:0;text-transform:none;font-style:normal}
+.cl-tbl td,.cl-tbl th{padding:2px 3px !important;font-size:10.5px;white-space:nowrap}.cl-o{font:700 13px Oswald,Inter,sans-serif;color:var(--gold)}.cl-sel{background:rgba(0,0,0,.3);color:var(--chalk);border:1px solid var(--line);border-radius:5px;font-size:10px;padding:1px 2px;max-width:120px}
+.cl-big{font:700 24px Oswald,Inter,sans-serif;color:var(--gold)}.cl-meter{height:9px;border-radius:5px;background:linear-gradient(90deg,var(--red),#F2A24A,var(--green));position:relative;margin:5px 0}.cl-meter b{position:absolute;top:-3px;width:3px;height:15px;background:#fff;border-radius:2px}
+.cl-skill{display:grid;grid-template-columns:110px 130px 40px 1fr auto;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:11px}.cl-pips{display:flex;gap:2px}.cl-pips i{width:10px;height:10px;border-radius:2px;background:rgba(255,255,255,.12)}.cl-pips i.f{background:var(--gold)}
+.cl-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.cl-tiles div{border:1px solid var(--line);border-radius:8px;padding:5px}.cl-tiles b{display:block;font:700 20px Oswald,Inter,sans-serif}
+
 .tg-page{gap:5px}.tg-top{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px 10px}
 .tg-ttl{font:700 15px Oswald,Inter,sans-serif;color:var(--gold);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}.tg-ttl small{display:block;font:500 10px Inter,sans-serif;color:var(--muted);letter-spacing:0;text-transform:none}
 .tg-i{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;border:1px solid var(--gold);font:700 10px Inter,sans-serif;text-transform:none;cursor:pointer;vertical-align:2px;margin-left:4px}
@@ -2309,7 +2321,7 @@ function currentCoach(role, pos){
   return role === 'POS' ? (G.staff.pos[pos] || null) : (G.staff[role] || null);
 }
 function hireCoach(candidateId, role, pos){
-  if(isCoord()){ alert('The head coach hires the staff.'); return; }
+  if(isStaffJob()){ alert('The head coach hires the staff.'); return; }
   const i = G.coachPool.findIndex(c => c.id === candidateId);
   if(i < 0) return;
   const cand = G.coachPool[i];
@@ -2321,7 +2333,7 @@ function hireCoach(candidateId, role, pos){
   save(); closeModal();
 }
 function fireCoach(role, pos){
-  if(isCoord()){ alert('The head coach decides who stays on staff.'); return; }
+  if(isStaffJob()){ alert('The head coach decides who stays on staff.'); return; }
   if(role === 'POS') G.staff.pos[pos] = null; else G.staff[role] = null;
   save(); render();
 }
@@ -2346,8 +2358,8 @@ function autoManageStaff(){
   ['OC','DC','STC'].forEach(role => fillSlot(role));
   COACH_POS.forEach(pos => fillSlot('POS', pos));
 }
-function ocBoost(){ const c = G.staff && G.staff.OC; return (c ? (c.rating - 70) / 9 : 0) + hcBoost(); }
-function dcBoost(){ const c = G.staff && G.staff.DC; return (c ? (c.rating - 70) / 9 : 0) + hcBoost(); }
+function ocBoost(){ const c = G.staff && G.staff.OC; return (c ? (c.rating - 70) / 9 : 0) + hcBoost() + ccTrustBoost() + ccCoordBoost('off'); }
+function dcBoost(){ const c = G.staff && G.staff.DC; return (c ? (c.rating - 70) / 9 : 0) + hcBoost() + ccTrustBoost() + ccCoordBoost('def'); }
 function stcBoost(){ const c = G.staff && G.staff.STC; return c ? (c.rating - 70) / 9 : 0; }
 function posCoachOf(pos){ return (G.staff && G.staff.pos && G.staff.pos[pos]) || null; }
 /* ---------- player bio, event log, profiles ---------- */
@@ -2690,6 +2702,7 @@ function newCareer(teamIdx, mode){
   try { leagueBackstory(); } catch(e){ console.error('backstory', e); }
   ensureFADepth();
   // career opens in the franchise-tag window: expiring deals are still on rosters
+  if(G.mode === 'coachgm' && ccSetup.done){ try { ccInitCareer(); } catch(e){ console.error('ccInit', e); } }
   hubTab = 'schedule'; faFilter = 'ALL';
   dedupeNames();
   save(); render();
@@ -4063,7 +4076,7 @@ function effRating(p, slotSpot, scheme){
   }
   if(scheme && p.scheme !== 'any' && (p.pos==='DL' || p.pos==='LB') && p.scheme !== scheme)
     r -= schemePen(p, scheme);
-  r += hgtBonus(p) + prFilmBonus(p);
+  r += hgtBonus(p) + prFilmBonus(p) + ccWkBonus(p);
   r *= formMult(p);
   return Math.max(45, r);
 }
@@ -4533,6 +4546,7 @@ function finishWeek(userRes, liveBox){
     try { studyTick(1); } catch(e){ console.error('study', e); }
     G.confidence = clamp(G.confidence + (won ? 4 : -4), 0, 100);
     bumpFan(won ? 1 : -1);
+    if(G.mode === 'coachgm' && !G.unemployed) try { ccWeekAfter(won, won ? 4 : -4); } catch(e){ console.error('ccWeek', e); }
   } else if(!G.playerGamePlayed){
     // position isn't individually tracked in the sim (e.g. OL) — fall back to a smaller team-outcome nudge
     G.confidence = clamp(G.confidence + (won ? 2 : -2), 0, 100);
@@ -4629,7 +4643,7 @@ function buildPlayoffs(){
   try { bowlWeek(); } catch(e){ console.error('bowl week', e); }
   const s0 = confSeeds(0), s1 = confSeeds(1);
   const berth = s0.includes(G.userTeam) || s1.includes(G.userTeam);
-  if(berth){ G.career.berths++; if(G.mode !== 'player') G.confidence = clamp(G.confidence + 10, 0, 100); bumpFan(4); }
+  if(berth){ G.career.berths++; if(G.cc) G.cc.berthYear = G.year; if(G.mode !== 'player') G.confidence = clamp(G.confidence + 10, 0, 100); bumpFan(4); }
   else{ if(G.mode !== 'player') G.confidence = clamp(G.confidence - 8, 0, 100); bumpFan(-2); }
   G.playoffs = {
     round: 1, userIn: berth,
@@ -4679,6 +4693,7 @@ function recordPlayoffUserResult(res, liveBox){
   if(G.mode !== 'player'){
     grantTrainPts(won ? (isChamp ? 7 : 5) : (isChamp ? 3 : 2));
     G.confidence = clamp(G.confidence + (won ? 6 : -3), 0, 100);
+    if(G.mode === 'coachgm' && !G.unemployed){ if(won && G.cc && !isStaffJob()) G.cc.poW = (G.cc.poW||0) + 1; try { ccWeekAfter(won, won ? 6 : -3); } catch(e){ console.error('ccWeek', e); } }
   } else if(!G.playerGamePlayed){
     G.confidence = clamp(G.confidence + (won ? 3 : -3), 0, 100);
   }
@@ -5001,6 +5016,7 @@ function seasonEndFanEffects(){
 function advanceToTag(){
   try { rkAutoOptions(false); } catch(e){ console.error('rk options', e); }
   try { if(G.schedule) { aiCoachCarousel(); coordSeasonReview(); } } catch(e){ console.error('carousel', e); }
+  if(G.mode === 'coachgm' && !G.unemployed && G.schedule) try { ccSeasonReview(); } catch(e){ console.error('ccReview', e); }
   // archive the season that just finished — schedule, results, playoffs, and final standings —
   // before anything below resets team records or clears G.schedule/G.results/G.playoffs
   if(!G.seasonHistory) G.seasonHistory = [];
@@ -5153,6 +5169,7 @@ function advanceToTag(){
   G.results = []; G.playoffs = null; G.preResults = []; G.preSchedule = null;
   grantTrainPts(3);
   G.tagUsed = false; G.otaWeek = 0; G.preReport = null;
+  if(G.mode === 'coachgm' && !G.unemployed) try { ccNewSeason(); } catch(e){ console.error('ccNew', e); }
   if(G.mode === 'coachgm' && !G.unemployed){
     ensureStints();
     G.coachYears = (G.coachYears == null ? 5 : G.coachYears) - 1;
@@ -5759,7 +5776,7 @@ function afterPreseasonGame(won, myScore, oppScore, liveBox){
 function playPre(){
   const opp = G.preOpps[G.preWeek-1];
   const home = G.preWeek !== 2;
-  startGame({game: home ? {a:G.userTeam, b:opp} : {a:opp, b:G.userTeam}, preseason:true});
+  startGame({game: home ? {a:G.userTeam, b:opp} : {a:opp, b:G.userTeam}, preseason:true}); if(GM && isPosCoach()) GM.spectate = true;
 }
 function simPre(){
   LINEUP = 'pre';
@@ -5945,7 +5962,7 @@ function startGame(opts){
     render();
     logQ((GM.preseason ? 'PRESEASON — ' : '') + '1st Quarter — ' + tName(openKick) + ' receive the opening kickoff.');
     if(isCoord() && !GM.preseason){ coachSimActive = true; coachSimLastQ = GM.q; logQ('📋 You are the '+G.coordRole+'. You call the '+(coordSide()==='off'?'offense':'defense')+'. The head coach handles the rest.'); }
-    if(GM.spectate){ coachSimActive = true; coachSimLastQ = GM.q; logQ('📺 Watching from the owner\'s box. '+(G.hc?'Coach '+G.hc.name:'Your coach')+' calls the game.'); }
+    if(GM.spectate){ coachSimActive = true; coachSimLastQ = GM.q; logQ(isPosCoach() ? 'On the sideline as '+G.pcRole+' coach. The head coach calls the game. Open Sideline to sub your group.' : '📺 Watching from the owner\'s box. '+(G.hc?'Coach '+G.hc.name:'Your coach')+' calls the game.'); }
     queueKickoff(openKick === home ? away : home, 45);
     updateGameUI();
     if(GM.spectate || (isCoord() && coachSimActive)) coachSimStep();
@@ -6674,7 +6691,7 @@ function ensureLeagueStaff(){
     if(!t.cs) t.cs = {};
     CC_ROLES.forEach(r => {
       if(t.cs[r] && ccGet(t.cs[r])) return;
-      if(t.idx === G.userTeam && (r === 'HC' && G.mode !== 'owner' && !G.coordRole)) return; // you are the head coach
+      if(t.idx === G.userTeam && (r === 'HC' && G.mode !== 'owner' && !G.coordRole && !G.pcRole)) return; // you are the head coach
       const c = ccNew(r); c.team = t.idx; c.years = RI(1, 4); c.since = G.year;
       if(r === 'HC' && t.coachName) c.name = t.coachName;
       t.cs[r] = c.id;
@@ -6810,7 +6827,7 @@ function coordOfferCards(){
 function takeCoordJob(i){
   const o = (G.coordOffers||[])[i]; if(!o) return;
   const employed = !G.unemployed && G.phase !== 'jobs';
-  if(employed && !uiConfirm('Resign as head coach of the '+meT().city+' '+meT().name+' and become '+o.role+' in '+G.teams[o.team].city+'?', () => takeCoordJob(i))) return;
+  if(employed && !G.__ccSilent && !uiConfirm('Resign as head coach of the '+meT().city+' '+meT().name+' and become '+o.role+' in '+G.teams[o.team].city+'?', () => takeCoordJob(i))) return;
   G.jobOffers = [{ team:o.team, w:o.w, l:o.l, ovr:o.ovr, market:G.teams[o.team].market||3, expect:'Contend', years:o.years, patience:o.patience, staffBonus:0, owner: pick(FN)+' '+pick(LN) }];
   if(employed) G.jobReason = 'explore';
   G.__coordTaking = o.role;
@@ -7338,7 +7355,7 @@ function computeSeasonAwards(){
   // Coach of the Year: record plus improvement over last season
   const prev = (G.seasonHistory||[]).slice(-1)[0];
   const coy = G.teams.slice().sort((a,b) => { const imp = t => { const ps = prev && prev.standings ? prev.standings.find(x => x.idx===t.idx) : null; return t.w*1.4 + (ps ? (t.w - ps.w)*1.2 : 0); }; return imp(b) - imp(a); })[0];
-  if(coy){ const you = coy.idx === G.userTeam; const nm = you && G.mode==='coachgm' ? 'You' : you && G.mode==='owner' && G.hc ? G.hc.name : aiCoachName(coy); A.list.coy = { name:nm, team:coy.abbr, teamIdx:coy.idx, line:coy.w+'-'+coy.l, you: you && G.mode==='coachgm' }; if(A.list.coy.you){ if(!G.career.awards) G.career.awards = []; G.career.awards.push(yr+' Coach of the Year'); } }
+  if(coy){ const you = coy.idx === G.userTeam; if(you && G.mode === 'coachgm' && G.cc && !isStaffJob()) G.cc.coy = (G.cc.coy||0) + 1; const nm = you && G.mode==='coachgm' ? 'You' : you && G.mode==='owner' && G.hc ? G.hc.name : aiCoachName(coy); A.list.coy = { name:nm, team:coy.abbr, teamIdx:coy.idx, line:coy.w+'-'+coy.l, you: you && G.mode==='coachgm' }; if(A.list.coy.you){ if(!G.career.awards) G.career.awards = []; G.career.awards.push(yr+' Coach of the Year'); } }
   // All-Pro
   const slot = (pos, x) => (SPOT_GROUP[pos] && SPOTS[SPOT_GROUP[pos]].length>1) ? x.p.spot===pos : pos==='RET' ? ((x.p.st.kry||0)+(x.p.st.pry||0)) > 0 : x.p.pos===pos;
   const score = (pos, x) => { const s = x.p.st;
@@ -7550,6 +7567,7 @@ function hofHTML(){
   if(!list.length) s += '<div class="panel"><p class="sub">No one enshrined yet.</p></div>';
   else s += '<div class="panel"><table class="tbl hof-t">'+head('in')+list.map(b => hofRow(b, 'in')).join('')+'</table></div>';
   const ballot = hofSorted((G.hofBallot||[]).filter(b => b.eligible <= G.year + 2).sort((a,b) => b.score - a.score).slice(0, 12), 'bal');
+  if((G.coachHof||[]).length) s += '<div class="panel" style="margin-top:10px"><div class="hd disp" style="font-size:14px">Coaches</div><table class="tbl hof-t"><tr><th>Class</th><th>Coach</th><th>Record</th><th>Titles</th><th>Score</th></tr>'+G.coachHof.map(c => '<tr><td>'+c.year+(c.first?' <span class="tag w">1st</span>':'')+'</td><td><b>'+esc(c.name)+'</b></td><td>'+c.w+'-'+c.l+'</td><td>'+c.titles+'</td><td>'+c.score+'</td></tr>').join('')+'</table></div>';
   if(ballot.length) s += '<div class="panel" style="margin-top:10px"><div class="hd disp" style="font-size:14px">On the ballot</div><table class="tbl hof-t">'+head('bal')+ballot.map(b => hofRow(b, 'bal')).join('')+'</table></div>';
   return s;
 }
@@ -7696,7 +7714,7 @@ function hcBoost(){ return (G && G.mode==='owner' && G.hc) ? (G.hc.rating - 75) 
 
 /* ---------- changing duties ---------- */
 function setDuty(k, v, quiet){
-  if(isCoord()){ alert('As a coordinator, the head coach and his GM run the front office.'); return; }
+  if(isStaffJob()){ alert('On staff, the head coach and his GM run the front office.'); return; }
   ensureDuties();
   const was = G.duties[k]; if(was === v) return;
   if(G.mode==='coachgm' && (v==='hc' || k==='coachstaff')) return;
@@ -9186,14 +9204,15 @@ function timelineHTML(){
     '</div>';
 }
 /* ---------- global quick-access nav + pages + modal ---------- */
-const PAGE_TITLES = {prospects:'Draft Prospects', roster:'Rosters', depth:'Depth Chart', staff:'Coaching Staff', front:'Front Office', gm:'Scouting', league:'League', life:'Life'};
+const PAGE_TITLES = {coach:'Coach Career', prospects:'Draft Prospects', roster:'Rosters', depth:'Depth Chart', staff:'Coaching Staff', front:'Front Office', gm:'Scouting', league:'League', life:'Life'};
 function pageBodyHTML(v){
   if(v === 'roster') return rosterHTML();
-  if(v === 'depth') return depthHTML();
+  if(v === 'depth') return isPosCoach() ? ccDepthWrap(depthHTML()) : depthHTML();
   if(v === 'staff') return staffHTML();
   if(v === 'front') return careerHTML();
   if(v === 'gm') return gmOfficeHTML();
   if(v === 'life') return lifeHTML();
+  if(v === 'coach') return ccPageHTML();
   if(v === 'league') return leagueHTML();
   if(v === 'prospects') return prospectsHTML();
   return '';
@@ -9670,11 +9689,12 @@ function studyTick(mult){
 function trainCostFor(p){ if(G.mode === 'player') return playerTrainCost(p.rating); const c = posCoachOf(p.pos); return (c && c.rating >= 78) ? 1 : 2; }
 function trainSkill(pid, i){
   const p = meT().roster.find(x => x.id === pid); if(!p) return; ensureSkills(p);
+  if(isPosCoach() && !ccInGroup(p)){ uiAlert('You coach the '+CC_GROUP_NAME[G.pcRole]+' only.'); return; }
   if(p.trained >= 5 || (p.study && p.study.on)) return;
   const cost = trainCostFor(p); if((G.trainPts||0) < cost) return;
   const room = skillPot(p, i) - skillVal(p, i); if(room <= 0) return;
   const c = posCoachOf(p.pos);
-  const gain = Math.min(room, 2 + (p.age <= 25 ? 1 : 0) + (c && c.rating >= 82 ? 1 : 0) + (p.origin === 'walkon' ? 1 : 0));
+  const gain = Math.min(room, 2 + (p.age <= 25 ? 1 : 0) + (c && c.rating >= 82 ? 1 : 0) + (p.origin === 'walkon' ? 1 : 0) + (G.mode === 'coachgm' && G.cc && ccSk('teach') >= 6 ? 1 : 0));
   G.trainPts = Math.round((G.trainPts - cost)*10)/10;
   const up = skShift(p, i, gain); p.trained = (p.trained||0) + 1;
   logEv(p, 'dev', 'Trained '+skNames(p)[i]+' +'+gain, up);
@@ -9999,6 +10019,7 @@ function goToHub(){ if(G.mode === 'coachgm' && !G.officeOff) G.phaseDesk = null;
 function navHTML(){
   const items = [['roster','📋 Rosters'],['depth','🏈 Depth Chart'],['staff','🧢 Staff'],['front','🏛️ Front Office'],['gm', G.mode === 'player' ? '🏢 GM\'s Office' : '🔭 Scouting'],['league','🏆 League']];
   if(G.mode === 'player') items.splice(0, 0, ['life','💰 Life']);
+  if(G.mode === 'coachgm' && !G.unemployed) items.splice(0, 0, ['coach','🎓 Career']);
   const offNav = G.mode === 'coachgm' && !G.officeOff && !G.unemployed;
   let s = '<div class="navbar"><button class="navbtn'+(!G.activePage?' on':'')+'" onclick="goToHub()">'+(offNav?'🏢 Office':'🏠 Hub')+'</button>';
   if(G.mode === 'coachgm' && G.officeOff) s += '<button class="navbtn" onclick="setOfficeView(true)">🏢 Office</button>';
@@ -10019,7 +10040,7 @@ function staffVacancies(){
   return out;
 }
 function staffPromptNeeded(){
-  if(!G || G.mode !== 'coachgm' || G.userTeam == null || isCoord()) return false;
+  if(!G || G.mode !== 'coachgm' || G.userTeam == null || isStaffJob()) return false;
   if(G.staffPromptSeason === G.season || G.unemployed) return false;
   if(['game','pregame','fired'].includes(G.phase) || G.practiceScene) return false;
   return staffVacancies().length > 0;
@@ -10079,19 +10100,19 @@ function closeStint(exit, extra){
 }
 function coachRep(){
   const c = G.career || {}; ensureStints();
-  const gp = (c.w||0)+(c.l||0);
-  const pct = gp ? c.w/gp : .5;
+  const HR = ccHCRec(), gp = HR.w + HR.l;
+  const pct = gp ? (HR.w/gp - .5) * Math.min(1, gp/17) + .5 : .5;
   const fired = G.stints.filter(s => s.exit==='fired').length;
   const coordB = (G.coordLog||[]).reduce((s,x) => s + (x.rank<=4 ? 4 : x.rank<=8 ? 1 : x.rank>=13 ? -3 : 0), 0);
-  return Math.round(clamp(42 + (pct-.5)*90 + (c.berths||0)*4 + (c.titles||0)*10 + Math.min(c.seasons||0,10) - fired*6 + coordB, 5, 99));
+  return Math.round(clamp(42 + (pct-.5)*90 + (c.berths||0)*4 + (c.titles||0)*10 + Math.min(c.seasons||0,10) - fired*6 + coordB + ccRepBonus(), 5, 99));
 }
 function repLabel(r){ return r>=85?'Elite':r>=70?'Hot Name':r>=55?'Respected':r>=40?'Journeyman':'Damaged Goods'; }
 function lastStandings(){
   // records from the season just played (live if mid-offseason, archived if already rolled over)
   const live = G.teams.some(t => t.w + t.l > 0);
-  if(live) return G.teams.map(t => ({idx:t.idx, w:t.w, l:t.l}));
+  if(live) return G.teams.map(t => ({idx:t.idx, w:t.w, l:t.l, pf:t.pf||0, pa:t.pa||0}));
   const h = G.seasonHistory && G.seasonHistory[G.seasonHistory.length-1];
-  return h ? h.standings.map(s => ({idx:s.idx, w:s.w, l:s.l})) : G.teams.map(t => ({idx:t.idx, w:0, l:0}));
+  return h ? h.standings.map(s => ({idx:s.idx, w:s.w, l:s.l, pf:s.pf||0, pa:s.pa||0})) : G.teams.map(t => ({idx:t.idx, w:0, l:0, pf:0, pa:0}));
 }
 function genJobOffers(reason){
   const rep = coachRep();
@@ -10143,11 +10164,12 @@ function takeJobCore(i){
   G.unemployed = null;
   const c = G.career;
   G.userTeam = o.team;
-  G.coordRole = G.__coordTaking || null;
+  G.coordRole = G.__coordTaking || null; G.pcRole = null;
   if(!G.__coordTaking){ try { ensureLeagueStaff(); ccMakeRoomForUser(t, 'HC'); } catch(e){} }
   G.stints.push({ team:o.team, fromYear: G.phase==='offseason' ? G.year+1 : G.year, w0:c.w, l0:c.l, b0:c.berths, t0:c.titles, s0: c.seasons + (G.phase==='offseason' && !G.skipSeasonCount ?1:0), open:true });
   G.coachYears = o.years;
   G.confidence = o.patience; G.fanApproval = 50;
+  if(!G.__coordTaking && G.cc) try { ccOnBecomeHC(); } catch(e){ console.error('ccHC', e); }
   G.cash = (t.market||3) * 8; G.financeLog = [];
   G.staff = { OC:null, DC:null, STC:null, PS:null, CS:null, SNC:null, pos:{} };
   G.gm = null; G.duties = dutyDefaults('coachgm'); G.gmFeedLog = []; G.gmReq = null; G.gmAskRelease = false; G.gmRelation = null;
@@ -10165,9 +10187,578 @@ function takeJobCore(i){
   G.coachPool = makeCoachPool();
   modalView = null; modalArg = null; modalBack = null; G.activePage = null;
 }
+/* =====================================================
+   COACH CAREER LADDER: position coach -> coordinator -> head coach,
+   coach skills, player trust, owner goals, coach Hall of Fame
+   ===================================================== */
+const CC_GROUPS = { QB:['QB'], RB:['RB'], WR:['WR'], TE:['TE'], OL:['OL'], DL:['DL'], LB:['LB'], DB:['CB','S'] };
+const CC_GROUP_NAME = { QB:'Quarterbacks', RB:'Running Backs', WR:'Wide Receivers', TE:'Tight Ends', OL:'Offensive Line', DL:'Defensive Line', LB:'Linebackers', DB:'Defensive Backs' };
+const CC_SK = [['teach','Teaching','Skill gains from drills, reps and training points'],['motiv','Motivation','Trust gains, talks that land, fewer slumps'],['evalu','Evaluation','Sharper grades, stronger evidence, better scouting input'],['game','Game Mgmt','In-game sub results and play-call edge'],['scheme','Scheme','Matchup prep and your side\'s play-call bonus'],['comm','Communication','Head coach and owner say yes more, patience lasts longer']];
+const CC_BG = {
+  player:{ n:'Former Player', d:'+5 player trust · faster technique gains · rep 30', sk:{teach:3,motiv:4,evalu:2,game:2,scheme:2,comm:3}, rep:30 },
+  college:{ n:'College Coach', d:'+10% young player growth · better scouting · rep 28', sk:{teach:4,motiv:3,evalu:3,game:2,scheme:2,comm:2}, rep:28 },
+  analytics:{ n:'Analytics', d:'sharper grades and matchup prep · rep 25 · lower vet trust', sk:{teach:2,motiv:1,evalu:4,game:3,scheme:3,comm:2}, rep:25 }
+};
+let ccSetup = { bg:'player', role:'pos', group:'WR' };
+let ccTab = 'job', ccPane = 'sugg';
+function ccHCRec(){ const c = G.career || {}, cc = G.cc || {}; return { w: Math.max(0, (c.w||0) - (cc.sw||0)), l: Math.max(0, (c.l||0) - (cc.sl||0)) }; }
+function ccRepBonus(){ const cc = G && G.cc; if(!cc) return 0; return clamp(Math.round(cc.repAdj||0), -25, 30) + (cc.ladder && cc.ladder.pos ? 5 : 0) + (cc.ladder && cc.ladder.coord ? 5 : 0); }
+function isPosCoach(){ return !!(G && G.mode === 'coachgm' && G.pcRole); }
+function isStaffJob(){ return isCoord() || isPosCoach(); }
+function ccSide(g){ return ['QB','RB','WR','TE','OL'].includes(g) ? 'off' : 'def'; }
+function ccSk(k){ return (G.cc && G.cc.sk && G.cc.sk[k]) || 1; }
+function ccInGroup(p){ return isPosCoach() && CC_GROUPS[G.pcRole].includes(p.pos); }
+function ccRoleName(){ if(isPosCoach()) return G.pcRole+' Coach'; if(isCoord()) return CC_ROLE_NAME[G.coordRole]; return 'Head Coach'; }
+function ccRoleKey(){ return isPosCoach() ? 'pos' : isCoord() ? 'coord' : 'hc'; }
+function ccEnsure(){
+  if(!G || G.mode !== 'coachgm') return null;
+  if(!G.cc) G.cc = { bg:'player', sk:Object.assign({}, CC_BG.player.sk), ladder:{pos:0, coord:0}, hcTrust:55, repAdj:0, calls:{good:0, bad:0}, log:[], trustLog:[], stints:[], dev:{}, poW:0, coy:0, rules:{grade:55, fat:75, protect:true}, plan:{}, mentor:[], drill:'tech', legacy:true };
+  const c = G.cc; c.sk = c.sk || Object.assign({}, CC_BG.player.sk); c.ladder = c.ladder || {pos:0, coord:0}; c.calls = c.calls || {good:0, bad:0};
+  c.log = c.log || []; c.trustLog = c.trustLog || []; c.dev = c.dev || {}; c.plan = c.plan || {}; c.mentor = c.mentor || []; c.rules = c.rules || {grade:55, fat:75, protect:true};
+  return c;
+}
+function ccLogLine(t){ const c = ccEnsure(); if(!c) return; c.log.unshift({ y:G.year, w:G.week, t }); c.log = c.log.slice(0, 40); }
+function ccTrustBump(p, d, why){ ensureBio(p); const m = d > 0 ? (1 + (ccSk('motiv') - 3) * .06) * (G.cc && G.cc.bg === 'player' ? 1.25 : 1) : 1; p.rel.coach = clamp(Math.round(((p.rel.coach||50) + d * m) * 10) / 10, 0, 100); if(why) p.ccWhy = why; }
+
+/* ---------- career setup (before team select) ---------- */
+function ccSetupHTML(){
+  const S = ccSetup, card = (on, inner, click) => '<div class="cl-card'+(on?' on':'')+'" onclick="'+click+'">'+inner+'</div>';
+  const roleRows = {
+    pos:[['Teams','Any club'],['Pressure','<b class="up">Low</b>'],['Head coach trust bonus later','<b class="up">+20</b>'],['Owner patience bonus later','<b class="up">+20</b>'],['Head coach offers','Better teams']],
+    coord:[['Teams','Any club'],['Pressure','<b style="color:var(--amber,#F2A24A)">Medium</b>'],['Head coach trust bonus later','<b class="up">+10</b>'],['Owner patience bonus later','<b class="up">+10</b>'],['Head coach offers','Middle tier']],
+    hc:[['Teams','<b class="dn">Bottom 4 rosters</b>'],['Pressure','<b class="dn">Very high</b>'],['Starting player trust','<b class="dn">Low</b>'],['Owner patience','<b class="dn">1 to 2 seasons</b>'],['Midseason firing','<b class="dn">Possible</b>']] };
+  const rl = k => roleRows[k].map(r => '<div class="cl-row"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>').join('');
+  let s = '<div class="title-hero"><button class="btn" onclick="backToModeSelect()" style="margin-bottom:12px">← Back</button><h1 class="disp">New Coaching Career</h1><p>Pick your background and where you start. A longer climb makes the head coach job easier later.</p></div>';
+  s += '<div class="panel" style="margin-bottom:10px"><div class="hd disp" style="font-size:14px">Background</div><div class="cl-grid3">' +
+    Object.keys(CC_BG).map(k => card(S.bg === k, '<b class="t">'+CC_BG[k].n+'</b><span class="sub">'+CC_BG[k].d+'</span>', "ccSetup.bg='"+k+"';render()")).join('') + '</div></div>';
+  s += '<div class="panel" style="margin-bottom:10px"><div class="hd disp" style="font-size:14px">Starting role</div><div class="cl-grid3">' +
+    card(S.role === 'pos', '<b class="t">Position Coach <span class="tag w">Recommended</span></b>'+rl('pos')+'<p class="sub" style="margin-top:4px">Coach one group. Drills, reps, depth calls, in-game subs.</p>', "ccSetup.role='pos';render()") +
+    card(S.role === 'coord', '<b class="t">Coordinator</b>'+rl('coord')+'<p class="sub" style="margin-top:4px">Call your side only. Judged on your side\'s rank.</p>', "ccSetup.role='coord';render()") +
+    card(S.role === 'hc', '<b class="t">Head Coach Now</b>'+rl('hc')+'<p class="sub" style="margin-top:4px">Full control from day one. Unproven, so nobody believes yet.</p>', "ccSetup.role='hc';render()") + '</div>';
+  if(S.role === 'pos') s += '<div style="margin-top:8px"><span class="sub">Position group: </span>'+Object.keys(CC_GROUPS).map(g => '<button class="btn tiny'+(S.group===g?' primary':'')+'" onclick="ccSetup.group=\''+g+'\';render()">'+g+'</button>').join(' ')+'</div>';
+  if(S.role === 'coord') s += '<div style="margin-top:8px"><span class="sub">Side: </span>'+['OC','DC'].map(g => '<button class="btn tiny'+((S.crole||'OC')===g?' primary':'')+'" onclick="ccSetup.crole=\''+g+'\';render()">'+CC_ROLE_NAME[g]+'</button>').join(' ')+'</div>';
+  s += '</div><div style="text-align:center"><button class="btn primary" onclick="ccSetup.done=true;render()">Choose Team →</button></div>';
+  return s;
+}
+function ccHcNowTeams(){ if(!PREVIEW) buildPreview(); return TEAM_DEFS.map((d,i) => ({i, o:PREVIEW[i].ovr})).sort((a,b) => a.o - b.o).slice(0, 4).map(x => x.i); }
+function ccInitCareer(){
+  const S = ccSetup, c = ccEnsure(); if(!c) return;
+  c.bg = S.bg; c.sk = Object.assign({}, CC_BG[S.bg].sk); c.repAdj = CC_BG[S.bg].rep - 42; c.start = S.role; c.legacy = false;
+  const t = meT(); G.cc.ss = {}; t.roster.forEach(p => G.cc.ss[p.id] = p.rating);
+  if(S.role === 'hc'){
+    c.hcNow = true; G.confidence = 34;
+    t.roster.forEach(p => { ensureBio(p); p.rel.coach = clamp(30 + RI(0, 8) + (S.bg === 'player' ? 5 : 0) - (S.bg === 'analytics' && p.age >= 29 ? 6 : 0), 0, 100); p.ccWhy = 'New coach. Has to prove it.'; });
+    ccOwnerGoalSet(); c.ownerGoal = {k:'w', v:5, t:'Win 5 games'};
+  } else {
+    ensureLeagueStaff();
+    if(S.role === 'pos'){ G.pcRole = S.group; G.coordRole = null; }
+    else { G.coordRole = S.crole || 'OC'; ccMakeRoomForUser(t, G.coordRole); }
+    ensureLeagueStaff();
+    const gmC = ccGet(t.cs.GM);
+    G.gm = gmFill({ id: gmC ? gmC.id : G.nextId++, name: gmC ? gmC.name : pick(FN)+' '+pick(LN), rating: gmC ? gmC.rating : 70, aggression: RI(30,70), spending: RI(30,70), salary: 3, hiredYear: G.year, hiredBy:'owner' });
+    G.duties = {}; DUTY_DEF.forEach(d => G.duties[d.k] = 'gm'); G.dutiesSetupDone = true; G.staffPromptSeason = G.season;
+    c.hcTrust = 55; G.confidence = 55;
+    t.roster.forEach(p => { ensureBio(p); p.rel.coach = clamp(50 + (S.bg === 'player' ? 5 : 0), 0, 100); });
+    ccGoalsSet();
+  }
+  ensureStints(); const st = G.stints[G.stints.length-1]; if(st) st.role = S.role === 'pos' ? G.pcRole+' Coach' : S.role === 'coord' ? G.coordRole : null;
+  c.stints = [{ y0:G.year, team:t.abbr, role:ccRoleName() }];
+  ccSetup = { bg:'player', role:'pos', group:'WR' };
+}
+
+/* ---------- grades, form, practice ---------- */
+function ccExpected(p){ const L = BS_LINE[p.pos] || {}, f = Math.max(.15, Math.min(1.15, .25 + (p.rating - 65) * .0375)), e = {}; Object.keys(L).forEach(k => e[k] = L[k] * (k === 'tk' ? .6 + .4*f : f) / 15); return e; }
+function ccGradeNum(p, line, won){
+  const e = ccExpected(p), keys = Object.keys(e).filter(k => e[k] > .05 && !['car','pint'].includes(k));
+  let r;
+  if(!keys.length || !line) r = 62 + (p.rating - 72) * .6 + (won ? 4 : -3) + R(-7, 7);
+  else { let num = 0, den = 0; keys.forEach(k => { const w = ['ptd','rtd','ctd','sk','int'].includes(k) ? 1.4 : 1; num += w * Math.min(3, (line[k]||0) / e[k]); den += w; });
+    r = 50 + (num / den) * 22 + (line.pint ? -line.pint * 4 : 0) + R(-4, 4); }
+  if(!line || !line.gp) r = Math.min(r, 60);
+  return Math.round(clamp(r, 30, 99));
+}
+function ccLetter(n){ return n >= 90 ? 'A' : n >= 85 ? 'A-' : n >= 80 ? 'B+' : n >= 75 ? 'B' : n >= 70 ? 'B-' : n >= 65 ? 'C+' : n >= 60 ? 'C' : n >= 55 ? 'C-' : n >= 50 ? 'D+' : n >= 45 ? 'D' : 'F'; }
+function ccPrac(p){ // practice grade this week, steady within the week
+  let h = Math.sin((p.id * 7 + G.week * 131 + G.year) * 12.9898) * 43758.5453; h = h - Math.floor(h);
+  const noise = (h - .5) * (22 - ccSk('evalu') * 1.4);
+  return Math.round(clamp(p.rating - 6 + ((p.rel && p.rel.coach || 50) - 50) / 6 - (p.fatigue||0) / 6 + noise + (G.cc && G.cc.drill === 'tech' ? 2 : 0), 30, 99));
+}
+function ccForm(p){ const g = (p.ccGr||[]).slice(-3); if(!g.length) return {t:'-', c:''}; const a = g.reduce((x,y) => x+y, 0) / g.length; return a >= 78 ? {t:'▲ hot', c:'up'} : a <= 58 ? {t:'▼ cold', c:'dn'} : g.length >= 2 && g[g.length-1] > g[0] + 6 ? {t:'rising', c:'up'} : {t:'steady', c:''}; }
+function ccGroupPlayers(){
+  if(!isPosCoach()) return [];
+  const t = meT(), side = ccSide(G.pcRole), lu = sideLineup(t, side === 'off' ? 'o' : 'd').lu, ord = {};
+  lu.forEach((x, i) => { if(x.p) ord[x.p.id] = i; });
+  return t.roster.filter(p => CC_GROUPS[G.pcRole].includes(p.pos)).sort((a,b) => (ord[a.id] != null ? ord[a.id] : 99) - (ord[b.id] != null ? ord[b.id] : 99) || b.rating - a.rating);
+}
+function ccStarterIds(){ const t = meT(), side = ccSide(G.pcRole); return new Set(sideLineup(t, side === 'off' ? 'o' : 'd').lu.filter(x => x.p && CC_GROUPS[G.pcRole].includes(x.p.pos)).map(x => x.p.id)); }
+function ccDepthLabel(p, i, starters){ return (starters.has(p.id) ? '' : 'bk ') + (p.spot || p.pos) + (i + 1); }
+
+/* ---------- weekly state ---------- */
+function ccWk(){
+  const c = ccEnsure(); if(!c) return null; const key = prWeekKey();
+  if(!c.wk || c.wk.key !== key){
+    const snap = {}; meT().roster.forEach(p => snap[p.id] = Object.assign({}, p.st || {}));
+    const tm = meT(); c.wk = { key, reps:[], prep:null, rest:[], talks:0, sugg:[], snap, subs:[], pf0: tm.pf||0, pa0: tm.pa||0 };
+  }
+  return c.wk;
+}
+function ccReps(pid){ const w = ccWk(), i = w.reps.indexOf(pid); if(i >= 0) w.reps.splice(i, 1); else if(w.reps.length < 3) w.reps.push(pid); else { uiAlert('Extra reps go to 3 players a week at most.'); return; } save(); render(); }
+function ccRest(pid){ const w = ccWk(), i = w.rest.indexOf(pid); if(i >= 0) w.rest.splice(i, 1); else w.rest.push(pid); save(); render(); }
+function ccDrill(d){ ccEnsure().drill = d; save(); render(); }
+function ccPlanSkill(pid, i){ ccEnsure().plan[pid] = +i; save(); render(); }
+function ccMentor(vet, young){ const c = ccEnsure(); c.mentor = c.mentor.filter(m => m[0] !== vet && m[1] !== young); if(young) c.mentor.push([vet, young]); save(); render(); }
+function ccPrep(pid){ const w = ccWk(); w.prep = w.prep === pid ? null : pid; save(); render(); }
+function ccTalk(pid){
+  const w = ccWk(), p = meT().roster.find(x => x.id === pid); if(!p) return;
+  if(w.talks >= 2){ uiAlert('Two talks a week. Make them count.'); return; }
+  w.talks++; ensureBio(p);
+  const odds = clamp(.45 + ccSk('motiv') * .05 + ((p.rel.coach||50) - 50) / 120, .15, .92);
+  if(Math.random() < odds){ p.form = clamp((p.form == null ? 100 : p.form) + 8, 0, 100); p.ccTalkWk = prWeekKey(); ccTrustBump(p, 3, 'Good talk with you'); uiAlert(p.name+' responds well. Focus up this week.'); }
+  else { ccTrustBump(p, -3, 'Talk backfired'); uiAlert(p.name+' tunes you out. Trust took a small hit.'); }
+  save(); render();
+}
+function ccWkBonus(p){ // effRating hook: matchup prep, suggestion boosts, limits, talks
+  if(!p || !G.cc || !G.cc.wk || G.cc.wk.key !== prWeekKey()) return 0;
+  let b = 0; const w = G.cc.wk;
+  if(w.prep === p.id) b += 1 + ccSk('scheme') * .25 + (G.cc.bg === 'analytics' ? .5 : 0);
+  if(p.ccBoostWk === w.key) b += 1;
+  if(p.ccLimitWk === w.key) b -= 1;
+  if(p.ccTalkWk === w.key) b += .5;
+  return b;
+}
+function ccTrustBoost(){ // head coach: locker room trust nudges both units
+  if(!G || G.mode !== 'coachgm' || !G.cc || isStaffJob()) return 0;
+  return clamp((ccTeamTrust() - 55) / 18, -2, 2);
+}
+function ccCoordBoost(side){
+  if(!G || !G.cc || !isCoord() || coordSide() !== side) return 0;
+  return (ccSk('scheme') - 3) * .3 + (ccSk('game') - 3) * .2;
+}
+
+/* ---------- suggestions ---------- */
+const CC_STYPES = [['swap','Depth swap'],['share','Snap share'],['pkg','Package role'],['match','Matchup'],['target','Target share'],['rest','Rest / limit']];
+function ccSB(){ const w = ccWk(); if(!w.sb) w.sb = { type:'swap', a:null, b:null, reason:'game' }; return w.sb; }
+function ccSBSet(k, v){ const sb = ccSB(); sb[k] = (k === 'a' || k === 'b') ? (v === '' ? null : +v) : v; save(); render(); }
+function ccSuggOdds(sb){
+  const t = meT(), A = t.roster.find(x => x.id === sb.a), B = t.roster.find(x => x.id === sb.b); if(!A) return null;
+  const ga = A.ccGr && A.ccGr.length ? A.ccGr.slice(-3).reduce((x,y)=>x+y,0) / Math.min(3, A.ccGr.length) : ccPrac(A);
+  const gb = B ? (B.ccGr && B.ccGr.length ? B.ccGr.slice(-3).reduce((x,y)=>x+y,0) / Math.min(3, B.ccGr.length) : ccPrac(B)) : 65;
+  const reasonFit = sb.reason === 'prac' ? (ccPrac(A) - (B ? ccPrac(B) : 65)) : sb.reason === 'fat' ? ((B||A).fatigue||0) / 3 - 10 : sb.reason === 'match' ? 6 + ccSk('scheme') : (ga - gb);
+  const ev = clamp(reasonFit / 4 + ccSk('evalu') * .6, -6, 10);
+  const size = sb.type === 'swap' ? (B && B.rating >= 82 ? 18 : 8) : sb.type === 'rest' ? ((B||A).rating >= 82 ? 10 : 2) : 4;
+  const odds = clamp(Math.round(30 + (G.cc.hcTrust - 50) * .6 + ccSk('comm') * 4 + ev * 3 - size), 8, 92);
+  return { odds, ev: ev >= 5 ? 'Strong' : ev >= 1 ? 'Fair' : 'Weak', size: size >= 15 ? 'Big' : size >= 7 ? 'Medium' : 'Small', A, B };
+}
+function ccSuggText(sb, A, B){
+  const n = x => x ? x.name.split(' ').slice(-1)[0] : '?';
+  return sb.type === 'swap' ? 'Start '+n(A)+' over '+n(B) : sb.type === 'share' ? 'More snaps for '+n(A)+(B?', fewer for '+n(B):'') : sb.type === 'pkg' ? 'Package role for '+n(A) : sb.type === 'match' ? n(A)+' on their top matchup' : sb.type === 'target' ? 'Feature '+n(A)+' this week' : 'Rest / limit '+n(A);
+}
+function ccSuggSend(){
+  const w = ccWk(), sb = ccSB(), O = ccSuggOdds(sb);
+  if(!O){ uiAlert('Pick a player first.'); return; }
+  if(w.sugg.length >= 2){ uiAlert('Two suggestions a week.'); return; }
+  if(sb.type === 'swap' && !O.B){ uiAlert('A depth swap needs two players.'); return; }
+  const ok = Math.random() * 100 < O.odds, text = ccSuggText(sb, O.A, O.B);
+  const rec = { type:sb.type, a:sb.a, b:sb.b, text, ok, bAvg: O.B && O.B.ccGr && O.B.ccGr.length ? O.B.ccGr.slice(-3).reduce((x,y)=>x+y,0)/Math.min(3,O.B.ccGr.length) : 65 };
+  w.sugg.push(rec);
+  if(ok) ccSuggApply(rec);
+  ccLogLine((ok ? 'Head coach agreed: ' : 'Head coach passed: ')+text);
+  w.sb = null; save(); render();
+  uiAlert((ok ? 'He likes it. ' : 'Not this week. ')+text+'.');
+}
+function ccQuick(q){ const w = ccWk(); w.sb = Object.assign({ reason:'game' }, q); save(); render(); }
+function ccSwapOverride(A, B){
+  const t = meT(), side = ccSide(G.pcRole), forms = side === 'off' ? OFF_FORMS : DEF_FORMS;
+  G.lineupOverride = G.lineupOverride || {};
+  Object.keys(forms).forEach(fk => { const lu = lineupFor(t, forms[fk], fk); const iB = lu.findIndex(x => x.p && x.p.id === B.id), iA = lu.findIndex(x => x.p && x.p.id === A.id);
+    if(iB < 0) return; const ov = G.lineupOverride[fk] = Object.assign({}, G.lineupOverride[fk] || {}); ov[iB] = A.id; if(iA >= 0) ov[iA] = B.id; });
+}
+function ccSuggApply(rec){
+  const t = meT(), A = t.roster.find(x => x.id === rec.a), B = t.roster.find(x => x.id === rec.b), key = prWeekKey(); if(!A) return;
+  if(rec.type === 'swap' && B) ccSwapOverride(A, B);
+  else if(rec.type === 'rest'){ A.fatigue = clamp((A.fatigue||0) - 12, 0, 100); A.ccLimitWk = key; }
+  else { A.ccBoostWk = key; if(B && rec.type === 'share') B.fatigue = clamp((B.fatigue||0) - 6, 0, 100); }
+}
+function ccQuickPicks(){
+  const L = ccGroupPlayers(), st = ccStarterIds(), out = [];
+  const starters = L.filter(p => st.has(p.id)), bench = L.filter(p => !st.has(p.id));
+  const avg = p => p.ccGr && p.ccGr.length ? p.ccGr.slice(-3).reduce((x,y)=>x+y,0)/Math.min(3,p.ccGr.length) : ccPrac(p);
+  const cold = starters.slice().sort((a,b) => avg(a) - avg(b))[0], hot = bench.slice().sort((a,b) => Math.max(avg(b), ccPrac(b)) - Math.max(avg(a), ccPrac(a)))[0];
+  if(cold && hot && Math.max(avg(hot), ccPrac(hot)) > avg(cold) + 4) out.push({ type:'swap', a:hot.id, b:cold.id, reason: ccPrac(hot) > avg(hot) ? 'prac' : 'game', t:'Start '+hot.name.split(' ').slice(-1)[0]+' over '+cold.name.split(' ').slice(-1)[0] });
+  const tired = starters.filter(p => (p.fatigue||0) >= 55).sort((a,b) => b.fatigue - a.fatigue)[0];
+  if(tired) out.push({ type:'rest', a:tired.id, b:null, reason:'fat', t:'Limit '+tired.name.split(' ').slice(-1)[0]+' ('+tired.fatigue+'% fatigue)' });
+  const young = bench.filter(p => p.age <= 24).sort((a,b) => ccPrac(b) - ccPrac(a))[0];
+  if(young) out.push({ type:'pkg', a:young.id, b:null, reason:'prac', t:'Package role for '+young.name.split(' ').slice(-1)[0] });
+  return out.slice(0, 3);
+}
+
+/* ---------- in-game sideline (position coach) ---------- */
+function ccGameFatigue(p){ if(!GM) return p.fatigue||0; const on = ccOnField().has(p.id); return clamp(Math.round((p.fatigue||0) * .5 + (on ? (GM.q - 1) * 14 + (Q_LEN - GM.clock) / Q_LEN * 14 : 5)), 0, 100); }
+function ccOnField(){ if(!GM) return new Set(); const t = meT(), side = ccSide(G.pcRole); return new Set(sideLineup(t, side === 'off' ? 'o' : 'd').lu.filter(x => x.p).map(x => x.p.id)); }
+function ccLiveLine(p){ return (GM && GM.liveBox && GM.liveBox[G.userTeam] && GM.liveBox[G.userTeam][p.id]) || null; }
+function ccSubsLeft(){ if(!GM) return 0; GM.ccSubs = GM.ccSubs || {h1:0, h2:0}; return 3 - (GM.q <= 2 ? GM.ccSubs.h1 : GM.ccSubs.h2); }
+function sidelineHTML(){
+  if(!GM || !isPosCoach()) return '<p class="sub">No game on.</p>';
+  const L = ccGroupPlayers(), on = ccOnField(), left = ccSubsLeft();
+  const rows = L.map(p => { const ln = ccLiveLine(p), g = ln ? ccGradeNum(p, ln, myScore() >= oppScore()) : null, f = ccGameFatigue(p), isOn = on.has(p.id);
+    const line = ln ? Object.keys(ccExpected(p)).filter(k => ln[k]).slice(0,3).map(k => ln[k]+' '+({py:'pass yds',ptd:'TD',ry:'rush yds',rtd:'TD',rec:'rec',cy:'yds',ctd:'TD',tk:'tk',sk:'sk',int:'INT',ff:'FF',fgm:'FG',pu:'punts',puy:'yds'}[k]||k)).join(', ') : '-';
+    return '<tr><td><b>'+esc(p.name)+'</b></td><td>'+(p.spot||p.pos)+' · '+(isOn?'on':'bench')+'</td><td>'+line+'</td><td class="'+(g==null?'':g>=75?'up':g<58?'dn':'')+'">'+(g==null?'-':ccLetter(g))+'</td><td>'+f+'%</td><td>'+
+      (isOn ? '<button class="btn tiny'+(f>=70||(g!=null&&g<58)?' primary':'')+'" '+(left>0?'':'disabled')+' onclick="ccSubPick('+p.id+')">Sub out</button>' : '')+'</td></tr>'; }).join('');
+  const pick = GM.ccSubOut ? L.find(p => p.id === GM.ccSubOut) : null;
+  let s = '<p class="sub" style="margin-bottom:6px">Subs left this half <b style="color:var(--chalk)">'+left+' / 3</b> · Head coach trust <b style="color:var(--chalk)">'+Math.round(G.cc.hcTrust)+'</b>. Pulling a starter who is playing well costs his trust. Low trust: the head coach may cancel your sub.</p>';
+  s += '<table class="tbl"><tr><th>Player</th><th>Slot</th><th>Today</th><th>Grade</th><th>Fatigue</th><th></th></tr>'+rows+'</table>';
+  if(pick){ const bench = L.filter(p => !on.has(p.id) && !p.injWeeks);
+    s += '<div class="panel" style="margin-top:8px"><b>Sub in for '+esc(pick.name)+':</b> '+(bench.length ? bench.map(p => '<button class="btn tiny" onclick="ccSubDo('+pick.id+','+p.id+')">'+esc(p.name)+' ('+p.rating+')</button>').join(' ') : '<span class="sub">No healthy backups.</span>')+' <button class="btn tiny" onclick="GM.ccSubOut=null;render()">Cancel</button></div>'; }
+  return s;
+}
+function ccSubPick(pid){ if(!GM) return; GM.ccSubOut = pid; render(); }
+function ccSubDo(outId, inId){
+  if(!GM || ccSubsLeft() <= 0) return;
+  const t = meT(), A = t.roster.find(x => x.id === inId), B = t.roster.find(x => x.id === outId); if(!A || !B) return;
+  GM.ccSubOut = null; GM.ccSubs = GM.ccSubs || {h1:0, h2:0}; if(GM.q <= 2) GM.ccSubs.h1++; else GM.ccSubs.h2++;
+  if(G.cc.hcTrust < 45 && Math.random() < (45 - G.cc.hcTrust) / 40){ logMsg('Head coach waved off your sub: '+A.name+' for '+B.name+'.'); render(); return; }
+  const side = ccSide(G.pcRole), forms = side === 'off' ? OFF_FORMS : DEF_FORMS; GM.gameLineup = GM.gameLineup || {};
+  Object.keys(forms).forEach(fk => { const lu = lineupFor(t, forms[fk], fk); const iB = lu.findIndex(x => x.p && x.p.id === B.id); if(iB < 0) return; GM.gameLineup[fk] = Object.assign({}, GM.gameLineup[fk] || {}); GM.gameLineup[fk][iB] = A.id; });
+  const lnB = ccLiveLine(B), gB = lnB ? ccGradeNum(B, lnB, true) : 60, lnA = ccLiveLine(A);
+  ccWk().subs.push({ inId:A.id, outId:B.id, gOut:gB, base: lnA ? Object.assign({}, lnA) : null, q:GM.q });
+  logMsg('Sub: '+A.name+' in for '+B.name+' (your call).');
+  render();
+}
+
+/* ---------- week processing (after each user game) ---------- */
+function ccWeekAfter(won, applied){
+  const c = ccEnsure(); if(!c || !c.wk) { if(c) ccWk(); return; }
+  const w = c.wk, t = meT(), lines = {};
+  if(isStaffJob()){ if(won) c.sw = (c.sw||0) + 1; else c.sl = (c.sl||0) + 1; }
+  t.roster.forEach(p => { const b = w.snap[p.id] || {}, n = p.st || {}, d = {}; Object.keys(n).forEach(k => d[k] = (n[k]||0) - (b[k]||0)); lines[p.id] = d; });
+  const res = [];
+  if(isPosCoach()){
+    const L = ccGroupPlayers(); let gsum = 0, gn = 0;
+    L.forEach(p => { const ln = lines[p.id]; if(ln && ln.gp > 0){ const g = ccGradeNum(p, ln, won); p.ccGr = (p.ccGr||[]).concat(g).slice(-6); gsum += g; gn++; c.dev[p.id] = c.dev[p.id] || {y:{}}; c.dev[p.id].y[G.year] = 1; } });
+    const teach = ccSk('teach'), plan = c.plan;
+    L.forEach(p => {
+      ensureSkills(p); const trust = (p.rel && p.rel.coach) || 50, si = plan[p.id] != null ? plan[p.id] : 0, young = p.age <= 24;
+      let ch = (c.drill === 'tech' ? .18 : .06) + teach * .025 + (young && c.bg === 'college' ? .05 : 0) + Math.max(0, trust - 60) / 400;
+      if(w.reps.includes(p.id)){ ch += .3 + teach * .03; p.fatigue = clamp((p.fatigue||0) + 6, 0, 100); }
+      if(w.rest.includes(p.id)){ p.fatigue = clamp((p.fatigue||0) - 15, 0, 100); ch *= .5; if(p.injWeeks > 0 && Math.random() < .25){ p.injWeeks--; res.push(p.name+' healed faster with rest.'); } }
+      if(c.drill === 'cond') p.fatigue = clamp((p.fatigue||0) - 6, 0, 100);
+      if(c.mentor.some(m => m[1] === p.id)) ch += .15;
+      if(Math.random() < ch && skillVal(p, si) < skillPot(p, si)){ const up = skShift(p, si, 1); logEv(p, 'dev', skNames(p)[si]+' +1 (position coach work)', up); }
+      if(c.drill === 'film') p.filmWk = null;
+    });
+    c.mentor.forEach(m => { const v = t.roster.find(x => x.id === m[0]); if(v) ccTrustBump(v, .5, 'Mentoring role'); });
+    // suggestions payoff
+    w.sugg.filter(s => s.ok).forEach(s => { const A = t.roster.find(x => x.id === s.a); if(!A) return; const ln = lines[A.id], g = ln && ln.gp ? ccGradeNum(A, ln, won) : 55;
+      const good = s.type === 'swap' ? g >= Math.max(68, s.bAvg - 2) : g >= 70;
+      if(good){ c.calls.good++; c.hcTrust = clamp(c.hcTrust + 2 + ccSk('comm') * .2, 0, 100); c.repAdj += .5; ccTrustBump(A, 2, 'You backed him'); grantTrainPts(1); res.push('Your call paid off: '+s.text+'. '+A.name+' graded '+ccLetter(g)+'. +2 HC trust.'); }
+      else { c.calls.bad++; c.hcTrust = clamp(c.hcTrust - 2, 0, 100); res.push('Your call missed: '+s.text+'. '+A.name+' graded '+ccLetter(g)+'. -2 HC trust.'); }
+      if(s.type === 'swap'){ const B = t.roster.find(x => x.id === s.b); if(B) ccTrustBump(B, -2, 'Lost his spot on your call'); } });
+    // in-game subs payoff
+    w.subs.forEach(s => { const A = t.roster.find(x => x.id === s.inId), B = t.roster.find(x => x.id === s.outId); if(!A) return; const ln = lines[A.id], g = ln && ln.gp ? ccGradeNum(A, ln, won) : 55;
+      if(g >= 70){ c.calls.good++; c.hcTrust = clamp(c.hcTrust + 1 + ccSk('game') * .2, 0, 100); c.repAdj += .4; res.push('Sub paid off: '+A.name+' graded '+ccLetter(g)+'.'); }
+      else if(g < 58){ c.calls.bad++; c.hcTrust = clamp(c.hcTrust - 1, 0, 100); res.push('Sub fizzled: '+A.name+' graded '+ccLetter(g)+'.'); }
+      if(B && s.gOut >= 75) ccTrustBump(B, -2, 'Pulled while playing well'); });
+    if(gn){ const avg = gsum / gn; if(avg >= 75){ grantTrainPts(1); c.hcTrust = clamp(c.hcTrust + 1, 0, 100); } else if(avg < 58) c.hcTrust = clamp(c.hcTrust - 1, 0, 100); res.unshift('Group grade '+ccLetter(Math.round(avg))+' this week.'); }
+    G.confidence = Math.round(c.hcTrust);
+  } else if(isCoord()){
+    const side = coordSide(), pf = (t.pf||0) - (w.pf0||0), pa = (t.pa||0) - (w.pa0||0);
+    G.confidence = clamp(G.confidence - (applied||0) + (side === 'off' ? (pf >= 28 ? 3 : pf >= 21 ? 1 : pf <= 13 ? -3 : -1) : (pa <= 17 ? 3 : pa <= 24 ? 1 : pa >= 31 ? -3 : -1)), 0, 100);
+    res.push((side === 'off' ? 'Offense scored '+pf : 'Defense allowed '+pa)+'. Head coach confidence '+Math.round(G.confidence)+'.');
+    c.hcTrust = clamp(G.confidence, 0, 100);
+  } else {
+    // head coach: locker room trust swings
+    const lu = new Set(sideLineup(t,'o').lu.concat(sideLineup(t,'d').lu).filter(x => x.p).map(x => x.p.id));
+    const top = t.roster.slice().sort((a,b) => b.rating - a.rating).slice(0, 8).map(p => p.id);
+    t.roster.forEach(p => { const star = top.includes(p.id);
+      ccTrustBump(p, won ? (star ? 1.2 : .8) : (star ? -1.2 : -.6), won ? 'Winning' : 'Losing');
+      if(p.rating >= 80 && !lu.has(p.id) && !p.injWeeks && !p.ir) ccTrustBump(p, -1.5, 'Not starting');
+      if(p.age <= 23 && lu.has(p.id)) ccTrustBump(p, .8, 'Getting real snaps');
+      if((p.rel.coach||50) < 22 && p.age >= 28 && p.rating >= 75 && p.wantsTrade !== G.year){ p.wantsTrade = G.year; logEv(p, 'ct', 'Asked for a trade. Lost faith in the coaching staff', 0); logOwnerMove(p.name+' requested a trade.'); }
+    });
+    c.trustLog.unshift({ y:G.year, w:G.week, t: won ? 'Win' : 'Loss', d: won ? 1 : -1 }); c.trustLog = c.trustLog.slice(0, 12);
+  }
+  // background + trust growth outside the training limit
+  t.roster.forEach(p => { if(isPosCoach() && !ccInGroup(p)) return; const tr = (p.rel && p.rel.coach) || 50; if(Math.random() < Math.max(0, tr - 65) / 900){ ensureSkills(p); const i = RI(0, skNames(p).length - 1); if(skillVal(p, i) < skillPot(p, i)){ const up = skShift(p, i, 1); logEv(p, 'dev', 'Bought in: '+skNames(p)[i]+' +1', up); } } });
+  c.last = res; c.wk = null; ccWk();
+}
+
+/* ---------- season goals ---------- */
+function ccGoalsSet(){
+  const c = ccEnsure(); if(!c) return;
+  if(isPosCoach()) c.goals = [{k:'gain', t:'Group gains +2 OVR on average', v:2},{k:'calls', t:'Win 60% of your calls', v:.6},{k:'grade', t:'Group grades B- or better', v:70}];
+  else if(isCoord()) c.goals = coordSide() === 'off' ? [{k:'pfRank', t:'Top 10 in points scored', v:10},{k:'passY', t:'3,800+ pass yards', v:3800},{k:'rushY', t:'1,800+ rush yards', v:1800}] : [{k:'paRank', t:'Top 10 in points allowed', v:10},{k:'take', t:'20+ takeaways', v:20},{k:'sacks', t:'35+ sacks', v:35}];
+  else c.goals = null;
+  c.ss = {}; meT().roster.forEach(p => c.ss[p.id] = p.rating);
+}
+function ccOwnerGoalSet(){
+  const c = ccEnsure(); if(!c || isStaffJob()) return;
+  const rk = G.teams.map(t => ({i:t.idx, o:ovr(t)})).sort((a,b) => b.o - a.o).findIndex(x => x.i === G.userTeam) + 1;
+  c.ownerGoal = rk >= 25 ? {k:'w', v:5, t:'Win 5 games'} : rk >= 13 ? {k:'500', v:0, t:'Finish .500 or better'} : {k:'po', v:0, t:'Make the playoffs'};
+}
+function ccTeamStat(k){
+  const t = meT(), sum = f => t.roster.reduce((a,p) => a + ((p.st && p.st[f]) || 0), 0);
+  if(k === 'passY') return sum('py'); if(k === 'rushY') return sum('ry'); if(k === 'take') return sum('int') + Math.round(sum('ff') * .55); if(k === 'sacks') return sum('sk');
+  const st = G.teams.map(t => ({idx:t.idx, pf:t.pf||0, pa:t.pa||0})), by = f => st.slice().sort((a,b) => f === 'pf' ? (b.pf||0) - (a.pf||0) : (a.pa||0) - (b.pa||0)).map(x => x.idx);
+  if(k === 'pfRank') return by('pf').indexOf(G.userTeam) + 1; if(k === 'paRank') return by('pa').indexOf(G.userTeam) + 1;
+  return 0;
+}
+function ccGoalStatus(g){
+  const c = G.cc;
+  if(g.k === 'gain'){ const L = ccGroupPlayers(); const d = L.length ? L.reduce((a,p) => a + (p.rating - ((c.ss||{})[p.id] != null ? c.ss[p.id] : p.rating)), 0) / L.length : 0; return { v: (d >= 0 ? '+' : '')+d.toFixed(1), ok: d >= g.v }; }
+  if(g.k === 'calls'){ const n = c.calls.good + c.calls.bad, r = n ? c.calls.good / n : 0; return { v: c.calls.good+' of '+n, ok: n >= 2 && r >= g.v }; }
+  if(g.k === 'grade'){ const L = ccGroupPlayers().filter(p => p.ccGr && p.ccGr.length); const a = L.length ? L.reduce((x,p) => x + p.ccGr.reduce((y,z)=>y+z,0)/p.ccGr.length, 0) / L.length : 0; return { v: a ? ccLetter(Math.round(a)) : '-', ok: a >= g.v }; }
+  const v = ccTeamStat(g.k); const rank = /Rank$/.test(g.k); return { v: rank ? (v ? '#'+v : '-') : v.toLocaleString(), ok: rank ? v && v <= g.v : v >= g.v };
+}
+
+/* ---------- season review (start of advanceToTag) ---------- */
+function ccSeasonReview(){
+  const c = ccEnsure(); if(!c) return;
+  const t = meT(), notes = [];
+  // track developed players for coach HoF
+  t.roster.forEach(p => { if(isPosCoach() && !ccInGroup(p)) return; c.dev[p.id] = c.dev[p.id] || {y:{}}; c.dev[p.id].y[G.year] = 1; });
+  if(c.goals){ c.goals.forEach(g => { const s = ccGoalStatus(g); if(s.ok){ c.hcTrust = clamp(c.hcTrust + 4, 0, 100); c.repAdj += 1; } else c.hcTrust = clamp(c.hcTrust - 3, 0, 100); notes.push((s.ok ? 'Met: ' : 'Missed: ')+g.t+' ('+s.v+')'); }); }
+  if(isPosCoach()){
+    const L = ccGroupPlayers(), gain = L.length ? L.reduce((a,p) => a + (p.rating - ((c.ss||{})[p.id] != null ? c.ss[p.id] : p.rating)), 0) / L.length : 0;
+    const n = c.calls.good + c.calls.bad, cr = n ? c.calls.good / n : .5;
+    const gr = L.filter(p => p.ccGr && p.ccGr.length), ga = gr.length ? gr.reduce((x,p) => x + p.ccGr.reduce((y,z)=>y+z,0)/p.ccGr.length, 0) / gr.length : 62;
+    const score = Math.round(clamp(55 + gain * 6 + (cr - .5) * 30 + (ga - 65) * .8, 30, 99));
+    c.lastGrade = ccLetter(score); c.seasons = (c.seasons||0) + 1; c.posSeasons = (c.posSeasons||0) + 1; c.ladder.pos = 1;
+    c.repAdj += score >= 80 ? 5 : score >= 70 ? 3 : score >= 60 ? 1 : -2;
+    grantTrainPts(score >= 85 ? 5 : score >= 75 ? 3 : score >= 65 ? 1 : 0);
+    notes.unshift('Season grade '+c.lastGrade+': group '+(gain>=0?'+':'')+gain.toFixed(1)+' OVR, calls '+c.calls.good+'-'+c.calls.bad+'.');
+    c.offers = ccStaffOffers(score);
+  } else if(isCoord()){
+    c.ladder.coord = 1; c.seasons = (c.seasons||0) + 1;
+    const rk = unitRanks()[G.userTeam], rank = coordSide() === 'off' ? rk.off : rk.def;
+    c.repAdj += rank <= 4 ? 4 : rank <= 8 ? 2 : rank >= 20 ? -2 : 0; c.lastRank = rank;
+    grantTrainPts(rank <= 4 ? 5 : rank <= 8 ? 3 : rank <= 16 ? 1 : 0);
+    c.offers = ccStaffOffers(null, rank);
+  } else {
+    c.seasons = (c.seasons||0) + 1;
+    if(c.ownerGoal){ const st = lastStandings().find(x => x.idx === G.userTeam) || {w:0, l:0}; const g = c.ownerGoal;
+      const ok = g.k === 'w' ? st.w >= g.v : g.k === '500' ? st.w >= st.l : c.berthYear === G.year;
+      const d = ok ? 12 : (c.hcNow && (c.seasons||0) <= 2 ? -20 : -15); G.confidence = clamp(G.confidence + d, 0, 100);
+      notes.push('Owner goal '+(ok ? 'met' : 'missed')+': '+g.t+'. Patience '+(d>0?'+':'')+d+'.'); }
+  }
+  c.calls = {good:0, bad:0};
+  if(notes.length) c.review = { y:G.year, notes };
+}
+// run after the season rolls over
+function ccNewSeason(){ const c = ccEnsure(); if(!c) return; ccGoalsSet(); ccOwnerGoalSet(); if(c.offers && c.offers.length) setTimeout(() => { if(G && G.cc && G.cc.offers && G.cc.offers.length) openModal('ccoffers'); }, 300); }
+
+/* ---------- job offers along the ladder ---------- */
+function ccStaffOffers(posScore, rank){
+  const c = G.cc, rep = coachRep(), out = [], me = meT();
+  if(isPosCoach() && posScore >= 72 && (c.posSeasons||0) >= 1){
+    const role = ccSide(G.pcRole) === 'off' ? 'OC' : 'DC';
+    if(Math.random() < (posScore >= 82 ? .6 : .35)) out.push({ team:G.userTeam, role, years:2, own:true, why:'Promote from within' });
+    G.teams.filter(t => t.idx !== G.userTeam).sort(() => Math.random() - .5).slice(0, posScore >= 82 ? 2 : 1).forEach(t => out.push({ team:t.idx, role, years:RI(2,3) }));
+  }
+  if(isCoord() && rank != null && (rank <= 8 || (rank <= 12 && rep >= 55))){
+    const jo = genJobOffers('explore').slice(0, rank <= 4 ? 3 : 2);
+    const bonus = (c.ladder.pos ? 10 : 0) + (c.ladder.coord ? 10 : 0);
+    jo.forEach(o => { o.patience = clamp(o.patience + bonus, 25, 90); out.push(Object.assign({ role:'HC', hc:true }, o)); });
+  }
+  return out;
+}
+function ccOffersHTML(){
+  const L = (G.cc && G.cc.offers) || [];
+  if(!L.length) return '<p class="sub">No offers right now.</p>';
+  let s = '<p class="sub" style="margin-bottom:8px">Your work got noticed. Take a step up, or stay and keep building.</p><div class="job-grid">';
+  s += L.map((o, i) => { const t = G.teams[o.team];
+    return '<div class="panel job-card" style="border-top:4px solid '+t.c1+'"><div class="hd disp">'+esc(t.city+' '+t.name)+'</div><div class="sub" style="margin:2px 0 8px">'+(o.role === 'HC' ? 'Head Coach' : CC_ROLE_NAME[o.role])+(o.own ? ' · promotion' : '')+'</div>' +
+      '<div class="job-stats"><div><span class="sub">Roster OVR</span><b style="color:var(--gold)">'+ovr(t)+'</b></div><div><span class="sub">Contract</span><b>'+(o.years||2)+' yrs</b></div>'+(o.patience?'<div><span class="sub">Owner patience</span><b>'+o.patience+'</b></div>':'')+'</div>' +
+      '<div style="margin-top:10px"><button class="btn tiny primary" onclick="ccTakeOffer('+i+')">Accept</button></div></div>'; }).join('');
+  return s + '</div><div style="margin-top:10px"><button class="btn" onclick="G.cc.offers=[];closeModal()">Stay where I am</button></div>';
+}
+function ccTakeOffer(i){
+  const c = G.cc, o = (c.offers||[])[i]; if(!o) return;
+  const prevRole = ccRoleName();
+  c.offers = []; modalView = null;
+  if(o.role === 'HC'){
+    G.jobOffers = [o]; G.jobReason = 'explore'; finalizeJob(0, []);
+  } else if(o.own){
+    const t = meT(); ensureLeagueStaff(); ccMakeRoomForUser(t, o.role); G.pcRole = null; G.coordRole = o.role; ccLogLine('Promoted to '+CC_ROLE_NAME[o.role]+'.');
+  } else {
+    const t = G.teams[o.team];
+    G.coordOffers = [{ team:o.team, role:o.role, w:t.w, l:t.l, ovr:ovr(t), years:o.years||2, patience:60, hc: teamHC(t) ? teamHC(t).name : 'TBD' }];
+    G.__ccSilent = true; try { takeCoordJob(0); } finally { G.__ccSilent = false; }
+    G.pcRole = null;
+  }
+  c.stints = c.stints || []; const last = c.stints[c.stints.length-1]; if(last && !last.y1) last.y1 = Math.max(last.y0, G.year - 1);
+  c.stints.push({ y0:G.year, team:meT().abbr, role:ccRoleName() });
+  ccGoalsSet(); ccOwnerGoalSet();
+  grantTrainPts(3);
+  save(); render();
+}
+// becoming head coach: bonuses from the climb
+function ccOnBecomeHC(){
+  const c = ccEnsure(); if(!c) return;
+  const bonus = (c.ladder.pos ? 10 : 0) + (c.ladder.coord ? 10 : 0);
+  G.confidence = clamp(G.confidence + bonus, 0, 100);
+  meT().roster.forEach(p => { ensureBio(p); const before = c.dev[p.id] ? 15 : 0; p.rel.coach = clamp(40 + bonus + before + (c.bg === 'player' ? 5 : 0) + RI(-4, 4), 0, 100); p.ccWhy = before ? 'You coached him before' : bonus ? 'Your climb earned respect' : 'New coach'; });
+  ccOwnerGoalSet(); c.goals = null;
+}
+
+/* ---------- locker room trust ---------- */
+function ccTeamTrust(){
+  const t = meT(); if(!t) return 50; const L = t.roster.slice().sort((a,b) => b.rating - a.rating);
+  let s = 0, w = 0; L.forEach((p, i) => { const wt = i < 8 ? 2 : 1; s += ((p.rel && p.rel.coach) || 50) * wt; w += wt; });
+  return w ? Math.round(s / w) : 50;
+}
+
+/* ---------- coach skills ---------- */
+function ccSkillUp(k){
+  const c = ccEnsure(), lv = c.sk[k] || 1; if(lv >= 10) return;
+  const cost = lv + 1; if((G.trainPts||0) < cost){ uiAlert('Need '+cost+' training points.'); return; }
+  G.trainPts = Math.round((G.trainPts - cost) * 10) / 10; c.sk[k] = lv + 1;
+  ccLogLine(CC_SK.find(x => x[0] === k)[1]+' up to '+(lv+1)+'.'); save(); render();
+}
+
+/* ---------- coach Hall of Fame ---------- */
+function ccHofScore(){
+  const c = Object.assign({}, G.career || {}, ccHCRec()), cc = G.cc || {}, gp = (c.w||0) + (c.l||0), pct = gp ? c.w / gp : .5;
+  const devHof = (G.hallOfFame||[]).filter(h => cc.dev && cc.dev[h.id] && Object.keys(cc.dev[h.id].y || {}).length >= 2).length;
+  const parts = [['Wins and win %', Math.round((c.w||0) * .25 + (gp >= 80 ? Math.max(0, pct - .5) * 120 : 0))], ['Playoff wins', (cc.poW||0) * 2], ['Titles', (c.titles||0) * 20], ['Coach of the Year ×'+(cc.coy||0), (cc.coy||0) * 10],
+    ['Ladder steps ('+((cc.ladder&&cc.ladder.pos?1:0)+(cc.ladder&&cc.ladder.coord?1:0))+')', ((cc.ladder&&cc.ladder.pos?1:0)+(cc.ladder&&cc.ladder.coord?1:0)) * 4], ['Players developed into HoF ('+devHof+')', devHof * 10]];
+  return { parts, total: parts.reduce((a,p) => a + p[1], 0) };
+}
+function ccRetire(){
+  const H = ccHofScore();
+  G.ccRet = { stage:'farewell', year:G.year, score:H.total, parts:H.parts, votes:[], shown:0, done:false, name: G.cc && G.cc.name || 'You' };
+}
+function ccRetVote(){
+  const R = G.ccRet; R.votes = []; if(R.score < HOF_MIN){ R.noBallot = true; return; }
+  for(let tr = 0; tr < 6; tr++){ const y = R.year + 2 + tr, bar = hofBar(tr), inn = R.score >= bar; const pct = clamp(Math.round(80 * R.score / bar + Math.random()*6 - 3), 5, 99);
+    R.votes.push({ y, bar, pct: inn ? Math.max(80, pct) : Math.min(79, pct), inn, first: inn && tr === 0 }); if(inn) break; }
+}
+function ccRetGo(st){ const R = G.ccRet; if(!R) return; R.stage = st; if(st === 'hof' && !R.votes.length && !R.noBallot) ccRetVote(); save(); render(); }
+function ccRetNext(){ const R = G.ccRet; R.shown++; const v = R.votes[R.shown-1]; if(v && v.inn){ R.done = true; R.hofYear = v.y; const HR = ccHCRec(); (G.coachHof = G.coachHof || []).push({ name:'You', year:v.y, score:R.score, w:HR.w, l:HR.l, titles:G.career.titles, first:v.first }); } if(R.shown >= R.votes.length) R.done = true; save(); render(); }
+function ccRetHTML(){
+  const R = G.ccRet, c = Object.assign({}, G.career, ccHCRec()), cc = G.cc || {};
+  const steps = [['farewell','Farewell'],['career','Career'],['hof','Hall of Fame'],['final','Legacy']];
+  let s = '<div class="phase-body" style="padding-top:10px"><div class="pc-tabs" style="margin-bottom:8px">'+steps.map(x => '<span class="fbtn'+(R.stage===x[0]?' on':'')+'">'+x[1]+'</span>').join('')+'</div>';
+  const gp = c.w + c.l, pct = gp ? (c.w / gp).toFixed(3).replace(/^0/,'') : '.000';
+  const tiles = '<div class="cl-tiles"><div><span class="sub">Wins</span><b>'+c.w+'</b></div><div><span class="sub">Win %</span><b>'+pct+'</b></div><div><span class="sub">Titles</span><b style="color:var(--gold)">'+c.titles+'</b></div><div><span class="sub">Playoff wins</span><b>'+(cc.poW||0)+'</b></div></div>';
+  const climb = '<table class="tbl"><tr><th>Years</th><th>Team</th><th>Role</th></tr>'+(cc.stints||[]).map(x => '<tr><td>'+x.y0+'-'+(x.y1||R.year)+'</td><td>'+esc(x.team)+'</td><td>'+esc(x.role)+'</td></tr>').join('')+'</table>';
+  if(R.stage === 'farewell') s += '<div class="panel" style="text-align:center"><div class="hd disp" style="font-size:22px">Farewell, Coach</div><p class="sub">'+c.seasons+' seasons · '+c.w+'-'+c.l+' · '+c.berths+' playoff berths · '+c.titles+' titles · reputation '+coachRep()+'</p>'+tiles+'<button class="btn primary" style="margin-top:10px" onclick="ccRetGo(\'career\')">Career →</button></div>';
+  else if(R.stage === 'career') s += '<div class="panel"><div class="hd disp">The climb</div>'+climb+'<div class="hd disp" style="margin-top:10px;font-size:14px">Head coaching résumé</div>'+resumeHTML()+'<div style="margin-top:10px"><button class="btn primary" onclick="ccRetGo(\'hof\')">Wait for the Hall of Fame →</button></div></div>';
+  else if(R.stage === 'hof'){
+    let inner = '<div class="cl-row"><b>Career score</b><b style="color:var(--gold)">'+R.score+'</b></div>'+R.parts.map(p => '<div class="cl-row"><span>'+p[0]+'</span><b>'+p[1]+'</b></div>').join('');
+    if(R.noBallot) inner += '<p class="sub" style="margin-top:6px">Ballot needs '+HOF_MIN+'. Not enough for a spot.</p><button class="btn primary" style="margin-top:8px" onclick="ccRetGo(\'final\')">Finish →</button>';
+    else { inner += '<p class="sub" style="margin:6px 0">Eligible '+(R.year+2)+'. Bar starts at '+HOF_BAR+' and drops '+HOF_STEP+' a year. 6 tries.</p>' + R.votes.slice(0, R.shown).map((v, i) => '<div class="cl-row"><span>'+v.y+' vote · try '+(i+1)+'</span><b>'+v.pct+'% · bar '+v.bar+'</b><b style="color:'+(v.inn?'var(--gold)':'var(--muted)')+'">'+(v.inn?(v.first?'First ballot!':'Inducted'):'Not this year')+'</b></div>').join('');
+      inner += '<div style="margin-top:8px">'+(R.done ? '<button class="btn primary" onclick="ccRetGo(\'final\')">Finish →</button>' : '<button class="btn primary" onclick="ccRetNext()">'+(R.shown ? 'Next year\'s vote' : 'Two years pass. Open the '+(R.year+2)+' vote')+' →</button>')+'</div>'; }
+    s += '<div class="panel"><div class="hd disp">Coaches Hall of Fame</div>'+inner+'</div>';
+  } else s += '<div class="panel" style="text-align:center"><div class="hd disp" style="font-size:22px">'+(R.hofYear ? 'Hall of Fame · Class of '+R.hofYear : 'Career Complete')+'</div>'+tiles+'<div style="margin-top:10px;text-align:left">'+climb+'</div><button class="btn primary" style="margin-top:10px" onclick="store.clear();G=null;render()">Start a New Career</button></div>';
+  return s + '</div>';
+}
+
+/* ---------- Career page (nav) ---------- */
+function ccPageHTML(){
+  const c = ccEnsure(); if(!c) return '<p class="sub">Coach careers only.</p>';
+  const tabs = [['job', isPosCoach() ? 'My Room' : isCoord() ? 'Scorecard' : 'Locker Room'], ['skills','Coach Skills'], ['career','Career & HoF']];
+  let s = '<div class="fit-page cl-page"><div class="cl-top"><div class="cl-ttl">'+esc(ccRoleName())+(isPosCoach()||isCoord() ? ' · '+esc(meT().city+' '+meT().name) : '')+'<small>Week '+G.week+' · Rep '+coachRep()+' ('+repLabel(coachRep())+') · '+(isStaffJob() ? 'HC trust '+Math.round(c.hcTrust) : 'Owner patience '+Math.round(G.confidence))+' · '+(G.trainPts||0)+' training pts</small></div>' +
+    '<div class="cl-tabs">'+tabs.map(x => '<button class="btn tiny'+(ccTab===x[0]?' primary':'')+'" onclick="ccTab=\''+x[0]+'\';render()">'+x[1]+'</button>').join('')+'</div></div>';
+  if(ccTab === 'skills') s += ccSkillsHTML();
+  else if(ccTab === 'career') s += ccCareerHTML();
+  else s += isPosCoach() ? ccRoomHTML() : isCoord() ? ccScoreHTML() : ccTrustHTML();
+  return s + '</div>';
+}
+function ccBox(h, em, body, extra){ return '<div class="cl-box'+(extra?' '+extra:'')+'"><div class="cl-h">'+h+(em?'<em>'+em+'</em>':'')+'</div>'+body+'</div>'; }
+function ccRoomHTML(){
+  const c = G.cc, w = ccWk(), L = ccGroupPlayers(), st = ccStarterIds(), sb = ccSB(), O = ccSuggOdds(sb);
+  const drills = [['tech','Technique'],['cond','Conditioning'],['film','Film']].map(d => '<button class="btn tiny'+(c.drill===d[0]?' primary':'')+'" onclick="ccDrill(\''+d[0]+'\')">'+d[1]+'</button>').join('');
+  let rows = L.map((p, i) => { ensureSkills(p); const f = ccForm(p), g = p.ccGr && p.ccGr.length ? ccLetter(p.ccGr[p.ccGr.length-1]) : '-', si = c.plan[p.id] != null ? c.plan[p.id] : 0, names = skNames(p);
+    const ment = c.mentor.find(m => m[0] === p.id || m[1] === p.id), mt = ment ? (ment[0] === p.id ? 'mentors '+((meT().roster.find(x=>x.id===ment[1])||{}).name||'').split(' ').slice(-1)[0] : 'with '+((meT().roster.find(x=>x.id===ment[0])||{}).name||'').split(' ').slice(-1)[0]) : '';
+    const canTrain = !(p.trained >= 5) && (G.trainPts||0) >= trainCostFor(p);
+    return '<tr><td><b class="pname" onclick="openModal(\'player\','+p.id+')">'+esc(p.name)+'</b>'+(p.age<=23?' <span class="tag w">R</span>':'')+'</td><td>'+ccDepthLabel(p, i, st)+'</td><td class="cl-o">'+p.rating+'</td><td>'+ccLetter(ccPrac(p))+'</td><td>'+g+'</td><td class="'+f.c+'">'+f.t+'</td><td>'+(p.fatigue||0)+'%</td><td>'+Math.round((p.rel&&p.rel.coach)||50)+'</td>' +
+      '<td><select class="cl-sel" onchange="ccPlanSkill('+p.id+',this.value)">'+names.map((n, j) => '<option value="'+j+'"'+(j===si?' selected':'')+'>'+n+' '+skillVal(p, j)+'</option>').join('')+'</select></td>' +
+      '<td>'+(p.trained||0)+'/5 <button class="btn tiny'+(canTrain?' primary':'')+'" '+(canTrain?'':'disabled')+' onclick="openModal(\'train\','+p.id+')">Train</button></td>' +
+      '<td><button class="btn tiny'+(w.reps.includes(p.id)?' primary':'')+'" onclick="ccReps('+p.id+')">'+(w.reps.includes(p.id)?'Reps ✓':'+Reps')+'</button></td>' +
+      '<td class="sub" style="font-size:9.5px">'+mt+'</td></tr>'; }).join('');
+  const tbl = '<table class="tbl cl-tbl"><tr><th>Player</th><th>Depth</th><th>OVR</th><th>Prac</th><th>Game</th><th>Form</th><th>Fatigue</th><th>Trust</th><th>Plan skill</th><th>Skill pts</th><th>Reps</th><th>Mentor</th></tr>'+rows+'</table>';
+  const qp = ccQuickPicks().map(q => '<div class="cl-row"><span>'+esc(q.t)+'</span><button class="btn tiny" onclick=\'ccQuick('+JSON.stringify({type:q.type,a:q.a,b:q.b,reason:q.reason})+')\'>Use</button></div>').join('') || '<p class="sub">No obvious moves this week.</p>';
+  const vets = L.filter(p => p.age >= 27), kids = L.filter(p => p.age <= 24);
+  const tools = '<div class="cl-row"><span>Matchup prep</span><select class="cl-sel" onchange="ccPrep(+this.value)"><option value="">none</option>'+L.filter(p => st.has(p.id)).map(p => '<option value="'+p.id+'"'+(w.prep===p.id?' selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select></div>' +
+    '<div class="cl-row"><span>Mentor pair</span><span>'+(vets.length && kids.length ? '<select class="cl-sel" id="ccMv">'+vets.map(p => '<option value="'+p.id+'">'+esc(p.name.split(' ').slice(-1)[0])+'</option>').join('')+'</select> + <select class="cl-sel" id="ccMy">'+kids.map(p => '<option value="'+p.id+'">'+esc(p.name.split(' ').slice(-1)[0])+'</option>').join('')+'</select> <button class="btn tiny" onclick="ccMentor(+document.getElementById(\'ccMv\').value,+document.getElementById(\'ccMy\').value)">Pair</button>' : '<span class="sub">needs a vet and a young player</span>')+'</span></div>' +
+    '<div class="cl-row"><span>Talk ('+(2-w.talks)+' left)</span><select class="cl-sel" onchange="if(this.value)ccTalk(+this.value)"><option value="">pick player</option>'+L.map(p => '<option value="'+p.id+'">'+esc(p.name)+'</option>').join('')+'</select></div>' +
+    '<div class="cl-row"><span>Rest</span><span>'+L.filter(p => (p.fatigue||0) >= 40 || p.injWeeks).slice(0,3).map(p => '<button class="btn tiny'+(w.rest.includes(p.id)?' primary':'')+'" onclick="ccRest('+p.id+')">'+esc(p.name.split(' ').slice(-1)[0])+'</button>').join(' ')+'</span></div>' +
+    '<div class="cl-row"><span>Sim game rules</span><span class="sub">sub below '+ccLetter(c.rules.grade)+' · rotate at '+c.rules.fat+'% <button class="btn tiny" onclick="ccRuleCycle()">Change</button></span></div>';
+  const opt = (sel) => '<option value="">-</option>'+L.map(p => '<option value="'+p.id+'"'+(sel===p.id?' selected':'')+'>'+esc(p.name)+'</option>').join('');
+  const builder = '<div class="sub">Type</div><div>'+CC_STYPES.map(x => '<button class="btn tiny'+(sb.type===x[0]?' primary':'')+'" onclick="ccSBSet(\'type\',\''+x[0]+'\')">'+x[1]+'</button>').join(' ')+'</div>' +
+    '<div class="cl-row"><span>'+(sb.type==='swap'?'Start':'Player')+'</span><select class="cl-sel" onchange="ccSBSet(\'a\',this.value)">'+opt(sb.a)+'</select></div>' +
+    (['swap','share'].includes(sb.type) ? '<div class="cl-row"><span>'+(sb.type==='swap'?'Over':'Less for')+'</span><select class="cl-sel" onchange="ccSBSet(\'b\',this.value)">'+opt(sb.b)+'</select></div>' : '') +
+    '<div class="sub" style="margin-top:3px">Reason</div><div>'+[['prac','Practice'],['game','Game grades'],['match','Matchup'],['fat','Fatigue']].map(x => '<button class="btn tiny'+(sb.reason===x[0]?' primary':'')+'" onclick="ccSBSet(\'reason\',\''+x[0]+'\')">'+x[1]+'</button>').join(' ')+'</div>' +
+    (O ? '<div class="cl-row"><span>Evidence</span><b class="'+(O.ev==='Strong'?'up':O.ev==='Weak'?'dn':'')+'">'+O.ev+'</b></div><div class="cl-row"><span>Size of change</span><b>'+O.size+'</b></div><div class="cl-row"><span>HC accept odds</span><b>'+O.odds+'%</b></div><div class="cl-row"><span>If it works / fails</span><b><span class="up">+2 trust</span> / <span class="dn">-2</span></b></div>' : '') +
+    '<div style="margin-top:4px"><button class="btn tiny primary" '+(O && w.sugg.length < 2 ? '' : 'disabled')+' onclick="ccSuggSend()">Send to head coach</button> <span class="sub">'+w.sugg.length+'/2 this week</span></div>' +
+    (w.sugg.length ? '<div class="sub" style="margin-top:3px">'+w.sugg.map(x => (x.ok?'✓ ':'✗ ')+esc(x.text)).join('<br>')+'</div>' : '');
+  const goals = (c.goals||[]).map(g => { const s = ccGoalStatus(g); return '<div class="cl-row"><span>'+g.t+'</span><b class="'+(s.ok?'up':'')+'">'+s.v+'</b></div>'; }).join('');
+  const last = (c.last||[]).slice(0, 4).map(x => '<p class="sub" style="font-size:10px;margin:1px 0">'+esc(x)+'</p>').join('') || '<p class="sub">Results show after each game.</p>';
+  return '<div class="cl-strip"><span class="sub">Drill focus</span>'+drills+'<span class="sub" style="margin-left:auto">Extra reps '+w.reps.length+'/3 · '+CC_GROUP_NAME[G.pcRole]+' · games: watch from the sideline and sub your group</span></div>' +
+    '<div class="cl-main" style="grid-template-columns:1fr 285px">' +
+      ccBox('Your group', 'skill pts max 5 per player per season · skills only', '<div class="cl-scroll">'+tbl+'</div>', 'flex') +
+      '<div class="cl-col"><div class="cl-tabs" style="margin:0">'+[['sugg','Suggest'],['tools','Tools'],['season','Season']].map(x => '<button class="btn tiny'+(ccPane===x[0]?' primary':'')+'" onclick="ccPane=\''+x[0]+'\';render()">'+x[1]+'</button>').join('')+'</div>' +
+        (ccPane === 'tools' ? ccBox('Other tools', '', '<div class="cl-scroll">'+tools+'</div>', 'flex') : ccPane === 'season' ? ccBox('Season goals', c.lastGrade ? 'last season '+c.lastGrade : '', goals) + ccBox('Last week', '', '<div class="cl-scroll">'+last+'</div>', 'flex')
+          : ccBox('Suggestions', w.sugg.length+'/2 this week', '<div class="cl-scroll">'+'<div class="sub" style="font-size:9.5px">Quick picks</div>'+qp+'<div class="sub" style="font-size:9.5px;margin-top:4px">Builder</div>'+builder+'</div>', 'flex')) + '</div></div>';
+}
+function ccRuleCycle(){ const r = G.cc.rules; const g = [50,55,60], f = [65,75,85]; if(r.fat === 85){ r.fat = 65; r.grade = g[(g.indexOf(r.grade)+1) % 3]; } else r.fat = f[f.indexOf(r.fat)+1] || 75; save(); render(); }
+function ccScoreHTML(){
+  const c = G.cc, side = coordSide(), st = G.teams.map(t => ({idx:t.idx, w:t.w||0, l:t.l||0, pf:t.pf||0, pa:t.pa||0})), me = st.find(x => x.idx === G.userTeam), gp = Math.max(1, me.w + me.l);
+  const rk = (k, asc) => st.slice().sort((a,b) => asc ? (a[k]||0) - (b[k]||0) : (b[k]||0) - (a[k]||0)).map(x => x.idx).indexOf(G.userTeam) + 1;
+  const mine = side === 'off' ? [['Points / game', (me.pf/gp).toFixed(1), rk('pf')], ['Pass yards', ccTeamStat('passY').toLocaleString(), null], ['Rush yards', ccTeamStat('rushY').toLocaleString(), null]]
+    : [['Points allowed / game', (me.pa/gp).toFixed(1), rk('pa', true)], ['Takeaways', ccTeamStat('take'), null], ['Sacks', ccTeamStat('sacks'), null]];
+  const unit = mine.map(m => '<div class="cl-row"><span>'+m[0]+'</span><b>'+m[1]+(m[2]?' · <span class="'+(m[2]<=8?'up':m[2]>=24?'dn':'')+'">#'+m[2]+'</span>':'')+'</b></div>').join('');
+  const r = side === 'off' ? rk('pf') : rk('pa', true);
+  const other = side === 'off' ? '<div class="cl-row sub"><span>Points allowed / game</span><span>'+(me.pa/gp).toFixed(1)+' · #'+rk('pa', true)+'</span></div>' : '<div class="cl-row sub"><span>Points scored / game</span><span>'+(me.pf/gp).toFixed(1)+' · #'+rk('pf')+'</span></div>';
+  const goals = (c.goals||[]).map(g => { const s = ccGoalStatus(g); return '<div class="cl-row"><span>'+g.t+'</span><b class="'+(s.ok?'up':'')+'">'+s.v+'</b></div>'; }).join('');
+  const interest = clamp(Math.round((33 - r) * 2.2 + (coachRep() - 40) * .8), 0, 100), bonus = (c.ladder.pos ? 10 : 0) + (c.ladder.coord ? 10 : 0);
+  return '<div class="cl-main" style="grid-template-columns:1fr 1fr 250px">' +
+    ccBox('Your side vs league', 'judged on '+(side==='off'?'offense':'defense')+' only', unit+'<div class="sub" style="margin-top:8px">Overall '+(side==='off'?'offense':'defense')+' rank</div><div class="cl-big">#'+r+'</div>', 'flex') +
+    ccBox('Season goals', 'set by head coach', goals+'<div class="cl-h" style="margin-top:8px">'+(side==='off'?'Defense':'Offense')+' (not on you)</div>'+other+'<div class="cl-row sub"><span>Team record</span><span>'+me.w+'-'+me.l+'</span></div>', 'flex') +
+    ccBox('Career outlook', '', '<div class="sub">Head coach interest</div><div class="cl-meter"><b style="left:'+interest+'%"></b></div><p class="sub" style="font-size:10px">A top 8 finish brings head coach interviews.</p><div class="cl-row"><span>Ladder bonus banked</span><b class="up">+'+(bonus || 10)+' trust</b></div><div class="cl-row"><span>Your play-call edge</span><b>+'+Math.max(0, ccCoordBoost(side)).toFixed(1)+'</b></div><div class="cl-row"><span>Seasons as coordinator</span><b>'+((c.ladder.coord?1:0) + 0)+'</b></div>', 'flex') + '</div>';
+}
+function ccTrustHTML(){
+  const c = G.cc, t = meT(), tt = ccTeamTrust(), label = tt >= 75 ? 'Bought in' : tt >= 55 ? 'Building' : tt >= 40 ? 'Skeptical' : 'Lost';
+  const eff = '<div class="cl-row"><span>Practice gains</span><b class="'+(tt>=60?'up':'dn')+'">'+(tt>=60?'+':'')+Math.round((tt-60)/2.5)+'%</b></div><div class="cl-row"><span>Game edge</span><b>'+(ccTrustBoost()>=0?'+':'')+ccTrustBoost().toFixed(1)+'</b></div><div class="cl-row"><span>Trade requests</span><b>'+t.roster.filter(p => p.wantsTrade === G.year).length+'</b></div>' + (c.ownerGoal ? '<div class="cl-row"><span>Owner goal</span><b>'+c.ownerGoal.t+'</b></div>' : '');
+  const key = t.roster.slice().sort((a,b) => b.rating - a.rating).slice(0, 10).map((p, i) => { const tr = Math.round((p.rel && p.rel.coach) || 50); return '<tr><td><b class="pname" onclick="openModal(\'player\','+p.id+')">'+esc(p.name)+'</b>'+(i<8?' ★':'')+'</td><td>'+(p.spot||p.pos)+'</td><td class="'+(tr>=70?'up':tr<35?'dn':'')+'">'+tr+'</td><td class="sub">'+esc(p.ccWhy||'')+'</td></tr>'; }).join('');
+  const swings = (c.trustLog||[]).slice(0, 8).map(x => '<div class="cl-row"><span>Wk '+x.w+' · '+x.t+'</span><b class="'+(x.d>0?'up':'dn')+'">'+(x.d>0?'+':'-')+'</b></div>').join('') || '<p class="sub">Swings show after games.</p>';
+  return '<div class="cl-main" style="grid-template-columns:230px 1fr 210px">' +
+    ccBox('Team trust', '', '<div class="cl-big">'+tt+' <span class="sub" style="font-size:11px">/ 100 · '+label+'</span></div><div class="cl-meter"><b style="left:'+tt+'%"></b></div>'+eff+'<p class="sub" style="font-size:10px;margin-top:4px">Stars count double.</p>', 'flex') +
+    ccBox('Key players', 'sorted by rating', '<div class="cl-scroll"><table class="tbl cl-tbl"><tr><th>Player</th><th>Pos</th><th>Trust</th><th>Why</th></tr>'+key+'</table></div>', 'flex') +
+    ccBox('Recent swings', '', swings, 'flex') + '</div>';
+}
+function ccSkillsHTML(){
+  const c = G.cc;
+  const rows = CC_SK.map(([k, n, d]) => { const lv = c.sk[k] || 1, cost = lv + 1, can = lv < 10 && (G.trainPts||0) >= cost;
+    return '<div class="cl-skill"><b>'+n+'</b><span class="cl-pips">'+Array.from({length:10}, (_, i) => '<i'+(i < lv ? ' class="f"' : '')+'></i>').join('')+'</span><span>'+lv+'/10</span><span class="sub">'+d+'</span><button class="btn tiny'+(can?' primary':'')+'" '+(can?'':'disabled')+' onclick="ccSkillUp(\''+k+'\')">'+(lv>=10?'Max':'+1 · '+cost+' pts')+'</button></div>'; }).join('');
+  return '<div class="cl-main" style="grid-template-columns:1fr 260px">'+ccBox('Coach skills', 'same training point bank as your players · level n costs n points', '<div class="cl-scroll">'+rows+'</div>', 'flex') +
+    ccBox('Background', '', '<b>'+CC_BG[c.bg].n+'</b><p class="sub" style="font-size:10.5px">'+CC_BG[c.bg].d+'</p><div class="cl-row" style="margin-top:6px"><span>Training points</span><b style="color:var(--gold)">'+(G.trainPts||0)+'</b></div><p class="sub" style="font-size:10px;margin-top:4px">Every point spent on yourself is one not spent on players.</p>', 'flex')+'</div>';
+}
+function ccCareerHTML(){
+  const c = G.cc, H = ccHofScore();
+  const climb = (c.stints||[]).map(x => '<tr><td>'+x.y0+'-'+(x.y1||'now')+'</td><td>'+esc(x.team)+'</td><td>'+esc(x.role)+'</td></tr>').join('');
+  const ch = (G.coachHof||[]).map(h => '<div class="cl-row"><span>'+esc(h.name)+' · Class of '+h.year+'</span><b>'+h.score+'</b></div>').join('');
+  return '<div class="cl-main" style="grid-template-columns:1fr 260px">' +
+    '<div class="cl-col">'+ccBox('The climb', 'every job', '<table class="tbl cl-tbl"><tr><th>Years</th><th>Team</th><th>Role</th></tr>'+climb+'</table>') + ccBox('Head coaching résumé', '', '<div class="cl-scroll">'+resumeHTML()+'</div>', 'flex')+'</div>' +
+    '<div class="cl-col" style="overflow:auto">'+ccBox('Coach HoF score', 'bar '+HOF_BAR+' · ballot '+HOF_MIN, H.parts.map(p => '<div class="cl-row"><span>'+p[0]+'</span><b>'+p[1]+'</b></div>').join('')+'<div class="cl-row"><b>Total</b><b style="color:var(--gold)">'+H.total+'</b></div>') +
+      (ch ? ccBox('Coaches in the Hall', '', ch) : '') + ccBox('Ladder', '', '<div class="cl-row"><span>Position coach step</span><b class="'+(c.ladder.pos?'up':'')+'">'+(c.ladder.pos?'done':'-')+'</b></div><div class="cl-row"><span>Coordinator step</span><b class="'+(c.ladder.coord?'up':'')+'">'+(c.ladder.coord?'done':'-')+'</b></div>'+(!isStaffJob() ? '<div style="margin-top:6px"><button class="btn tiny danger" onclick="retireCoach()">Retire from coaching</button></div>' : '')) + '</div></div>';
+}
+
+function ccApplySimRules(){
+  if(!isPosCoach() || !G.cc) return null;
+  const prev = JSON.parse(JSON.stringify(G.lineupOverride || {})), r = G.cc.rules, L = ccGroupPlayers(), st = ccStarterIds();
+  const bench = L.filter(p => !st.has(p.id) && !p.injWeeks && !p.ir);
+  let changed = false;
+  L.filter(p => st.has(p.id)).forEach(p => { const g = (p.ccGr||[]).slice(-2), cold = g.length >= 2 && g.every(x => x < r.grade);
+    if(((p.fatigue||0) >= r.fat || cold) && bench.length){ const b = bench.shift(); ccSwapOverride(b, p); changed = true; ccLogLine('Sim rule: '+b.name+' started for '+p.name+((p.fatigue||0) >= r.fat ? ' (fatigue)' : ' (cold)')+'.'); } });
+  return changed ? prev : null;
+}
+function ccDepthWrap(html){ return '<div class="panel" style="margin-bottom:8px;border-color:var(--gold)"><b>The head coach sets the depth chart.</b> <span class="sub">Send depth suggestions from your Career page (My Room).</span></div><div style="pointer-events:none;opacity:.8">'+html+'</div>'; }
+
 function retireCoach(){
   if(!uiConfirm('Retire from coaching? This ends the career.', () => retireCoach())) return;
   closeStint(G.jobReason === 'explore' ? 'retired' : G.jobReason === 'expired' ? 'not renewed' : 'fired', G.phase==='offseason'?1:0);
+  if(G.cc) try { ccRetire(); } catch(e){ console.error('ccRetire', e); }
   G.phase = 'retired'; save(); render();
 }
 function resumeHTML(compact){
@@ -10345,6 +10936,7 @@ function checkMidseasonFiring(){
   if(G.mode !== 'coachgm' || G.unemployed || (G.phase !== 'hub' && G.phase !== 'game')) return false;
   const played = G.week - 1;
   if(played < 5 || played >= 15) return false;
+  if(G.cc && G.cc.hcNow && !(G.cc.seasons) && played < 10) return false; // rookie head coach gets most of a year
   const c = G.confidence;
   const odds = c <= 0 ? 1 : c <= 6 ? .45 : c <= 12 ? .15 : 0;
   if(Math.random() >= odds) return false;
@@ -10509,7 +11101,7 @@ function poachCoach(ti, role){
   save(); render();
 }
 
-function modalTitle(v){ if(v === 'office') return officeModalTitle(modalArg); if(v === 'postgame') return 'Postgame Report'; if(v === 'confchamp') return 'Conference Champions'; if(v === 'coachInfo') return staffLabel(modalArg.role, modalArg.pos); return {poachAll:'Poach a Coordinator', gamereport:'Game Report', player:'Player Profile', extend:'Contract', faoffer:'Free Agent Offer', contract:'Contract', tvguide:'Trade Values', release:'Release', restructure:'Restructure', rspick:'Restructure a Contract', effwhy:'Why This Rating', campbattles:'Position Battles', train:'Train',prreport:'Practice Report',prplan:'Practice Plan',pdcombine:'NGL Combine',pmprog:'Offseason Program',pmalert:'Development',pdint:'Team Interview',pdmock:'Mock Draft Tracker',pdteams:'Pick a Team', pcompare:'Compare Players', rkoption:'5th-Year Option', rkscale:'Rookie Scale', rknotice:'Rookie Deals Updated', pacts:'Player Actions', scoutinfo:'Scouting Desk', campreport:'Camp Report Card', camproster:'Camp Roster', finledger:'Finance Ledger', fzcall:'📞 Agent Call', reposition:'Change Position', assign:'Set Starter', hireCoach:'Hire Coach', staffprompt:'Your Staff', jobs:'Job Market', jobnote:'Front Office', coach:'Coach Bio', press:'Press Conference', demands:'Contract Demands', awards:'Season Awards', hof:'Hall of Fame', gmhire:'GM Hire', dutysetup:'Front Office Setup', bringstaff:'New Job', prospect:'Draft Prospect', tradeup:'📞 Call a Team · Trade Up', rosterPopup:'Your Roster', team:'Team Roster'}[v] || ''; }
+function modalTitle(v){ if(v === 'ccoffers') return 'Job Offers'; if(v === 'sideline') return 'Sideline · '+(G.pcRole||''); if(v === 'office') return officeModalTitle(modalArg); if(v === 'postgame') return 'Postgame Report'; if(v === 'confchamp') return 'Conference Champions'; if(v === 'coachInfo') return staffLabel(modalArg.role, modalArg.pos); return {poachAll:'Poach a Coordinator', gamereport:'Game Report', player:'Player Profile', extend:'Contract', faoffer:'Free Agent Offer', contract:'Contract', tvguide:'Trade Values', release:'Release', restructure:'Restructure', rspick:'Restructure a Contract', effwhy:'Why This Rating', campbattles:'Position Battles', train:'Train',prreport:'Practice Report',prplan:'Practice Plan',pdcombine:'NGL Combine',pmprog:'Offseason Program',pmalert:'Development',pdint:'Team Interview',pdmock:'Mock Draft Tracker',pdteams:'Pick a Team', pcompare:'Compare Players', rkoption:'5th-Year Option', rkscale:'Rookie Scale', rknotice:'Rookie Deals Updated', pacts:'Player Actions', scoutinfo:'Scouting Desk', campreport:'Camp Report Card', camproster:'Camp Roster', finledger:'Finance Ledger', fzcall:'📞 Agent Call', reposition:'Change Position', assign:'Set Starter', hireCoach:'Hire Coach', staffprompt:'Your Staff', jobs:'Job Market', jobnote:'Front Office', coach:'Coach Bio', press:'Press Conference', demands:'Contract Demands', awards:'Season Awards', hof:'Hall of Fame', gmhire:'GM Hire', dutysetup:'Front Office Setup', bringstaff:'New Job', prospect:'Draft Prospect', tradeup:'📞 Call a Team · Trade Up', rosterPopup:'Your Roster', team:'Team Roster'}[v] || ''; }
 function modalBodyHTML(v){
   if(v === 'gamereport') return gameReportHTML();
   if(v === 'postgame') return postgameHTML();
@@ -10526,6 +11118,8 @@ function modalBodyHTML(v){
   if(v === 'effwhy') return effWhyHTML(modalArg);
   if(v === 'campbattles') return campBattlesHTML();
   if(v === 'train') return trainMenuHTML(modalArg);
+  if(v === 'ccoffers') return ccOffersHTML();
+  if(v === 'sideline') return sidelineHTML();
   if(v === 'pcompare') return pCompareHTML(modalArg);
   if(v === 'prreport') return prReportHTML();
   if(v === 'pdcombine') return pdCombineHTML();
@@ -11676,7 +12270,7 @@ function renderCore(){
     else if(G.phase==='offseason') body = timelineHTML() + '<div class="phase-body">' + offseasonHTML() + '</div>';
     else if(G.phase==='fired'){ if(G.mode==='coachgm'){ G.jobReason='fired'; G.jobOffers = genJobOffers('fired'); G.phase='jobs'; save(); return render(); } modalView = null; modalArg = null; app.innerHTML = firedHTML(); return; }
     else if(G.phase==='jobs'){ if(modalView && !['team','bringstaff','jobnote'].includes(modalView)){ modalView=null; modalArg=null; } if(!G.jobOffers) G.jobOffers = genJobOffers(G.jobReason||'fired'); body = jobsHTML(); }
-    else if(G.phase==='retired'){ modalView = null; modalArg = null; app.innerHTML = headerHTML() + retiredHTML(); return; }
+    else if(G.phase==='retired'){ modalView = null; modalArg = null; app.innerHTML = headerHTML() + (G.ccRet ? ccRetHTML() : retiredHTML()); return; }
   } catch(err) {
     // a single page's content threw — don't leave the whole app stuck on a blank/stale screen.
     // Drop back to the hub/dashboard and surface a plain message, with navigation still working.
@@ -11696,12 +12290,12 @@ let pendingMode = null;
 function startNewCareerFlow(){ titleFlow = 'mode'; pendingMode = null; render(); }
 function choosePendingMode(m){ if(m !== 'coachgm' && m !== 'owner' && m !== 'player') return; pendingMode = m; titleFlow = (m==='player') ? 'position' : 'team'; render(); }
 function backToCareerList(){ titleFlow = 'list'; pendingMode = null; render(); }
-function backToModeSelect(){ titleFlow = 'mode'; render(); }
+function backToModeSelect(){ if(titleFlow === 'team' && pendingMode === 'coachgm' && ccSetup.done){ ccSetup.done = false; render(); return; } titleFlow = 'mode'; render(); }
 function titleHTML(){
   migrateLegacySave();
   if(titleFlow === 'mode') return modeSelectHTML();
   if(titleFlow === 'position') return positionSelectHTML();
-  if(titleFlow === 'team') return teamSelectHTML();
+  if(titleFlow === 'team') return (pendingMode === 'coachgm' && !ccSetup.done) ? ccSetupHTML() : teamSelectHTML();
   return careerListHTML();
 }
 function positionSelectHTML(){
@@ -11767,15 +12361,15 @@ function modeCardHTML(mode, label, desc, enabled){
 function teamSelectHTML(){
   if(!PREVIEW) buildPreview();
   let s = '<div class="title-hero"><button class="btn" onclick="backToModeSelect()" style="margin-bottom:12px">← Back</button>' +
-    '<h1 class="disp">Choose Your Team</h1><p>Playing as <b style="color:var(--gold)">'+esc(MODE_LABEL[pendingMode])+'</b>.</p></div>';
+    '<h1 class="disp">Choose Your Team</h1><p>Playing as <b style="color:var(--gold)">'+esc(MODE_LABEL[pendingMode])+'</b>'+(pendingMode === 'coachgm' && ccSetup.done ? ' · starting as <b style="color:var(--gold)">'+(ccSetup.role === 'pos' ? ccSetup.group+' Coach' : ccSetup.role === 'coord' ? CC_ROLE_NAME[ccSetup.crole||'OC'] : 'Head Coach')+'</b>'+(ccSetup.role === 'hc' ? '. Only the 4 weakest rosters will hire an unproven head coach' : '') : '')+'.</p></div>';
   s += '<div class="panel"><div class="divgrid">';
   for(let conf = 0; conf < CONF_NAMES.length; conf++){
     for(let div = 0; div < DIV_NAMES.length; div++){
       s += '<div class="divcol"><div class="dvh">'+confBadge(conf,14)+CONF_NAMES[conf]+' '+DIV_NAMES[div]+'</div>';
       TEAM_DEFS.forEach((d,i) => {
         if(d.conf !== conf || d.div !== div) return;
-        const pv = PREVIEW[i];
-        s += '<button class="trow" onclick="newCareer('+i+',\''+pendingMode+'\')">' +
+        const pv = PREVIEW[i], lock = pendingMode === 'coachgm' && ccSetup.role === 'hc' && !ccHcNowTeams().includes(i);
+        s += '<button class="trow" '+(lock ? 'disabled style="opacity:.35"' : '')+' onclick="newCareer('+i+',\''+pendingMode+'\')">' +
           teamLogo(d,40,'margin-right:4px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))') +
           '<span class="tn"><b>'+esc(d.name)+'</b><small>'+esc(d.city)+', '+esc(d.state)+'</small></span>' +
           '<span class="tmeta"><b>'+pv.ovr+'<small> OVR</small></b><small class="grn">'+money(pv.room)+' cap</small></span></button>';
@@ -18744,8 +19338,9 @@ function financesSummaryHTML(){
     '<div class="sub" style="font-size:10px;margin-top:auto">'+(pr.bundles?'Bundles: +8% gate revenue, small fan drag.':'Above market earns more per fan. Push too far, fans notice.')+'</div></div>';
   return s + '</div></div>';
 }
-function playWeek(){ prRunRemaining(); startGame({game: userGame()}); }
-function simWeek(){
+function playWeek(){ prRunRemaining(); startGame({game: userGame()}); if(GM && isPosCoach()) GM.spectate = true; }
+function simWeek(){ const __ccRev = (typeof isPosCoach === 'function' && isPosCoach()) ? ccApplySimRules() : null; try { return simWeekCore.apply(this, arguments); } finally { if(__ccRev && G) G.lineupOverride = __ccRev; } }
+function simWeekCore(){
   const g = userGame();
   prRunRemaining();
   pgSnap();
@@ -18805,6 +19400,7 @@ function gameHTML(){
     '<div class="gd-side">' +
     '<div class="callsheet"><div class="cs-hd"><span id="cs-title">Call Sheet</span><span id="cs-side"></span><button class="cs-lu" onclick="gdDepthOpen()">🔄 Lineup</button></div><div id="cs-read" class="cs-read"></div><div class="playgrid" id="playgrid"></div></div>' +
     '<div class="gamectl">' +
+    (isPosCoach() ? '<button class="btn primary" onclick="openModal(\'sideline\')">Sideline · '+G.pcRole+'</button>' : '') +
     '<button class="btn" onclick="simDrive()">▶︎ Sim Drive</button>' +
     '<button class="btn" onclick="simQuarter()">⏭ Sim Quarter</button>' +
     '<button class="btn" id="hurryBtn" onclick="toggleHurry()">Hurry-Up: '+(GM.hurry?'ON':'OFF')+'</button>' +
@@ -20030,7 +20626,7 @@ function playoffsHTML(){
   s += '</div></div>';
   return s;
 }
-function playPlayoffGame(){ startGame({game: playoffUserGame(), playoff:true}); }
+function playPlayoffGame(){ startGame({game: playoffUserGame(), playoff:true}); if(GM && isPosCoach()) GM.spectate = true; }
 function simPlayoffUser(){
   const g = playoffUserGame();
   pgSnap();
