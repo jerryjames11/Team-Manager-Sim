@@ -2775,27 +2775,95 @@ function userPrice(p, ageBump){
   // hometown kids take a little less to play for the club they grew up with
   return Math.round(marketFor(p, ageBump) * hometownDisc(meT(), ensureBio(p)) * 10) / 10;
 }
-function tagSalaryFor(p, t){
-  // top-tier guaranteed money: a healthy premium over market
-  const disc = hometownDisc(t || meT(), ensureBio(p));
-  return Math.round((marketFor(p, 1) * disc * 1.25 + 1) * 10) / 10;
+function topPosAvg(pos, n){
+  const L = []; G.teams.forEach(t => t.roster.forEach(x => { if(x.pos === pos) L.push(x.salary || 0); }));
+  L.sort((a,b) => b - a); const top = L.slice(0, n); return top.length ? top.reduce((a,b) => a+b, 0) / top.length : 1;
+}
+/* NFL style: franchise = top-5 average at his position, transition = top-10 average,
+   or 120% of his last salary if higher. 2nd straight tag 120% of last, 3rd+ 144%. */
+function tagSalaryFor(p, t, kind){
+  const tc = p.tagCount || 0, avg = topPosAvg(p.pos, kind === 'trans' ? 10 : 5);
+  const mult = tc >= 2 ? 1.44 : 1.2;
+  return Math.round(Math.max(avg, (p.salary || 0) * mult, minSalary()) * 10) / 10;
 }
 function pendingUFAs(t){ return t.roster.filter(p => p.years <= 0 && !p.tagged); }
-function tagPlayer(pid){
+function tagPlayer(pid, kind){
   const me = meT();
-  if(G.tagUsed){ alert('You already used your franchise tag this year — one per club.'); return; }
+  if(G.tagUsed){ alert('You already used your tag this year. One franchise or transition tag per club.'); return; }
   const p = me.roster.find(x => x.id === pid);
   if(!p || p.years > 0) return;
-  const sal = tagSalaryFor(p);
-  p.years = 1; p.salary = sal; p.tagged = true; p.resigned = true;
+  const tr = kind === 'trans', sal = tagSalaryFor(p, me, kind);
+  p.years = 1; p.salary = sal; p.tagged = true; p.resigned = true; p.rsOff = G.phase === 'offseason'; p.transition = tr; p.tagCount = (p.tagCount||0) + 1;
+  p.contract = { base:[sal], bonusProration:0, bonusYearsLeft:0, totalBonus:0, gtdYrs:1 };
   p.contractYear = G.year;
   G.tagUsed = true;
-  logEv(p, 'ct', 'Franchise tagged by '+me.city+' — '+money(sal)+' gtd', 0);
+  logEv(p, 'ct', (tr ? 'Transition' : 'Franchise')+' tagged by '+me.city+' · '+money(sal)+' gtd'+(p.tagCount > 1 ? ' (tag #'+p.tagCount+')' : ''), 0);
   bumpRel(p, 'coach', 1);
+  save(); render();
+}
+/* ---------- transition tag: rival offer sheet, you match or let him go ---------- */
+function transOfferSheet(){
+  const me = meT(); if(!me || G.mode === 'player') return;
+  me.roster.filter(p => p.transition && p.tagged && p.contractYear === G.year).forEach(p => {
+    const lvl = tgInterest(p); if(Math.random() > .15 + lvl * .15) return;
+    const ts = G.teams.filter(t => t.idx !== G.userTeam && capRoom(t) >= p.salary * 1.1).sort(() => Math.random() - .5);
+    if(!ts.length) return;
+    const t = ts[0], apy = Math.round(Math.max(p.salary * R(1.05, 1.3), marketFor(p) * R(1.1, 1.35)) * 10) / 10, yrs = RI(3, 5);
+    G.offerSheet = { pid: p.id, team: t.idx, apy, yrs };
+  });
+}
+function offerSheetHTML(){
+  const o = G.offerSheet; if(!o) return ''; const p = meT().roster.find(x => x.id === o.pid), t = G.teams[o.team]; if(!p || !t){ G.offerSheet = null; return ''; }
+  return '<div class="panel" style="margin-bottom:8px;border-color:var(--gold)"><div class="hd disp" style="color:var(--gold)">Offer sheet · '+esc(p.name)+'</div><p class="sub" style="margin:4px 0">'+esc(t.city+' '+t.name)+' signed your transition-tagged '+PL(p)+' to an offer sheet: <b style="color:var(--chalk)">'+money(o.apy)+'/yr × '+o.yrs+'</b>, 30% bonus. Match it and he stays on those terms. Decline and he leaves with no compensation.</p>' +
+    '<div style="display:flex;gap:8px"><button class="btn primary" onclick="offerSheetMatch(true)">Match ('+money(o.apy)+' cap hit)</button><button class="btn danger" onclick="offerSheetMatch(false)">Let him go</button></div></div>';
+}
+function offerSheetMatch(yes){
+  const o = G.offerSheet; if(!o) return; const me = meT(), p = me.roster.find(x => x.id === o.pid), t = G.teams[o.team]; G.offerSheet = null; if(!p || !t){ render(); return; }
+  const s = buildSchedule(o.apy, o.yrs, .3, 'flat', 0, 1);
+  if(yes){
+    if(schedHit(s, 0) - p.salary > capRoom(me)){ G.offerSheet = o; alert('Not enough cap room to match. Clear '+money(Math.round((schedHit(s,0) - p.salary - capRoom(me))*10)/10)+' first.'); return; }
+    ctApply(p, s, 'resign', me); p.tagged = false; p.transition = false; p.tagCount = 0;
+    logEv(p, 'ct', 'Offer sheet matched: '+money(o.apy)+'/yr × '+o.yrs, 0); logOwnerMove('Matched '+t.abbr+'\'s offer sheet for '+p.name+'.');
+  } else {
+    me.roster = me.roster.filter(x => x !== p); ctApply(p, s, 'fa', t); p.tagged = false; p.transition = false; p.tagCount = 0; t.roster.push(p);
+    logEv(p, 'move', 'Signed offer sheet with '+t.city+': '+money(o.apy)+'/yr × '+o.yrs, 0); logOwnerMove('Let '+p.name+' go to '+t.abbr+' on an offer sheet.');
+  }
+  save(); render();
+}
+/* ---------- pay cut request ---------- */
+function payCutAsk(pid){
+  const p = meT().roster.find(x => x.id === pid); if(!p) return;
+  const why = payCutWhy(p); if(why){ alert(why); return; }
+  const opts = [10, 20, 30].map(pc => '<button class="btn" onclick="uiDlgClose();payCutDo('+pid+','+pc+')">-'+pc+'% ('+money(Math.round(p.salary*(1-pc/100)*10)/10)+')</button>').join('');
+  uiDlgShow('<div class="ui-box" role="alertdialog"><div class="ui-msg">Ask '+uiEsc(p.name)+' to take a pay cut? He makes '+money(p.salary)+' this year, market value about '+money(marketFor(p))+'. A cut lowers his base for every year left. He may refuse or ask for his release.</div><div class="ui-btns" style="flex-wrap:wrap">'+opts+'<button class="btn" onclick="uiDlgClose()">Cancel</button></div></div>');
+}
+function payCutWhy(p){
+  if(p.rk && rkLocked(p)) return 'Rookie deal.';
+  if(p.tagged) return 'Tag salaries are fixed.';
+  if(p.pcYear === G.year) return 'Already asked this year.';
+  if((contractOf(p).base[0]||0) < 1.5) return 'Base salary too small.';
+  return '';
+}
+function payCutDo(pid, pc){
+  const me = meT(), p = me.roster.find(x => x.id === pid); if(!p) return;
+  const why = payCutWhy(p); if(why){ alert(why); return; }
+  p.pcYear = G.year; ensureBio(p);
+  const over = p.salary / Math.max(.5, marketFor(p)), mood = p.rel.coach || 50;
+  const yes = clamp(.15 + Math.max(0, over - 1) * .9 + (p.age >= 31 ? .2 : 0) + (mood - 50) / 200 - (pc - 10) / 100 * 1.2, .03, .9);
+  const r = Math.random();
+  if(r < yes){
+    const c = contractOf(p); c.base = c.base.map(b => Math.round(b * (1 - pc/100) * 10) / 10); const before = p.salary; p.salary = schedHit(c, 0);
+    bumpRel(p, 'coach', -3); logEv(p, 'ct', 'Took a '+pc+'% pay cut ('+money(before)+' to '+money(p.salary)+')', 0); logOwnerMove(p.name+' accepted a '+pc+'% pay cut. Saves '+money(Math.round((before-p.salary)*10)/10)+' this year.');
+    alert(p.name+' accepts. His cap hit drops to '+money(p.salary)+'.');
+  } else if(r < yes + (pc >= 20 ? .35 : .2) && (over > 1.1 || p.age >= 30)){
+    bumpRel(p, 'coach', -10); p.wantsRelease = G.year; logEv(p, 'ct', 'Refused a pay cut and asked for his release', 0);
+    alert(p.name+' refuses and asks to be released. Cut him or keep paying him. His mood took a hit.');
+  } else { bumpRel(p, 'coach', -5); logEv(p, 'ct', 'Refused a '+pc+'% pay cut', 0); alert(p.name+' refuses. He is keeping his current deal.'); }
   save(); render();
 }
 function openFreeAgency(){
   runExpiry();
+  try { transOfferSheet(); } catch(e){ console.error('offer sheet', e); }
   G.phase = 'fa'; faFilter = 'ALL'; faTeamFilter = 'FA';
   try { proDayEvent(); } catch(e){ console.error('pro day', e); }
   try { aiCapCasualtyCuts(); } catch(e){ console.error('cap cuts', e); }
@@ -2888,6 +2956,7 @@ function contractOf(p){
     // than let a stale/mismatched array silently produce a wrong (or zero) salary down the line
     p.contract = { base: Array(Math.max(p.years,1)).fill(p.salary), bonusProration: 0, bonusYearsLeft: 0, totalBonus: 0 };
   }
+  if(p.contract.rb && p.contract.rb.length !== p.contract.base.length) p.contract.rb = null;
   return p.contract;
 }
 /* trades only accelerate the unamortized signing bonus. Salary goes with the player, even after June 1. */
@@ -2980,7 +3049,7 @@ function ctMinGtd(p){ return Math.max(0, ctExpectedGtd(p) - .2); }
 function rsRecent(p){ const h = p.rsHist || []; return h.filter(y => G.year - y < 3).length; }
 function rsFatigue(p){ return Math.max(0, rsRecent(p) - 1); }           // restructured 2+ times in 3 yrs
 function ctFatigueMult(p){ return 1 + .08 * rsFatigue(p); }
-function buildSchedule(apy, years, bonusPct, shape, voids, gtdYrs){
+function buildSchedule(apy, years, bonusPct, shape, voids, gtdYrs, rbAmt, rbYr){
   years = Math.max(1, Math.round(years)); voids = clamp(voids||0, 0, 2);
   const total = Math.round(apy * years * 10) / 10;
   const bonus = Math.round(total * clamp(bonusPct, 0, .6) * 10) / 10;
@@ -2991,10 +3060,13 @@ function buildSchedule(apy, years, bonusPct, shape, voids, gtdYrs){
   const ws = w.reduce((a,b)=>a+b,0);
   const base = w.map(x => Math.round(baseTotal * x / ws * 10) / 10);
   base[base.length-1] = Math.round((base[base.length-1] + baseTotal - base.reduce((a,b)=>a+b,0)) * 10) / 10;
-  return { base, bonusProration: pror, bonusYearsLeft: pyrs, totalBonus: bonus, gtdYrs: clamp(gtdYrs||0, 0, years), voids: pyrs > years ? pyrs - years : 0, total };
+  let rb = null;
+  if(rbAmt > 0){ const y = clamp(rbYr||0, 0, years-1), amt = Math.round(Math.min(rbAmt, Math.max(0, base[y] - .5)) * 10) / 10;
+    if(amt > 0){ rb = Array(years).fill(0); rb[y] = amt; base[y] = Math.round((base[y] - amt) * 10) / 10; } }
+  return { base, rb, bonusProration: pror, bonusYearsLeft: pyrs, totalBonus: bonus, gtdYrs: clamp(gtdYrs||0, 0, years), voids: pyrs > years ? pyrs - years : 0, total };
 }
-function schedHit(s, i){ return Math.round(((s.base[i]||0) + (i < s.bonusYearsLeft ? s.bonusProration : 0)) * 10) / 10; }
-function schedGtd(s){ let g = s.totalBonus; for(let i=0;i<Math.min(s.gtdYrs||0, s.base.length);i++) g += s.base[i]; return Math.round(g*10)/10; }
+function schedHit(s, i){ return Math.round(((s.base[i]||0) + ((s.rb && s.rb[i])||0) + (i < s.bonusYearsLeft ? s.bonusProration : 0)) * 10) / 10; }
+function schedGtd(s){ let g = s.totalBonus + ((s.rb && s.rb[0]) || 0); for(let i=0;i<Math.min(s.gtdYrs||0, s.base.length);i++) g += s.base[i]; return Math.round(g*10)/10; }
 function schedDeadIfCut(s, i){ // cut before year i is played: remaining bonus + remaining guaranteed base
   let d = Math.max(0, s.bonusYearsLeft - i) * s.bonusProration;
   for(let k=i; k<Math.min(s.gtdYrs||0, s.base.length); k++) d += s.base[k];
@@ -3002,11 +3074,12 @@ function schedDeadIfCut(s, i){ // cut before year i is played: remaining bonus +
 }
 /* what the deal is worth to him, per year, vs what he wants */
 function ctRead(p, d, askApy){
-  const s = buildSchedule(d.apy, d.years, d.bonusPct, d.shape, d.voids, d.gtdYrs);
+  const s = buildSchedule(d.apy, d.years, d.bonusPct, d.shape, d.voids, d.gtdYrs, d.rb, d.rbYr);
   const total = s.total, gtd = schedGtd(s), share = total ? gtd/total : 0, exp = ctExpectedGtd(p);
   const want = p.askYears || 3;
   const yFit = 1 - Math.min(.12, Math.abs(d.years - want) * .03) + (p.age >= 30 && d.years > want ? .03 : 0);
-  const worthApy = d.apy * (1 + .3 * (share - exp)) * yFit;
+  const rbLate = s.rb ? s.rb.reduce((a,v,i) => a + (i > 0 ? v * .15 : 0), 0) / d.years : 0; // later-year roster bonus is less secure to him
+  const worthApy = (d.apy * (1 + .3 * (share - exp)) + (d.inc||0) * .5 - rbLate) * yFit;
   const ask = askApy * ctFatigueMult(p);
   const ratio = worthApy / ask;
   const lowG = share < ctMinGtd(p);
@@ -3020,6 +3093,24 @@ function ctAskApy(p, mode){
   const add = Math.max(1, (cDraft && cDraft.pid === p.id ? cDraft.years : p.years + 2) - p.years);
   return Math.round((rem + userPrice(p, 1) * add) / (p.years + add) * 10) / 10;
 }
+/* ---------- incentives: one target per position, earned money hits next year's cap ---------- */
+const INC_STAT = { QB:['py','pass yds'], RB:['ry','rush yds'], WR:['cy','rec yds'], TE:['cy','rec yds'], DL:['sk','sacks'], LB:['tk','tackles'], CB:['int','INTs'], S:['tk','tackles'], OL:['gp','games'], K:['fgm','FGs made'], P:['pu','punts'], LS:['gp','games'] };
+function incTarget(p){
+  const st = (INC_STAT[p.pos] || ['gp','games'])[0];
+  if(st === 'gp') return { st, tgt: 14 };
+  const L = BS_LINE[p.pos] || {}, f = Math.max(.25, Math.min(1.15, .25 + (p.rating - 65) * .0375)), base = (L[st] || 10) * (st === 'tk' ? .6 + .4*f : f);
+  return { st, tgt: Math.max(1, Math.round(base * .95)) };
+}
+function incLabel(p, T){ return Number(T.tgt).toLocaleString()+' '+(INC_STAT[p.pos] || ['gp','games'])[1]; }
+function incAttach(p, amt){ const T = incTarget(p); contractOf(p).inc = { amt: Math.round(amt*100)/100, st: T.st, tgt: T.tgt }; }
+function incCheck(p, t){
+  const c = p.contract; if(!c || !c.inc || !c.inc.amt || !p.st) return;
+  const hit = (p.st[c.inc.st] || 0) >= c.inc.tgt;
+  if(hit){ G.incCapNext = G.incCapNext || {}; G.incCapNext[t.idx] = Math.round(((G.incCapNext[t.idx]||0) + c.inc.amt) * 10) / 10;
+    logEv(p, 'ct', 'Earned incentive: '+money(c.inc.amt)+' for '+incLabel(p, c.inc)+' (counts next year)', 0);
+    if(t.idx === G.userTeam) logOwnerMove(p.name+' earned a '+money(c.inc.amt)+' incentive. Counts on next year\'s cap.'); }
+  if(p.years <= 1) c.inc = null;
+}
 let cDraft = null;
 function ctPlayer(pid){ return G.fa.find(x => x.id === pid) || meT().roster.find(x => x.id === pid); }
 function openContract(mode, pid){
@@ -3028,7 +3119,7 @@ function openContract(mode, pid){
   if(mode === 'extend' && p.years <= 1) mode = 'resign';
   if(mode === 'extend' && p.contractYear && G.year - p.contractYear < 1 && !p.demand){ alert(p.name+' just signed. His camp wants a year before revisiting terms.'); return; }
   const yrs = mode === 'extend' ? p.years + 2 : clamp(p.askYears || 3, 1, 5);
-  cDraft = { pid, mode, years: Math.min(6, yrs), apy: 0, bonusPct: .3, gtdYrs: 1, shape:'flat', voids: 0 };
+  cDraft = { pid, mode, years: Math.min(6, yrs), apy: 0, bonusPct: .3, gtdYrs: 1, shape:'flat', voids: 0, rb: 0, rbYr: 0, inc: 0 };
   const F = mode === 'fa' && fzOn() ? fzF() : null, o = F && F.offers[pid];
   if(o && o.struct){ Object.assign(cDraft, o.struct); cDraft.apy = o.counter ? o.counter.sal : o.sal; }
   else cDraft.apy = Math.round(ctAskApy(p, mode) * 10) / 10;
@@ -3036,12 +3127,15 @@ function openContract(mode, pid){
 }
 function ctSet(k, v){
   const d = cDraft; if(!d) return; const p = ctPlayer(d.pid);
-  if(k === 'years'){ const min = d.mode === 'extend' ? p.years + 1 : 1; d.years = clamp(d.years + v, min, 6); d.gtdYrs = Math.min(d.gtdYrs, d.years); if(d.years + d.voids > 5) d.voids = Math.max(0, 5 - d.years); }
+  if(k === 'years'){ const min = d.mode === 'extend' ? p.years + 1 : 1; d.years = clamp(d.years + v, min, 6); d.gtdYrs = Math.min(d.gtdYrs, d.years); d.rbYr = Math.min(d.rbYr||0, d.years - 1); if(d.years + d.voids > 5) d.voids = Math.max(0, 5 - d.years); }
   else if(k === 'apy'){ const step = Math.max(.1, Math.round(ctAskApy(p, d.mode) * .025 * 10) / 10); d.apy = Math.max(.5, Math.round((d.apy + v*step) * 10) / 10); }
   else if(k === 'bonus') d.bonusPct = clamp(Math.round((d.bonusPct + v*.05)*100)/100, 0, .6);
   else if(k === 'gtd') d.gtdYrs = clamp(d.gtdYrs + v, 0, d.years);
   else if(k === 'shape') d.shape = v;
   else if(k === 'voids') d.voids = clamp(v, 0, Math.max(0, 5 - d.years));
+  else if(k === 'rb'){ const step = Math.max(.5, Math.round(d.apy * .1 * 2) / 2); d.rb = Math.max(0, Math.round(((d.rb||0) + v*step) * 10) / 10); }
+  else if(k === 'rbyr') d.rbYr = clamp(v, 0, d.years - 1);
+  else if(k === 'inc'){ const step = Math.max(.25, Math.round(d.apy * .05 * 4) / 4); d.inc = Math.max(0, Math.round(((d.inc||0) + v*step) * 100) / 100); }
   else if(k === 'preset'){ if(v === 'relief'){ d.bonusPct = .5; d.shape = 'esc'; d.voids = Math.min(1, Math.max(0, 5 - d.years)); d.gtdYrs = Math.min(1, d.years); }
     else if(v === 'bal'){ d.bonusPct = .3; d.shape = 'flat'; d.voids = 0; d.gtdYrs = Math.min(1, d.years); }
     else { d.bonusPct = .15; d.shape = 'front'; d.voids = 0; d.gtdYrs = Math.min(2, d.years); } }
@@ -3064,10 +3158,13 @@ function contractHTML(){
     stp('Years', d.years, 'years') + stp('Per year (APY)', money(d.apy), 'apy') + stp('Signing bonus', Math.round(d.bonusPct*100)+'%', 'bonus') + stp('Guaranteed base', d.gtdYrs ? 'Yr 1'+(d.gtdYrs>1?'–'+d.gtdYrs:'') : 'none', 'gtd') +
     seg('Structure', 'shape', [['flat','Flat'],['esc','Escalate'],['front','Front']], d.shape) +
     seg('Void years', 'voids', [[0,'0'],[1,'1'],[2,'2']].filter(o => o[0] === 0 || d.years + o[0] <= 5), d.voids) +
+    stp('Roster bonus', d.rb ? money(s.rb ? s.rb.reduce((a,b)=>a+b,0) : 0) : 'none', 'rb') +
+    (d.rb ? seg('Roster bonus year', 'rbyr', Array.from({length:d.years}, (_,i) => [i, 'Yr '+(i+1)]), d.rbYr||0) : '') +
+    stp('Incentives / yr', d.inc ? money(d.inc)+' · '+incLabel(p, incTarget(p)) : 'none', 'inc') +
     '<div class="sub" style="font-size:10px">Bonus spreads over '+(s.bonusYearsLeft||0)+' yr'+(s.bonusYearsLeft===1?'':'s')+(s.voids?' ('+d.years+' real + '+s.voids+' void). Void years add <b style="color:#B48CF0">'+money(Math.round(s.bonusProration*s.voids*10)/10)+'</b> dead money when the deal ends.':'.')+'</div></div>';
   // cap table
   let rows = '';
-  for(let i=0;i<d.years;i++) rows += '<tr><td>'+(G.year+i+(['hub','playoffs'].includes(G.phase)?1:0))+'</td><td>'+money(s.base[i])+'</td><td>'+(i<s.bonusYearsLeft?money(s.bonusProration):'—')+'</td><td class="hit">'+money(schedHit(s,i))+'</td><td>'+(i<s.gtdYrs?'<span class="up">✓</span>':'no')+'</td><td class="dn">'+money(schedDeadIfCut(s,i))+'</td></tr>';
+  for(let i=0;i<d.years;i++) rows += '<tr><td>'+(G.year+i+(['hub','playoffs'].includes(G.phase)?1:0))+'</td><td>'+money(s.base[i])+(s.rb && s.rb[i] ? '<br><span style="color:#5FB3F0;font-size:9.5px">+'+money(s.rb[i])+' RB</span>' : '')+'</td><td>'+(i<s.bonusYearsLeft?money(s.bonusProration):'—')+'</td><td class="hit">'+money(schedHit(s,i))+'</td><td>'+(i<s.gtdYrs?'<span class="up">✓</span>':'no')+'</td><td class="dn">'+money(schedDeadIfCut(s,i))+'</td></tr>';
   for(let i=0;i<s.voids;i++) rows += '<tr class="void"><td>'+(G.year+d.years+i+(['hub','playoffs'].includes(G.phase)?1:0))+' void</td><td>—</td><td>'+money(s.bonusProration)+'</td><td>'+(i===0?money(Math.round(s.bonusProration*s.voids*10)/10)+' dead':'')+'</td><td></td><td></td></tr>';
   const gB = schedGtd(s) - s.totalBonus, ng = s.total - schedGtd(s);
   const pct = v => clamp(v / Math.max(1,s.total) * 100, 0, 100);
@@ -3075,7 +3172,7 @@ function contractHTML(){
   h += '<div class="ct2-card"><div class="ct2-h">Cap by year<em>total '+money(s.total)+' · guaranteed '+money(schedGtd(s))+'</em></div><div class="ct2-tw"><table class="ct2-t"><tr><th>Year</th><th>Base</th><th>Bonus</th><th>Cap hit</th><th>Gtd</th><th>Dead if cut</th></tr>'+rows+'</table></div>' +
     '<div class="ct2-bar"><i style="width:'+pct(s.totalBonus)+'%;background:var(--gold)"></i><i style="width:'+pct(gB)+'%;background:var(--green)"></i><i style="width:'+pct(ng)+'%;background:#3a4a63"></i></div>' +
     '<div class="ct2-leg"><span><i style="background:var(--gold)"></i>Bonus '+money(s.totalBonus)+'</span><span><i style="background:var(--green)"></i>Gtd base '+money(Math.round(gB*10)/10)+'</span><span><i style="background:#3a4a63"></i>Not gtd '+money(Math.round(ng*10)/10)+'</span></div>' +
-    '<div class="sub" style="font-size:10px">Room this year after: <b style="color:'+(roomAfter>=0?'var(--green)':'var(--red)')+'">'+money(Math.round(roomAfter*10)/10)+'</b>. Flat, no bonus would hit '+money(d.apy)+'.</div></div>';
+    (d.inc ? '<div class="sub" style="font-size:10px">Incentives: up to '+money(d.inc)+'/yr if he hits '+incLabel(p, incTarget(p))+'. Earned money counts on next year\'s cap. Worth about half to him.</div>' : '') + '<div class="sub" style="font-size:10px">Room this year after: <b style="color:'+(roomAfter>=0?'var(--green)':'var(--red)')+'">'+money(Math.round(roomAfter*10)/10)+'</b>. Flat, no bonus would hit '+money(d.apy)+'.</div></div>';
   // his read
   const pos = clamp((R.ratio - .75) / .4 * 100, 2, 98);
   const verdict = R.tier === 'accept' ? '<b class="up">'+Math.round(R.ratio*100)+'% ✓ he signs</b>' : R.tier === 'counter' ? '<b style="color:var(--orange)">'+Math.round(R.ratio*100)+'% close</b>' : R.tier === 'lowg' ? '<b class="dn">wants more guaranteed</b>' : '<b class="dn">'+Math.round(R.ratio*100)+'% too low</b>';
@@ -3094,19 +3191,20 @@ function contractHTML(){
   return h + '</div></div>';
 }
 function ctApply(p, s, mode, team){
-  p.contract = { base: s.base.slice(), bonusProration: s.bonusProration, bonusYearsLeft: s.bonusYearsLeft, totalBonus: s.totalBonus, gtdYrs: s.gtdYrs, voids: s.voids };
+  p.contract = { base: s.base.slice(), rb: s.rb ? s.rb.slice() : null, bonusProration: s.bonusProration, bonusYearsLeft: s.bonusYearsLeft, totalBonus: s.totalBonus, gtdYrs: s.gtdYrs, voids: s.voids };
   if(team && team.idx === G.userTeam && currentCoach('CA')){ // analyst shaves 3% off the base
     p.contract.base = p.contract.base.map(b => Math.round(b * .97 * 10) / 10);
   }
   p.years = s.base.length;
   p.salary = schedHit(p.contract, 0);
   p.contractYear = G.year;
+  if(cDraft && cDraft.pid === p.id && cDraft.inc) incAttach(p, cDraft.inc);
 }
 function ctSubmit(){
   const d = cDraft; if(!d) return; const p = ctPlayer(d.pid), me = meT(); if(!p) return;
   const ask = ctAskApy(p, d.mode), R = ctRead(p, d, ask), s = R.s;
   if(d.mode === 'fa' && fzOn()){
-    const r = fzPlaceOffer(p.id, d.apy, d.years, {bonusPct:d.bonusPct, gtdYrs:d.gtdYrs, shape:d.shape, voids:d.voids}, schedHit(s,0), R.worthApy);
+    const r = fzPlaceOffer(p.id, d.apy, d.years, {bonusPct:d.bonusPct, gtdYrs:d.gtdYrs, shape:d.shape, voids:d.voids, rb:d.rb, rbYr:d.rbYr, inc:d.inc}, schedHit(s,0), R.worthApy);
     if(r.kind === 'blocked'){ alert(r.msg); return; }
     closeModal(); render(); return;
   }
@@ -3132,7 +3230,7 @@ function ctSubmit(){
     const c = contractOf(p), oldBonusLeft = Math.round(c.bonusProration * c.bonusYearsLeft * 10) / 10;
     ctApply(p, s, d.mode, me);
     if(oldBonusLeft > 0){ const pc = p.contract, yrs = Math.max(pc.bonusYearsLeft, Math.min(5, p.years)); pc.bonusProration = Math.round((pc.bonusProration*pc.bonusYearsLeft + oldBonusLeft) / yrs * 100) / 100; pc.bonusYearsLeft = yrs; pc.totalBonus += oldBonusLeft; p.salary = schedHit(pc, 0); }
-    p.resigned = d.mode === 'resign' || p.resigned; if(d.mode === 'extend') p.resigned = true;
+    p.resigned = d.mode === 'resign' || p.resigned; if(d.mode === 'extend') p.resigned = true; if(p.resigned) p.rsOff = G.phase === 'offseason'; if(d.mode !== 'fa') p.tagCount = 0;
     if(d.mode === 'resign' && G.phase === 'tag'){ p.tagWinYear = G.year; if(G.walkPlan) delete G.walkPlan[p.id]; }
     if(p.demand || p.holdout){ if(p.holdout) logEv(p, 'ct', 'Ends holdout with a new deal', 0); p.demand = null; p.holdout = false; p.holdoutWeeks = 0; }
     logEv(p, 'ct', (d.mode==='resign'?'Re-signed':'Extended')+': '+money(s.total)+' / '+d.years+' yrs, '+money(schedGtd(s))+' guaranteed', 0);
@@ -3149,8 +3247,9 @@ function releaseSplit(p, pj1){
   let gFuture = 0; for(let k=1; k<Math.min(gtd, c.base.length); k++) gFuture += c.base[k];
   const thisBase = inSeasonPhase() ? (c.base[0]||0) : (gtd >= 1 ? (c.base[0]||0) : 0);
   const thisPr = c.bonusYearsLeft > 0 ? c.bonusProration : 0;
-  if(pj1 || isPostJune1()) return { now: Math.round((thisPr + thisBase)*10)/10, next: Math.round((rem - thisPr + gFuture)*10)/10 };
-  return { now: Math.round((rem + thisBase + gFuture)*10)/10, next: 0 };
+  const rbPaid = c.rb && c.rb[0] && G.phase !== 'tag' ? c.rb[0] : 0; // roster bonus is paid when the league year opens
+  if(pj1 || isPostJune1()) return { now: Math.round((thisPr + thisBase + rbPaid)*10)/10, next: Math.round((rem - thisPr + gFuture)*10)/10 };
+  return { now: Math.round((rem + thisBase + gFuture + rbPaid)*10)/10, next: 0 };
 }
 function chargeRelease(t, p, pj1){
   const sp = releaseSplit(p, pj1);
@@ -3224,14 +3323,14 @@ function applyRestructure(p, amt, voids, team){
   const c = contractOf(p);
   if(rsEligible(p)) return {ok:false, msg:rsEligible(p)};
   const n = rsRecent(p);
-  if(n >= 1 && Math.random() < .3 + .2*(n-1)){ bumpRel(p, 'coach', -4); p.rsYear = G.year; return {ok:false, msg:p.name+' turned it down. He was restructured recently and wants his base salary.'}; }
+  if(Math.random() < (p.age >= 32 ? .1 : .03)){ bumpRel(p, 'coach', -2); p.rsYear = G.year; return {ok:false, msg:p.name+' turned it down. '+(p.age >= 32 ? 'At '+p.age+' he worries the added dead money gets him cut sooner.' : 'His agent wants to keep the base salary as is this year.')}; }
   const P = rsPreview(p, amt, voids || 0);
   const before = p.salary;
   c.base[0] = P.after.base[0]; c.bonusProration = Math.round(P.after.bonusProration*100)/100; c.bonusYearsLeft = P.S;
   c.totalBonus = Math.round(((c.totalBonus||0) + amt)*10)/10; c.voids = Math.max(0, P.S - p.years);
   p.salary = schedHit(c, 0);
   p.rsYear = G.year; (p.rsHist = p.rsHist || []).push(G.year);
-  bumpRel(p, 'coach', n >= 1 ? -5 : 3);
+  bumpRel(p, 'coach', 2);
   return {ok:true, saved: Math.round((before - p.salary)*10)/10};
 }
 function doRestructure(){
@@ -3351,7 +3450,7 @@ function buildContractSchedule(totalValue, years, bonusPct, escalating){
   base[base.length-1] = Math.round((base[base.length-1] + drift) * 10) / 10;
   return { base, bonusProration, bonusYearsLeft: bonusYears, totalBonus: bonusTotal };
 }
-function scheduleSalary(sched, yearIdx){ return (sched.base[yearIdx] || 0) + (yearIdx < sched.bonusYearsLeft ? sched.bonusProration : 0); }
+function scheduleSalary(sched, yearIdx){ return (sched.base[yearIdx] || 0) + ((sched.rb && sched.rb[yearIdx]) || 0) + (yearIdx < sched.bonusYearsLeft ? sched.bonusProration : 0); }
 function contractVerdict(offeredTotal, marketTotal, bonusPct, rating){
   if(marketTotal <= 0) return {tier:'accept', ratio:1, effectiveMarket:0};
   const guaranteedDiscount = bonusPct * 0.15; // more guaranteed money (bonus) is worth a small premium to a player
@@ -3369,8 +3468,10 @@ function contractVerdict(offeredTotal, marketTotal, bonusPct, rating){
   if(ratio >= 0.88) return {tier:'counter', ratio, effectiveMarket, gap: Math.round((effectiveMarket-offeredTotal)*10)/10};
   return {tier:'reject', ratio, effectiveMarket};
 }
-function payroll(t){ return t.roster.reduce((s,p) => s + p.salary, 0) + deadCapFor(t); }
-function capRoom(t){ return capNow() - payroll(t); }
+function payroll(t){ return t.roster.reduce((s,p) => s + p.salary, 0) + deadCapFor(t) + incCapFor(t); }
+function capRoom(t){ return capNow() + capRollFor(t) - payroll(t); }
+function capRollFor(t){ return (G.capRoll && G.capRoll[t.idx]) || 0; }
+function incCapFor(t){ return (G.incCap && G.incCap[t.idx]) || 0; }
 function posCount(t, pos){ return t.roster.filter(p => p.pos === pos && !p.ir).length; }
 function activeCount(t){ return t.roster.filter(p => !p.ir).length; }
 /* team overall: 75% depth-chart starters (weighted by position value) + 25% top backups */
@@ -3667,7 +3768,7 @@ function fzSign(p, t, sal, yrs, struct){
   const F = fzF(), mine = t.idx === G.userTeam;
   const i = G.fa.indexOf(p); if(i < 0) return;
   G.fa.splice(i, 1);
-  if(struct){ ctApply(p, buildSchedule(sal, yrs, struct.bonusPct, struct.shape, struct.voids, struct.gtdYrs), 'fa', t); }
+  if(struct){ ctApply(p, buildSchedule(sal, yrs, struct.bonusPct, struct.shape, struct.voids, struct.gtdYrs, struct.rb, struct.rbYr), 'fa', t); if(struct.inc && t.idx === G.userTeam) incAttach(p, struct.inc); }
   else { if(mine && fzCA()) sal = Math.round(sal * .97 * 10) / 10; p.salary = sal; p.years = yrs; p.contract = { base: Array(yrs).fill(sal), bonusProration: 0, bonusYearsLeft: 0, totalBonus: 0, gtdYrs: t.idx === G.userTeam ? 0 : (p.rating >= 80 ? 1 : 0) }; }
   p.injWeeks = 0; p.dressed = true; p.contractYear = G.year;
   ensureBio(p);
@@ -4632,7 +4733,7 @@ function resignPlayer(pid){
   const newSalary = userPrice(p, 1);
   p.years = RI(2,3);
   p.salary = newSalary;
-  p.resigned = true; p.contractYear = G.year;
+  p.resigned = true; p.rsOff = G.phase === 'offseason'; p.contractYear = G.year;
   p.contract = { base: Array(p.years).fill(newSalary), bonusProration: 0, bonusYearsLeft: 0, totalBonus: 0 };
   logEv(p, 'ct', 'Re-signed with '+me.city+' — '+money(newSalary)+'/yr × '+p.years, 0);
   bumpRel(p, 'coach', 3);
@@ -4708,7 +4809,7 @@ function proposeExtension(pid){
   p.years = newYears;
   p.salary = scheduleSalary(sched, 0);
   p.contractYear = G.year;
-  p.resigned = true; // don't double-decrement at the next March expiry pass
+  p.resigned = true; p.rsOff = G.phase === 'offseason'; // only a deal signed after the season ends skips the next rollover decrement
   if(p.demand || p.holdout){ if(p.holdout) logEv(p, 'ct', 'Ends holdout with a new deal', 0); p.demand = null; p.holdout = false; p.holdoutWeeks = 0; }
   logEv(p, 'ct', 'Extended +'+preview.d.addYears+' yr'+(preview.d.addYears>1?'s':'')+' — '+money(offeredTotal)+' total, '+money(sched.bonusProration)+'/yr bonus proration × '+sched.bonusYearsLeft+' yrs', 0);
   logOwnerMove('Extended '+p.name+' ('+p.spot+') — '+money(offeredTotal)+' total over '+newYears+' yrs.');
@@ -4912,6 +5013,8 @@ function advanceToTag(){
     // finances now accrue monthly during the season (see accrueMonthlyFinance, called from finishWeek) —
     // this final checkpoint just closes out fan-approval effects and business deals for the year
     seasonEndFanEffects();
+    G.capRollNext = {}; G.teams.forEach(t => { const r = Math.round(Math.max(0, Math.min(capRoom(t), capNow() * .15)) * 10) / 10; if(r > 0) G.capRollNext[t.idx] = r; });
+    if(G.capRollNext[G.userTeam]) logOwnerMove('Unused cap rolls over: '+money(G.capRollNext[G.userTeam])+' added to next year.');
     const capPct = (G.season % 10 === 0) ? 0 : R(0.02, 0.07);
     G.salaryCap = Math.round((capNow() * (1 + capPct)) * 10) / 10;
     logOwnerMove('League salary cap '+(capPct>0?'rises '+(Math.round(capPct*1000)/10)+'% to':'holds flat at')+' '+money(G.salaryCap)+'.');
@@ -4964,6 +5067,7 @@ function advanceToTag(){
       Object.keys(p.st).forEach(k => p.cst[k] += p.st[k]);
       if(!p.seasonLog) p.seasonLog = [];
       try { recBackfill(); recSeasonEnd(p, t); } catch(err){ console.error('rec', err); }
+      try { incCheck(p, t); } catch(err){ console.error('inc', err); }
       p.seasonLog.push({ year: G.year, team: t.abbr, pos: p.pos, spot: p.spot, st: Object.assign({}, p.st), post: p.pst ? Object.assign({}, p.pst) : postFromGlog(p, G.year), salary: p.salary }); p.pst = null;
       if(!isHistoryPriority(p) && p.seasonLog.length > 3) p.seasonLog = p.seasonLog.slice(-3);
     }
@@ -4989,24 +5093,26 @@ function advanceToTag(){
     retiring.forEach(p => { try { hofConsider(p, t); } catch(e){} });
     t.roster = t.roster.filter(p => !retiring.includes(p));
     t.roster.forEach(p => {
-      if(!p.resigned){
+      if(!(p.resigned && p.rsOff)){
         const c = contractOf(p); // lazy-init BEFORE decrementing — must see the correct pre-decrement years for a first-time rollover
         p.years--;
-        c.base.shift();
+        c.base.shift(); if(c.rb) c.rb.shift();
         if(c.bonusYearsLeft > 0) c.bonusYearsLeft--;
         if(c.gtdYrs) c.gtdYrs = Math.max(0, c.gtdYrs - 1);
         if(p.years <= 0 && c.bonusYearsLeft > 0){ // void years: the rest of the bonus accelerates now
           G.deadCapNext = G.deadCapNext || {}; G.deadCapNext[t.idx] = Math.round(((G.deadCapNext[t.idx]||0) + c.bonusProration*c.bonusYearsLeft)*10)/10;
           c.bonusYearsLeft = 0; c.voids = 0;
         }
-        p.salary = Math.round(((c.base[0]||0) + (c.bonusYearsLeft > 0 ? c.bonusProration : 0)) * 10) / 10;
+        p.salary = schedHit(c, 0);
       }
-      p.resigned = false;
+      p.resigned = false; p.rsOff = false; if(p.tagged && p.years <= 0){ p.tagged = false; p.transition = false; } else if(!p.tagged) p.tagCount = 0;
     });
     t.lastRecord = { w: t.w, l: t.l };
     t.w=0; t.l=0; t.pf=0; t.pa=0; t.preW=0; t.preL=0;
   });
   G.deadCap = G.deadCapNext || {}; G.deadCapNext = {};
+  G.capRoll = G.capRollNext || {}; G.capRollNext = {};
+  G.incCap = G.incCapNext || {}; G.incCapNext = {};
   // position coaches nudge their group's development, on top of normal aging — user's staff only
   meT().roster.forEach(p => {
     const coach = posCoachOf(p.pos);
@@ -7110,6 +7216,31 @@ function contractDemandsOffseason(){
   // AI clubs mostly pay up; the rest dig in
   G.teams.forEach(t => { if(t.idx === G.userTeam) return; t.roster.forEach(p => { if(!p.demand) return; if(Math.random() < .7 && capRoom(t) > p.demand.ask - p.salary){ resolveDemandPaid(p, t); } else if(Math.random() < .5){ p.holdout = true; p.demand.stage = 'holdout'; } }); });
 }
+/* GM consults the coach before any extension: demands plus his own targets (final-year core players) */
+function gmExtAsks(){
+  const me = meT(), g = G.gm || {name:'Your GM'};
+  const L = me.roster.filter(p => (p.demand && !p.demand.promised) || (p.years === 1 && !p.tagged && p.rating >= 80 && p.age <= 29 && !(p.rk && rkLocked(p))));
+  L.sort((a,b) => b.rating - a.rating).slice(0, 3).forEach(p => {
+    const yrs = p.demand ? RI(2,3) : (p.age <= 26 ? 4 : 3), apy = Math.round((p.demand ? p.demand.ask : userPrice(p, 1)) * 10) / 10;
+    if(apy - p.salary > capRoom(me) + 5) return;
+    gmExtShow(p.id, apy, yrs, p.demand ? 'He wants a new deal and may hold out.' : 'Final year of his deal. Locking him up now beats the open market.');
+  });
+}
+function gmExtShow(pid, apy, yrs, why){
+  const p = meT().roster.find(x => x.id === pid); if(!p) return; const nm = (G.gm && G.gm.name) || 'Your GM';
+  const show = () => uiDlgShow('<div class="ui-box" role="alertdialog"><div class="ui-msg"><b>'+uiEsc(nm)+' asks:</b> extend '+uiEsc(p.name)+' ('+uiEsc(p.spot||p.pos)+', '+p.age+', '+p.rating+' OVR)? '+yrs+' more years at '+money(apy)+'/yr. '+uiEsc(why)+'</div><div class="ui-btns" style="flex-wrap:wrap">' +
+    '<button class="btn" onclick="uiDlgClose();gmExtAnswer('+pid+',0)">Decline</button><button class="btn" onclick="uiDlgClose();gmExtAnswer('+pid+',2,'+apy+','+yrs+')">Adjust</button><button class="btn primary" onclick="uiDlgClose();gmExtAnswer('+pid+',1,'+apy+','+yrs+')">Approve</button></div></div>');
+  if(UIDLG.open) UIDLG.q.push(show); else show();
+}
+function gmExtAnswer(pid, a, apy, yrs){
+  const me = meT(), p = me.roster.find(x => x.id === pid); if(!p) return;
+  if(a === 0){ gmFeed('Coach passed on extending '+p.name+'.'); if(p.demand){ p.demand.refused = true; } save(); render(); return; }
+  if(a === 2){ openContract('extend', pid); if(cDraft){ cDraft.apy = apy; cDraft.years = Math.min(6, p.years + yrs); } render(); return; }
+  if(p.demand) resolveDemandPaid(p, me);
+  else { p.salary = apy; p.years = p.years + yrs; p.contractYear = G.year; p.contract = { base: Array(p.years).fill(apy), bonusProration: 0, bonusYearsLeft: 0, totalBonus: 0 }; logEv(p, 'ct', 'Extended · '+money(apy)+'/yr × '+p.years, 0); }
+  p.resigned = true; p.rsOff = G.phase === 'offseason';
+  gmFeed('Extended '+p.name+' · '+money(p.salary)+'/yr · coach approved.'); save(); render();
+}
 function resolveDemandPaid(p, t){
   const ask = p.demand ? p.demand.ask : marketFor(p);
   p.salary = Math.round(ask*10)/10; p.years = Math.max(p.years, 0) + RI(2,3); p.contractYear = G.year;
@@ -7149,6 +7280,7 @@ function holdoutWeek(){
 function gmHandleDemands(){
   if(G.mode === 'player' || iRun('contracts')) return;
   const me = meT();
+  if(G.mode === 'coachgm'){ gmExtAsks(); return; }
   me.roster.filter(p => p.demand && !p.demand.promised).forEach(p => {
     const extra = p.demand.ask - p.salary;
     if(p.rating >= 82 && extra <= capRoom(me) - 2){ resolveDemandPaid(p, me); gmFeed('Paid '+p.name+' · '+money(p.salary)+'/yr to head off a holdout.'); }
@@ -7466,7 +7598,8 @@ function coachDelegatedPhase(){
   return null;
 }
 function gmFeed(t){ if(!G.gmFeedLog) G.gmFeedLog = []; G.gmFeedLog.unshift({y:G.year, m:currentMonthLabel(), t}); G.gmFeedLog = G.gmFeedLog.slice(0, 30); if(G.mode==='owner') logOwnerMove(t); }
-function gmReq(){ if(!G.gmReq) G.gmReq = {fa:[], draft:[], keep:[]}; return G.gmReq; }
+function gmReq(){ if(!G.gmReq) G.gmReq = {fa:[], draft:[], keep:[]}; if(!G.gmReq.go) G.gmReq.go = []; return G.gmReq; }
+function gmFlag(id, kind){ const r = gmReq(), other = kind === 'keep' ? 'go' : 'keep'; r[other] = r[other].filter(x => x !== id); const i = r[kind].indexOf(id); if(i >= 0) r[kind].splice(i, 1); else r[kind].push(id); save(); render(); }
 function toggleGmReq(kind, id){ const r = gmReq()[kind]; const i = r.indexOf(id); if(i>=0) r.splice(i,1); else r.push(id); save(); render(); }
 function gmRel(){ if(G.gmRelation == null) G.gmRelation = 60; return G.gmRelation; }
 function whoName(who){ return who==='gm' ? (G.gm ? 'GM '+G.gm.name.split(' ').slice(-1)[0] : 'GM') : who==='hc' ? (G.hc ? 'Coach '+G.hc.name.split(' ').slice(-1)[0] : 'Head Coach') : (G.mode==='owner' ? 'You (owner)' : 'You'); }
@@ -7718,18 +7851,19 @@ function ownerHireGMDirect(id){
 function gmName(){ return G.mode==='owner' ? whoName(dutyBy('fa')) : (G.gm ? G.gm.name : 'Your GM'); }
 function gmCapFloor(){ const sp = G.gm ? G.gm.spending : 50; return capNow() * clamp(.09 - sp/1400, .02, .08); }
 function gmRunContracts(){
-  const me = meT(), keep = gmReq().keep, g = G.gm || {philo:'Balanced'};
+  const me = meT(), keep = gmReq().keep, go = gmReq().go, g = G.gm || {philo:'Balanced'};
   pendingUFAs(me).slice().sort((a,b)=>b.rating-a.rating).forEach(p => {
     if(p.tagged || p.resigned) return;
+    if(go.includes(p.id)){ gmFeed('Let '+p.name+' ('+PL(p)+') go to free agency · your call.'); return; }
     const cost = userPrice(p, 1), asked = keep.includes(p.id);
-    const fits = cost <= capRoom(me) + p.salary - gmCapFloor()*.5;
-    const wants = asked ? Math.random() < .45 + gmRel()/200 : (g.philo==='Youth' ? p.age<=28 && p.rating>=66 : g.philo==='Win now' ? p.rating>=72 : p.rating>=68 && p.age<=31);
+    const fits = asked ? cost <= capRoom(me) + p.salary : cost <= capRoom(me) + p.salary - gmCapFloor()*.5;
+    const wants = asked ? true : (g.philo==='Youth' ? p.age<=28 && p.rating>=66 : g.philo==='Win now' ? p.rating>=72 : p.rating>=68 && p.age<=31);
     if(fits && wants){ resignPlayer(p.id); gmFeed('Re-signed '+p.name+' ('+PL(p)+') · '+money(cost)+'/yr'+(asked?' · your request':'')+'.'); if(asked) G.gmRelation = clamp(gmRel()+1,0,100); }
     else if(asked) gmFeed('Let '+p.name+' walk · '+(fits?'not his type of player':'did not fit the cap')+'.');
   });
-  const left = pendingUFAs(me).filter(p => !p.resigned && !p.tagged && isPremiumFA(p)).sort((a,b)=>b.rating-a.rating);
+  const left = pendingUFAs(me).filter(p => !p.resigned && !p.tagged && isPremiumFA(p) && !go.includes(p.id)).sort((a,b)=>b.rating-a.rating);
   if(!G.tagUsed && left.length){ const t = left[0], sal = tagSalaryFor(t); if(sal <= capRoom(me) + t.salary){ tagPlayer(t.id); gmFeed('Franchise tagged '+t.name+' · '+money(sal)+'.'); } }
-  gmReq().keep = [];
+  gmReq().keep = []; gmReq().go = [];
 }
 function gmRunFA(){
   const me = meT(), req = gmReq().fa;
@@ -7822,7 +7956,7 @@ function gmPhaseHTML(duty){
   const star = (kind,id) => '<button class="btn tiny'+(req[kind].includes(id)?' primary':'')+'" onclick="toggleGmReq(\''+kind+'\','+id+')">★ '+(req[kind].includes(id)?'Requested':'Request')+'</button>';
   if(duty==='contracts'){
     const list = pendingUFAs(me).sort((a,b)=>b.rating-a.rating);
-    s += '<div class="panel"><div class="hd disp" style="font-size:14px">Expiring contracts</div>'+(list.length?'<table class="tbl"><tr><th>Player</th><th>Pos</th><th>OVR</th><th>Age</th><th>Asking</th><th></th></tr>'+list.map(p=>'<tr><td>'+pn(p)+'</td><td>'+PL(p)+'</td><td>'+p.rating+'</td><td>'+p.age+'</td><td>'+money(userPrice(p,1))+'</td><td>'+star('keep',p.id)+'</td></tr>').join('')+'</table>':'<p class="sub">Nobody expiring.</p>')+'</div>';
+    s += '<div class="panel"><div class="hd disp" style="font-size:14px">Expiring contracts</div>'+(list.length?'<table class="tbl"><tr><th>Player</th><th>Pos</th><th>OVR</th><th>Age</th><th>Asking</th><th></th></tr>'+list.map(p=>'<tr><td>'+pn(p)+'</td><td>'+PL(p)+'</td><td>'+p.rating+'</td><td>'+p.age+'</td><td>'+money(userPrice(p,1))+'</td><td style="white-space:nowrap"><button class="btn tiny'+(req.keep.includes(p.id)?' primary':'')+'" onclick="gmFlag('+p.id+',\'keep\')">Re-sign</button> <button class="btn tiny'+(req.go.includes(p.id)?' danger':'')+'" onclick="gmFlag('+p.id+',\'go\')">Let go</button></td></tr>').join('')+'</table>':'<p class="sub">Nobody expiring.</p>')+'</div>';
   } else if(duty==='fa'){
     const list = G.fa.slice().sort((a,b)=>b.rating-a.rating).slice(0, 16);
     s += '<div class="panel"><div class="hd disp" style="font-size:14px">Top free agents</div><p class="sub">Cap room '+money(capRoom(me))+'.</p><table class="tbl"><tr><th>Player</th><th>Pos</th><th>OVR</th><th>Age</th><th>Asking</th><th></th></tr>'+list.map(p=>'<tr><td>'+pn(p)+'</td><td>'+PL(p)+'</td><td>'+p.rating+'</td><td>'+p.age+'</td><td>'+money(userPrice(p,1))+'</td><td>'+star('fa',p.id)+'</td></tr>').join('')+'</table></div>';
@@ -9772,7 +9906,7 @@ function profileHTML(pid, closeLabel){
     L2 += pcKV('Demand', p.demand ? 'Wants '+money(p.demand.ask)+'/yr'+(p.holdout?' · holding out':'') : rkLocked(p) ? 'None · rookie deal locked' : 'None', p.demand ? '#ff8a8a' : null);
     if(p.home && p.hometownDiscPct) L2 += pcKV('Hometown discount', p.hometownDiscPct+'% for '+esc(p.home.city));
     let ca = '';
-    if(mine){ ca = extendBtnHTML(p) + (G.mode !== 'player' ? '<button class="btn tiny" '+(rsEligible(p)?'disabled title="'+esc(rsEligible(p))+'"':'')+' onclick="openRestructure('+p.id+')">Restructure</button> ' : '') + tagBtnHTML(p) + tradeBtnHTML(p, t); }
+    if(mine){ ca = extendBtnHTML(p) + (G.mode !== 'player' ? '<button class="btn tiny" '+(rsEligible(p)?'disabled title="'+esc(rsEligible(p))+'"':'')+' onclick="openRestructure('+p.id+')">Restructure</button> <button class="btn tiny" '+(payCutWhy(p)?'disabled title="'+esc(payCutWhy(p))+'"':'')+' onclick="payCutAsk('+p.id+')">Pay cut</button> ' : '') + tagBtnHTML(p) + tradeBtnHTML(p, t); }
     if(p.rk) ca += '<a href="#" class="sub" style="font-size:10.5px" onclick="event.preventDefault();openModal(\'rkscale\')">How rookie deals work</a>';
     const evs = (p.history||[]).filter(e => e.k==='ct'||e.k==='move').slice().reverse();
     const tr = '<div class="pc-scroll"><table class="tbl pc-tbl">'+(evs.length ? evs.map(e => '<tr><td class="sub">'+e.y+'</td><td>'+esc(e.t)+'</td></tr>').join('') : '<tr><td class="sub">Nothing on file.</td></tr>')+'</table></div>';
@@ -12096,7 +12230,10 @@ function requestRaise(){
   save(); render();
 }
 function faHTML(){
-  if(fzOn()) return fzBoardHTML();
+  if(G.offerSheet) return offerSheetHTML() + (fzOn() ? fzBoardHTML() : faHTMLCore());
+  return fzOn() ? fzBoardHTML() : faHTMLCore();
+}
+function faHTMLCore(){
   const me = meT();
   const limit = rosterLimit();
   const inFAPhase = G.phase === 'fa';
@@ -14743,7 +14880,7 @@ function resolvePlayerContract(accept){
   const pc = G.playerPendingContract;
   if(!myP || !pc) return;
   if(accept){
-    myP.years = pc.years; myP.salary = pc.offer; myP.resigned = true;
+    myP.years = pc.years; myP.salary = pc.offer; myP.resigned = true; myP.rsOff = G.phase === 'offseason';
     myP.contract = { base: Array(pc.years).fill(pc.offer), bonusProration:0, bonusYearsLeft:0, totalBonus:0 };
     logEv(myP, 'ct', 'Re-signed with '+meT().city+' — '+money(pc.offer)+'/yr × '+pc.years, 0);
     G.playerPendingContract = null;
@@ -14761,7 +14898,7 @@ function signWithTeam(teamIdx){
   const offerObj = (G.playerFAOffers||[]).find(o => o.teamIdx === teamIdx);
   if(!myP || !offerObj) return;
   const t = G.teams[teamIdx];
-  myP.years = offerObj.years || RI(2,3); myP.salary = offerObj.offer; myP.resigned = true; myP.dressed = true; myP.ir = false; myP.injWeeks = 0;
+  myP.years = offerObj.years || RI(2,3); myP.salary = offerObj.offer; myP.resigned = true; myP.rsOff = G.phase === 'offseason'; myP.dressed = true; myP.ir = false; myP.injWeeks = 0;
   myP.contract = { base: Array(myP.years).fill(offerObj.offer), bonusProration:0, bonusYearsLeft:0, totalBonus:0 };
   logEv(myP, 'move', 'Signed with '+t.city+' as a free agent — '+money(offerObj.offer)+'/yr', 0);
   t.roster.push(myP);
@@ -18324,7 +18461,7 @@ function tagHTML(){
   const tagged = me.roster.find(p => p.tagged && p.years === 1 && p.contractYear === G.year);
   const nextPay = me.roster.filter(p => p.years > 0).reduce((a,p) => a + p.salary, 0) + deadCapFor(me);
   const tagAmt = tagged ? tagged.salary : 0, rsAmt = me.roster.filter(p => p.tagWinYear === G.year && !p.tagged).reduce((a,p) => a + p.salary, 0);
-  const committed = nextPay - tagAmt - rsAmt, room = Math.round((capNow() - nextPay) * 10) / 10, cap = capNow();
+  const committed = nextPay - tagAmt - rsAmt, room = Math.round((capNow() + capRollFor(me) - incCapFor(me) - nextPay) * 10) / 10, cap = capNow();
   const days = Math.max(0, Math.round((leagueYearDate(G.year) - currentDate()) / 864e5));
   // holes: position group would fall below minimum if every unsigned pending player leaves
   const leaveAll = POS_ORDER.filter(pos => posCount(me, pos) - pending.filter(p => p.pos === pos && !p.ir).length < MIN53[pos]);
@@ -18345,19 +18482,19 @@ function tagHTML(){
     kpi('Holes if they walk', leaveAll.length, leaveAll.length ? leaveAll.join(', ')+' below min' : 'all groups covered', leaveAll.length ? 'var(--red)' : 'var(--green)') +
     kpi('Days left', days, 'until '+fmtDate(leagueYearDate(G.year)).replace(/^\w+, /,'').replace(/, \d{4}$/,'')) + '</div>';
   // table
-  let tb = '<table class="tg-tbl"><tr><th>Player</th><th>Pos</th><th>Age</th><th>OVR</th><th>Depth</th><th>Market</th><th>Tag cost</th><th>Interest</th><th style="text-align:right">Action</th></tr>';
+  let tb = '<table class="tg-tbl"><tr><th>Player</th><th>Pos</th><th>Age</th><th>OVR</th><th>Depth</th><th>Market</th><th>Tag / trans</th><th>Interest</th><th style="text-align:right">Action</th></tr>';
   if(!pending.length && !done.length) tb += '<tr><td colspan="9" class="sub">No expiring contracts on your roster. Nothing to tag.</td></tr>';
   pending.forEach(p => {
     const role = depthRoleOf(p, me), st = /^Starter/.test(role), hole = leaveAll.includes(p.pos), adv = advise(p), w = !!walk[p.id];
-    const tagBtn = '<button class="'+(adv==='tag'?'p':'')+'" '+(G.tagUsed?'disabled':'')+' onclick="tagPlayer('+p.id+')">Tag</button>';
+    const tagBtn = '<button class="'+(adv==='tag'?'p':'')+'" '+(G.tagUsed?'disabled':'')+' onclick="tagPlayer('+p.id+')">Tag</button><button '+(G.tagUsed?'disabled':'')+' title="Transition tag '+money(tagSalaryFor(p, me, 'trans'))+'" onclick="tagPlayer('+p.id+',\'trans\')">Trans</button>';
     const rsBtn = '<button class="'+(adv==='rs'?'p':'')+'" onclick="openContract(\'resign\','+p.id+')">Re-sign</button>';
     const wkBtn = '<button class="'+(w ? 'w' : adv==='walk' ? 'p' : '')+'" onclick="tgWalk('+p.id+')">'+(w ? 'Walking' : 'Let walk')+'</button>';
     const showTag = !G.tagUsed && (adv === 'tag' || isPremiumFA(p) || tgInterest(p) > 0);
     tb += '<tr'+(w?' class="walk"':'')+'><td><b class="tg-nm" onclick="openModal(\'player\','+p.id+')">'+esc(p.name)+'</b></td><td>'+PL(p)+'</td><td>'+p.age+'</td><td class="tg-ovr">'+p.rating+'</td>' +
-      '<td>'+(st ? 'Starter' : role.replace(/ at .*/,'').replace('Reserve','Depth'))+(hole && st ? ' <span class="tg-hole">hole</span>' : '')+'</td><td>'+money(userPrice(p,1))+'</td><td>'+(showTag || adv==='tag' ? money(tagSalaryFor(p)) : '-')+'</td><td>'+bars(tgInterest(p))+'</td>' +
+      '<td>'+(st ? 'Starter' : role.replace(/ at .*/,'').replace('Reserve','Depth'))+(hole && st ? ' <span class="tg-hole">hole</span>' : '')+'</td><td>'+money(userPrice(p,1))+'</td><td>'+(showTag || adv==='tag' ? money(tagSalaryFor(p))+' <span class="sub" style="font-size:9px">/ '+money(tagSalaryFor(p, me, 'trans'))+'</span>' : '-')+'</td><td>'+bars(tgInterest(p))+'</td>' +
       '<td class="tg-act">'+(showTag && adv !== 'walk' ? tagBtn+rsBtn : rsBtn+wkBtn)+'</td></tr>';
   });
-  done.forEach(p => { tb += '<tr class="done"><td><b class="tg-nm" onclick="openModal(\'player\','+p.id+')">'+esc(p.name)+'</b></td><td>'+PL(p)+'</td><td>'+p.age+'</td><td class="tg-ovr">'+p.rating+'</td><td colspan="4" class="sub">'+(p.tagged ? 'Franchise tagged · '+money(p.salary)+' gtd for '+G.year : 'Re-signed · '+money(p.salary)+' this year · '+p.years+' yr'+(p.years===1?'':'s'))+'</td><td class="tg-act"><span class="tg-ok">'+(p.tagged?'Tagged':'Signed')+'</span></td></tr>'; });
+  done.forEach(p => { tb += '<tr class="done"><td><b class="tg-nm" onclick="openModal(\'player\','+p.id+')">'+esc(p.name)+'</b></td><td>'+PL(p)+'</td><td>'+p.age+'</td><td class="tg-ovr">'+p.rating+'</td><td colspan="4" class="sub">'+(p.tagged ? (p.transition ? 'Transition' : 'Franchise')+' tagged · '+money(p.salary)+' gtd for '+G.year : 'Re-signed · '+money(p.salary)+' this year · '+p.years+' yr'+(p.years===1?'':'s'))+'</td><td class="tg-act"><span class="tg-ok">'+(p.tagged?(p.transition?'Trans tag':'Tagged'):'Signed')+'</span></td></tr>'; });
   tb += '</table>';
   s += '<div class="tg-main"><div class="tg-box"><div class="tg-h">Expiring contracts<em>Gold button = staff advice · tap name for card</em></div><div class="tg-scroll">'+tb+'</div></div>';
   // cap plan
@@ -18366,6 +18503,7 @@ function tagHTML(){
     '<div class="tg-row"><span>Committed</span><b>'+money(Math.round(committed*10)/10)+'</b></div>' +
     '<div class="tg-row"><span style="color:var(--gold)">Tag'+(tagged ? ': '+esc(tagged.name.split(' ').slice(-1)[0]) : '')+'</span><b>'+money(tagAmt)+'</b></div>' +
     '<div class="tg-row"><span style="color:var(--green)">Re-signed ('+me.roster.filter(p => p.tagWinYear === G.year && !p.tagged).length+')</span><b>'+money(Math.round(rsAmt*10)/10)+'</b></div>' +
+    (capRollFor(me) ? '<div class="tg-row"><span style="color:#5FB3F0">Rollover from '+(G.year-1)+'</span><b>+'+money(capRollFor(me))+'</b></div>' : '') + (incCapFor(me) ? '<div class="tg-row"><span>Earned incentives</span><b>'+money(incCapFor(me))+'</b></div>' : '') +
     '<div class="tg-row"><span>Room left</span><b style="color:'+(room>=0?'var(--green)':'var(--red)')+'">'+money(room)+'</b></div></div>';
   // depth chips after walks
   const chips = POS_ORDER.map(pos => { const have = posCount(me, pos) - pending.filter(p => p.pos === pos && walk[p.id] && !p.ir).length, need = MIN53[pos];
