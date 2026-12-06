@@ -4502,6 +4502,24 @@ function recordGameStats(ai, bi, as, bs, liveBox){
   try { glogRecord(ai, bi, as, bs); } catch(e){ console.error('glog', e); }
   return risers;
 }
+/* owner patience per game: division, margin, venue, upset, late-season stakes */
+function ownerGameDelta(res, won){
+  const home = res.a === G.userTeam, oi = home ? res.b : res.a, me = meT(), op = G.teams[oi];
+  const my = home ? res.as : res.bs, their = home ? res.bs : res.as, m = Math.abs(my - their);
+  const why = []; let d = won ? 3 : -3;
+  if(op && op.conf === me.conf && op.div === me.div){ d += won ? 2 : -2; why.push('division'); }
+  const g = (G.schedule && G.schedule[G.week-1] || []).find ? (G.schedule[G.week-1] || []).find(x => x && (x.a === G.userTeam || x.b === G.userTeam)) : null, slot = res.slot || (g && g.slot);
+  if(slot === 'TNF' || slot === 'SNF' || slot === 'MNF'){ d += won ? 1 : -1; why.push('primetime'); }
+  if(m >= 17){ d += won ? 1 : -2; why.push(won ? 'blowout' : 'blown out'); }
+  else if(!won && m <= 3){ d += 1; why.push('close loss'); }
+  if(!home){ d += won ? 1 : 1; why.push('road'); }
+  const diff = op ? ovr(op) - ovr(me) : 0;
+  if(won && diff >= 4){ d += 2; why.push('upset'); }
+  if(!won && diff <= -4){ d -= 2; why.push('lost to weaker team'); }
+  if(G.week >= 13 && me.w + (won ? 0 : 0) >= me.l - 1){ d += won ? 1 : -1; why.push('playoff race'); }
+  G.ownerWhy = 'Owner '+(d >= 0 ? '+' : '')+d+': '+(won ? 'win' : 'loss')+(why.length ? ', '+why.join(', ') : '');
+  return d;
+}
 function finishWeek(userRes, liveBox){
   try { pmCampWeekly(); } catch(e){ console.error(e); }
   revertTempLineups();
@@ -4544,9 +4562,10 @@ function finishWeek(userRes, liveBox){
   if(G.mode !== 'player'){
     grantTrainPts(won ? 3 : 1);
     try { studyTick(1); } catch(e){ console.error('study', e); }
-    G.confidence = clamp(G.confidence + (won ? 4 : -4), 0, 100);
+    let ownD = won ? 4 : -4; try { ownD = ownerGameDelta(userRes, won); } catch(e){ console.error('ownerDelta', e); }
+    G.confidence = clamp(G.confidence + ownD, 0, 100);
     bumpFan(won ? 1 : -1);
-    if(G.mode === 'coachgm' && !G.unemployed) try { ccWeekAfter(won, won ? 4 : -4); } catch(e){ console.error('ccWeek', e); }
+    if(G.mode === 'coachgm' && !G.unemployed) try { ccWeekAfter(won, ownD); } catch(e){ console.error('ccWeek', e); }
   } else if(!G.playerGamePlayed){
     // position isn't individually tracked in the sim (e.g. OL) — fall back to a smaller team-outcome nudge
     G.confidence = clamp(G.confidence + (won ? 2 : -2), 0, 100);
@@ -9438,7 +9457,7 @@ function postgameHTML(){
   if(fo && !pre && G.mode !== 'player'){
     const chip = (v, lbl, unit) => v ? '<span class="pg-chip '+(v>0?'up':'dn')+'">'+lbl+' '+(v>0?'+':'')+(unit==='$'?money(v):v)+'</span>' : '';
     let place = ''; try{ const div = sortStand(G.teams.filter(t=>t.conf===tM.conf&&t.div===tM.div)); const k = div.findIndex(t=>t.idx===me)+1; place = '<span class="pg-chip">Div '+ordinal(k)+'</span>'; }catch(e){}
-    c3 += '<div class="pg-h" style="margin-top:4px">Front Office</div><div>'+chip(fo.conf,'Owner')+chip(fo.fan,'Fans')+chip(fo.cash,'Cash','$')+(fo.tp?'<span class="pg-chip up">+'+fo.tp+' train pts</span>':'')+place+'</div>';
+    c3 += '<div class="pg-h" style="margin-top:4px">Front Office</div><div>'+chip(fo.conf,'Owner')+chip(fo.fan,'Fans')+chip(fo.cash,'Cash','$')+(fo.tp?'<span class="pg-chip up">+'+fo.tp+' train pts</span>':'')+place+'</div>'+(G.ownerWhy && G.mode === 'coachgm' && !isStaffJob() ? '<div class="sub" style="font-size:10px;margin-top:2px">'+esc(G.ownerWhy)+(G.ownerDevWhy ? ' · '+esc(G.ownerDevWhy) : '')+'</div>' : '');
   }
   c3 += '</div>';
   s += '<div class="pg-body">'+c1+c2+c3+'</div>';
@@ -10248,7 +10267,7 @@ function ccInitCareer(){
   if(S.role === 'hc'){
     c.hcNow = true; G.confidence = 34;
     t.roster.forEach(p => { ensureBio(p); p.rel.coach = clamp(30 + RI(0, 8) + (S.bg === 'player' ? 5 : 0) - (S.bg === 'analytics' && p.age >= 29 ? 6 : 0), 0, 100); p.ccWhy = 'New coach. Has to prove it.'; });
-    ccOwnerGoalSet(); c.ownerGoal = {k:'w', v:5, t:'Win 5 games'};
+    ccOwnerGoalSet(); c.ownerGoal = {k:'w', v:5, t:'Win 5 games'}; c.devGoal = {v:3, t:'Young core +3 OVR'};
   } else {
     ensureLeagueStaff();
     if(S.role === 'pos'){ G.pcRole = S.group; G.coordRole = null; }
@@ -10298,7 +10317,7 @@ function ccWk(){
   const c = ccEnsure(); if(!c) return null; const key = prWeekKey();
   if(!c.wk || c.wk.key !== key){
     const snap = {}; meT().roster.forEach(p => snap[p.id] = Object.assign({}, p.st || {}));
-    const tm = meT(); c.wk = { key, reps:[], prep:null, rest:[], talks:0, sugg:[], snap, subs:[], pf0: tm.pf||0, pa0: tm.pa||0 };
+    const tm = meT(), rat = {}; tm.roster.forEach(p => rat[p.id] = p.rating); c.wk = { key, reps:[], prep:null, rest:[], talks:0, sugg:[], snap, subs:[], pf0: tm.pf||0, pa0: tm.pa||0, rat };
   }
   return c.wk;
 }
@@ -10476,6 +10495,10 @@ function ccWeekAfter(won, applied){
       if((p.rel.coach||50) < 22 && p.age >= 28 && p.rating >= 75 && p.wantsTrade !== G.year){ p.wantsTrade = G.year; logEv(p, 'ct', 'Asked for a trade. Lost faith in the coaching staff', 0); logOwnerMove(p.name+' requested a trade.'); }
     });
     c.trustLog.unshift({ y:G.year, w:G.week, t: won ? 'Win' : 'Loss', d: won ? 1 : -1 }); c.trustLog = c.trustLog.slice(0, 12);
+    let yg = 0; t.roster.forEach(p => { if(p.age <= 24 && w.rat && w.rat[p.id] != null && p.rating > w.rat[p.id]){ yg += p.rating - w.rat[p.id]; ccTrustBump(p, .5, 'Developing under you'); } });
+    const unpr = c.hcNow || (c.hcSeasons||0) < 2, add = Math.min(2, yg * .5 * (unpr ? 1.5 : 1));
+    G.ownerDevWhy = add > 0 ? 'young players +'+yg+' OVR: owner +'+(Math.round(add*10)/10) : '';
+    if(add > 0){ G.ownerFrac = (G.ownerFrac||0) + add; const whole = Math.trunc(G.ownerFrac); G.ownerFrac -= whole; G.confidence = clamp(G.confidence + whole, 0, 100); }
   }
   // background + trust growth outside the training limit
   t.roster.forEach(p => { if(isPosCoach() && !ccInGroup(p)) return; const tr = (p.rel && p.rel.coach) || 50; if(Math.random() < Math.max(0, tr - 65) / 900){ ensureSkills(p); const i = RI(0, skNames(p).length - 1); if(skillVal(p, i) < skillPot(p, i)){ const up = skShift(p, i, 1); logEv(p, 'dev', 'Bought in: '+skNames(p)[i]+' +1', up); } } });
@@ -10494,6 +10517,8 @@ function ccOwnerGoalSet(){
   const c = ccEnsure(); if(!c || isStaffJob()) return;
   const rk = G.teams.map(t => ({i:t.idx, o:ovr(t)})).sort((a,b) => b.o - a.o).findIndex(x => x.i === G.userTeam) + 1;
   c.ownerGoal = rk >= 25 ? {k:'w', v:5, t:'Win 5 games'} : rk >= 13 ? {k:'500', v:0, t:'Finish .500 or better'} : {k:'po', v:0, t:'Make the playoffs'};
+  c.devGoal = (c.hcNow || (c.hcSeasons||0) < 2) ? {v:3, t:'Young core +3 OVR'} : null;
+  c.ss = {}; meT().roster.forEach(p => c.ss[p.id] = p.rating);
 }
 function ccTeamStat(k){
   const t = meT(), sum = f => t.roster.reduce((a,p) => a + ((p.st && p.st[f]) || 0), 0);
@@ -10535,6 +10560,19 @@ function ccSeasonReview(){
     c.offers = ccStaffOffers(null, rank);
   } else {
     c.seasons = (c.seasons||0) + 1;
+    const unpr = c.hcNow || (c.hcSeasons||0) < 2, mult = unpr ? 1.5 : 1;
+    const young = t.roster.filter(p => p.age <= 25 && (c.ss||{})[p.id] != null);
+    const yAvg = young.length ? young.reduce((a,p) => a + (p.rating - c.ss[p.id]), 0) / young.length : 0;
+    let dev = Math.max(-4, Math.min(8, yAvg * 2));
+    const brk = t.roster.filter(p => p.age <= 25 && ((p.rating >= 80 && (c.ss||{})[p.id] != null && c.ss[p.id] < 80) || (p.awards||[]).some(a => String(a).indexOf(String(G.year)) === 0 && /Rookie of the Year|All-Pro/.test(a))));
+    const rookies = t.roster.filter(p => p.age <= 23 && p.st && (p.st.gp||0) >= 10 && (c.ss||{})[p.id] != null).length;
+    dev += brk.length * 2 + Math.min(3, rookies);
+    dev = Math.round(dev * mult);
+    G.confidence = clamp(G.confidence + dev, 0, 100);
+    notes.push('Young core '+(yAvg>=0?'+':'')+yAvg.toFixed(1)+' OVR'+(brk.length ? ', '+brk.length+' breakout'+(brk.length>1?'s':'') : '')+(rookies ? ', '+rookies+' rookie starters' : '')+'. Owner '+(dev>=0?'+':'')+dev+(unpr ? ' (counts extra for a new coach)' : '')+'.');
+    if(dev > 0) t.roster.filter(p => p.age <= 25).forEach(p => ccTrustBump(p, 1, 'Growing under you'));
+    if(c.devGoal){ const ok = yAvg >= c.devGoal.v; G.confidence = clamp(G.confidence + (ok ? 6 : -4), 0, 100); notes.push('Development goal '+(ok?'met':'missed')+': '+c.devGoal.t+'.'); }
+    c.hcSeasons = (c.hcSeasons||0) + 1;
     if(c.ownerGoal){ const st = lastStandings().find(x => x.idx === G.userTeam) || {w:0, l:0}; const g = c.ownerGoal;
       const ok = g.k === 'w' ? st.w >= g.v : g.k === '500' ? st.w >= st.l : c.berthYear === G.year;
       const d = ok ? 12 : (c.hcNow && (c.seasons||0) <= 2 ? -20 : -15); G.confidence = clamp(G.confidence + d, 0, 100);
@@ -10719,7 +10757,7 @@ function ccScoreHTML(){
 }
 function ccTrustHTML(){
   const c = G.cc, t = meT(), tt = ccTeamTrust(), label = tt >= 75 ? 'Bought in' : tt >= 55 ? 'Building' : tt >= 40 ? 'Skeptical' : 'Lost';
-  const eff = '<div class="cl-row"><span>Practice gains</span><b class="'+(tt>=60?'up':'dn')+'">'+(tt>=60?'+':'')+Math.round((tt-60)/2.5)+'%</b></div><div class="cl-row"><span>Game edge</span><b>'+(ccTrustBoost()>=0?'+':'')+ccTrustBoost().toFixed(1)+'</b></div><div class="cl-row"><span>Trade requests</span><b>'+t.roster.filter(p => p.wantsTrade === G.year).length+'</b></div>' + (c.ownerGoal ? '<div class="cl-row"><span>Owner goal</span><b>'+c.ownerGoal.t+'</b></div>' : '');
+  const eff = '<div class="cl-row"><span>Practice gains</span><b class="'+(tt>=60?'up':'dn')+'">'+(tt>=60?'+':'')+Math.round((tt-60)/2.5)+'%</b></div><div class="cl-row"><span>Game edge</span><b>'+(ccTrustBoost()>=0?'+':'')+ccTrustBoost().toFixed(1)+'</b></div><div class="cl-row"><span>Trade requests</span><b>'+t.roster.filter(p => p.wantsTrade === G.year).length+'</b></div>' + (c.ownerGoal ? '<div class="cl-row"><span>Owner goal</span><b>'+c.ownerGoal.t+'</b></div>' : '') + (c.devGoal ? '<div class="cl-row"><span>Development goal</span><b>'+c.devGoal.t+'</b></div>' : '');
   const key = t.roster.slice().sort((a,b) => b.rating - a.rating).slice(0, 10).map((p, i) => { const tr = Math.round((p.rel && p.rel.coach) || 50); return '<tr><td><b class="pname" onclick="openModal(\'player\','+p.id+')">'+esc(p.name)+'</b>'+(i<8?' ★':'')+'</td><td>'+(p.spot||p.pos)+'</td><td class="'+(tr>=70?'up':tr<35?'dn':'')+'">'+tr+'</td><td class="sub">'+esc(p.ccWhy||'')+'</td></tr>'; }).join('');
   const swings = (c.trustLog||[]).slice(0, 8).map(x => '<div class="cl-row"><span>Wk '+x.w+' · '+x.t+'</span><b class="'+(x.d>0?'up':'dn')+'">'+(x.d>0?'+':'-')+'</b></div>').join('') || '<p class="sub">Swings show after games.</p>';
   return '<div class="cl-main" style="grid-template-columns:230px 1fr 210px">' +
