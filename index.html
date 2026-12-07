@@ -2986,6 +2986,43 @@ function teamCanRealisticallyAfford(t, annualCost){
   const reserveNeeded = spotsStillNeeded * 0.9; // rough veteran-minimum cushion per remaining open spot
   return roomAfter >= reserveNeeded;
 }
+/* ---------- player mode: structured offers (signing bonus, roster bonus, incentives) ---------- */
+function pmStruct(o, t, p){
+  if(!o || o.sb != null) return o; t = t || meT(); p = p || mePlayer() || G.playerFreeAgent; if(!t || !p) return o;
+  const yrs = o.years || 2, tot = o.offer * yrs, tight = capRoom(t) < o.offer * 2, contender = ovr(t) >= 78 || ((t.lastRecord||{}).w||0) >= 10;
+  const pct = contender ? R(.25, .4) : tight ? R(.05, .15) : R(.1, .25);
+  o.sb = Math.round(tot * pct * 10) / 10; o.sbMax = Math.round(tot * (contender ? .5 : tight ? .25 : .38) * 10) / 10;
+  o.rb = 0; o.rbYr = 0;
+  if(Math.random() < .4){ o.rb = Math.round(o.offer * R(.1, .2) * 10) / 10; o.rbYr = tight && yrs > 1 ? RI(1, yrs - 1) : 0; }
+  o.inc = Math.random() < (tight ? .7 : .5) ? Math.round(o.offer * R(.05, .15) * 10) / 10 : 0;
+  const T = incTarget(p); o.incSt = T.st; o.incTgt = T.tgt; o.tight = tight;
+  return o;
+}
+function pmGtd(o){ return Math.round(((o.sb||0) + (o.rb && !o.rbYr ? o.rb : 0) + Math.max(0, o.offer - ((o.sb||0) / (o.years||2)) - (o.rb && !o.rbYr ? o.rb : 0))) * 10) / 10; }
+function pmIncOdds(p, o){ // rough chance he hits the target, from his recent per-game production
+  if(!o.inc) return 0; const L = (p.seasonLog||[]).slice(-1)[0], st = L && L.st, gp = st && st.gp ? st.gp : 0;
+  const per = gp ? (st[o.incSt]||0) / gp * 15 : o.incTgt * (p.rating >= 80 ? 1 : .85);
+  return clamp(Math.round(50 + (per / Math.max(1, o.incTgt) - 1) * 120), 5, 95);
+}
+function pmStructHTML(o){
+  const p = mePlayer() || G.playerFreeAgent; pmStruct(o, G.teams[o.teamIdx != null ? o.teamIdx : G.userTeam], p);
+  const yrs = o.years || 2, odds = pmIncOdds(p, o), real = Math.round((pmGtd(o) + (o.inc ? o.inc * yrs * odds / 100 : 0)) * 10) / 10;
+  return '<div class="ct-split" style="line-height:1.4;white-space:normal">Signing bonus <b>'+money(o.sb)+'</b>'+(o.rb ? ' · Roster bonus <b>'+money(o.rb)+'</b> yr '+(o.rbYr+1) : '')+(o.inc ? ' · Incentives <b>'+money(o.inc)+'</b>/yr at '+Number(o.incTgt).toLocaleString()+' '+(INC_STAT[p.pos]||['','games'])[1]+' (~'+odds+'%)' : '')+'<br>Guaranteed <b>'+money(pmGtd(o))+'</b> · Real value <b style="color:var(--gold)">'+money(real)+'</b></div>';
+}
+function pmApplyOffer(p, o){
+  pmStruct(o, null, p);
+  const yrs = o.years || 2, tot = o.offer * yrs, bp = tot > 0 ? Math.min(.6, (o.sb||0) / tot) : 0;
+  const s = buildSchedule(o.offer, yrs, bp, 'flat', 0, 1, o.rb || 0, o.rbYr || 0);
+  p.contract = { base: s.base.slice(), rb: s.rb ? s.rb.slice() : null, bonusProration: s.bonusProration, bonusYearsLeft: s.bonusYearsLeft, totalBonus: s.totalBonus, gtdYrs: 1, voids: 0, sbYear: G.year };
+  p.years = yrs; p.salary = schedHit(p.contract, 0); p.contractYear = G.year;
+  p.contract.inc = o.inc ? { amt: o.inc, st: o.incSt, tgt: o.incTgt } : null;
+}
+function pmEarnInc(p, amt){
+  G.playerEarnings = G.playerEarnings || [];
+  let e = G.playerEarnings.find(x => x.year === G.year); if(!e){ e = { year:G.year, team: meT().city+' '+meT().name, salary:0, bonus:0 }; G.playerEarnings.push(e); }
+  e.inc = Math.round(((e.inc||0) + amt) * 100) / 100;
+  try { pmAlert('Incentive earned', 'You hit your target. '+money(amt)+' added to your earnings.'); } catch(x){}
+}
 function makePlayerFAOffers(p, excludeIdx, discountMult){
   const teams = pickFAOfferTeams(excludeIdx, userPrice(p,1));
   const baseline = userPrice(p,1) * (discountMult || 1);
@@ -2993,7 +3030,7 @@ function makePlayerFAOffers(p, excludeIdx, discountMult){
     const offer = Math.round(baseline * R(0.85,1.2) * 10) / 10;
     const years = RI(1,3);
     const daysLeft = offer >= baseline*1.05 ? RI(2,3) : RI(4,6); // stronger offers create urgency, shorter windows
-    return { teamIdx: t.idx, offer, years, daysLeft };
+    return pmStruct({ teamIdx: t.idx, offer, years, daysLeft }, t, p);
   });
 }
 function beginPlayerFAShopping(p, excludeIdx, discountMult){
@@ -3121,7 +3158,8 @@ function incCheck(p, t){
   const hit = (p.st[c.inc.st] || 0) >= c.inc.tgt;
   if(hit){ G.incCapNext = G.incCapNext || {}; G.incCapNext[t.idx] = Math.round(((G.incCapNext[t.idx]||0) + c.inc.amt) * 10) / 10;
     logEv(p, 'ct', 'Earned incentive: '+money(c.inc.amt)+' for '+incLabel(p, c.inc)+' (counts next year)', 0);
-    if(t.idx === G.userTeam) logOwnerMove(p.name+' earned a '+money(c.inc.amt)+' incentive. Counts on next year\'s cap.'); }
+    if(t.idx === G.userTeam && G.mode !== 'player') logOwnerMove(p.name+' earned a '+money(c.inc.amt)+' incentive. Counts on next year\'s cap.');
+    if(G.mode === 'player' && p.id === G.playerId) pmEarnInc(p, c.inc.amt); }
   if(p.years <= 1) c.inc = null;
 }
 let cDraft = null;
@@ -5112,8 +5150,11 @@ function advanceToTag(){
     const myP = mePlayer();
     if(myP){
       if(!G.playerEarnings) G.playerEarnings = [];
-      const bonusThisYear = (myP.contract && myP.contract.bonusYearsLeft > 0) ? myP.contract.bonusProration : 0;
-      G.playerEarnings.push({ year: G.year, team: meT().city+' '+meT().name, salary: myP.salary, bonus: bonusThisYear });
+      const c = myP.contract || {}, sbCash = c.sbYear === G.year ? (c.totalBonus || 0) : (c.sbYear == null && c.bonusYearsLeft > 0 ? c.bonusProration : 0);
+      const cash = c.base ? (c.base[0]||0) + ((c.rb && c.rb[0]) || 0) : myP.salary;
+      const ex = G.playerEarnings.find(x => x.year === G.year);
+      if(ex){ ex.salary = cash; ex.bonus = sbCash; ex.rbPaid = (c.rb && c.rb[0]) || 0; ex.team = meT().city+' '+meT().name; }
+      else G.playerEarnings.push({ year: G.year, team: meT().city+' '+meT().name, salary: cash, bonus: sbCash, rbPaid: (c.rb && c.rb[0]) || 0 });
     }
     G.playerGrievanceUsed = false;
     G.playerRaiseRequestUsed = false;
@@ -12746,17 +12787,38 @@ function pmTradeBoxHTML(me){
 /* ---------- contract counter-offers ---------- */
 function pmCtrObj(kind, ti){ return kind === 'pend' ? G.playerPendingContract : (G.playerFAOffers||[]).find(o => o.teamIdx === ti); }
 function pmCtrInit(o){ if(!o || o.lim != null) return; const p = mePlayer() || G.playerFreeAgent; const mkt = userPrice(p, 1), shark = G.pd && G.pd.agent === 'shark';
-  o.lim = Math.round(Math.max(o.offer*1.02, mkt*R(1.02, 1.2)*(shark ? 1.05 : 1))*10)/10; o.ctr = shark ? 4 : 3; o.ask = Math.round(o.offer*1.1*10)/10; o.askY = o.years || 2; }
-function pmCtrHint(o){ const r = (o.lim - o.offer)/Math.max(.1, o.offer); return r > .12 ? 'Agent: they have room' : r > .04 ? 'Agent: some room left' : 'Agent: near their max'; }
-function pmCtrAdj(kind, ti, f, d){ const o = pmCtrObj(kind, ti); if(!o) return; pmCtrInit(o); if(f === 'a') o.ask = Math.max(.5, Math.round((o.ask + d)*10)/10); else o.askY = Math.max(1, Math.min(5, o.askY + d)); render(); }
+  o.lim = Math.round(Math.max(o.offer*1.02, mkt*R(1.02, 1.2)*(shark ? 1.05 : 1))*10)/10; o.ctr = shark ? 4 : 3; o.ask = Math.round(o.offer*1.1*10)/10; o.askY = o.years || 2;
+  pmStruct(o, G.teams[o.teamIdx != null ? o.teamIdx : G.userTeam], p); o.askSb = o.sb; o.askInc = o.inc; o.askRb1 = false; o.askEasy = false; }
+function pmCtrHint(o){ const r = (o.lim - o.offer)/Math.max(.1, o.offer); const base = r > .12 ? 'they have room' : r > .04 ? 'some room left' : 'near their max';
+  const sbRoom = (o.sbMax||0) - (o.sb||0) > (o.offer||1) * .3; return 'Agent: '+base+(sbRoom ? '. Bonus can grow' : '. They\'ll add incentives but won\'t move much on the bonus'); }
+function pmCtrAdj(kind, ti, f, d){ const o = pmCtrObj(kind, ti); if(!o) return; pmCtrInit(o);
+  if(f === 'a') o.ask = Math.max(.5, Math.round((o.ask + d)*10)/10);
+  else if(f === 'y') o.askY = Math.max(1, Math.min(5, o.askY + d));
+  else if(f === 'sb') o.askSb = Math.max(0, Math.round((o.askSb + d * Math.max(.5, o.offer * .25))*10)/10);
+  else if(f === 'inc') o.askInc = Math.max(0, Math.round((o.askInc + d * Math.max(.25, o.offer * .05))*10)/10);
+  else if(f === 'rb1') o.askRb1 = !o.askRb1;
+  else if(f === 'easy') o.askEasy = !o.askEasy;
+  render(); }
+function pmCtrStructure(o, p){ // team answers the structure asks; returns notes on what they turned down
+  const no = [];
+  if(o.askSb > o.sb){ if(o.askSb <= o.sbMax) o.sb = o.askSb; else { o.sb = Math.round(Math.max(o.sb, Math.min(o.askSb, (o.sb + o.sbMax) / 2)) * 10) / 10; no.push('bonus capped at '+money(o.sb)); o.askSb = o.sb; } }
+  else if(o.askSb < o.sb) o.sb = o.askSb;
+  if(o.askInc > o.inc){ const cap = Math.round(o.offer * .3 * 10) / 10; o.inc = Math.min(o.askInc, cap); if(o.askInc > cap){ no.push('incentives capped at '+money(cap)+'/yr'); o.askInc = cap; } if(!o.incTgt){ const T = incTarget(p); o.incSt = T.st; o.incTgt = T.tgt; } }
+  else o.inc = o.askInc;
+  if(o.askRb1 && o.rb && o.rbYr){ if(!o.tight || Math.random() < .5){ o.rbYr = 0; } else no.push('roster bonus stays in year '+(o.rbYr+1)); o.askRb1 = false; }
+  if(o.askEasy && o.inc){ if(Math.random() < .6){ o.incTgt = Math.max(1, Math.round(o.incTgt * .9)); } else no.push('target stays at '+Number(o.incTgt).toLocaleString()); o.askEasy = false; }
+  return no;
+}
 function pmCtrSend(kind, ti){
   const o = pmCtrObj(kind, ti); if(!o) return; pmCtrInit(o); if(o.ctr <= 0) return;
   const p = mePlayer() || G.playerFreeAgent, ylim = p.age >= 31 ? 2 : p.age >= 28 ? 4 : 5;
   if(o.askY > ylim){ o.msg = 'They won\'t go past '+ylim+' year'+(ylim>1?'s':'')+' at your age.'; o.askY = ylim; render(); return; }
   const L = o.lim*(1 - .02*Math.max(0, o.askY - (o.years||2)));
   o.ctr--;
-  if(o.ask <= L){ o.offer = o.ask; o.years = o.askY; o.msg = null; if(kind === 'pend') resolvePlayerContract(true); else signWithTeam(ti); return; }
-  if(o.ask <= L*1.12){ o.offer = Math.round(Math.min(L, (o.offer + o.ask)/2 + (L - o.offer)/3)*10)/10; o.years = o.askY; o.msg = 'They came up to '+money(o.offer)+'/yr × '+o.years+'.'; }
+  if(o.ask <= L){ o.offer = o.ask; o.years = o.askY; const no = pmCtrStructure(o, p);
+    if(!no.length){ o.msg = null; if(kind === 'pend') resolvePlayerContract(true); else signWithTeam(ti); return; }
+    o.msg = 'They agree on '+money(o.offer)+'/yr × '+o.years+', but '+no.join(', ')+'. Accept or counter again.'; save(); render(); return; }
+  if(o.ask <= L*1.12){ o.offer = Math.round(Math.min(L, (o.offer + o.ask)/2 + (L - o.offer)/3)*10)/10; o.years = o.askY; const no = pmCtrStructure(o, p); o.msg = 'They came up to '+money(o.offer)+'/yr × '+o.years+'.'+(no.length ? ' But '+no.join(', ')+'.' : ''); }
   else if(Math.random() < .35){ if(kind === 'pend'){ o.ctr = 0; o.msg = 'They won\'t negotiate further. Take it or test free agency.'; } else { G.playerFAOffers = G.playerFAOffers.filter(x => x !== o); pmAlert('Offer pulled', G.teams[ti].city+' walked away after your counter.', 0); save(); render(); setTimeout(() => openModal('pmalert'), 60); return; } }
   else o.msg = 'Too rich. They hold at '+money(o.offer)+'/yr.';
   if(o.ctr <= 0 && !o.msg) o.msg = 'No counters left.';
@@ -12765,7 +12827,10 @@ function pmCtrSend(kind, ti){
 function pmCtrHTML(kind, ti){
   const o = pmCtrObj(kind, ti); if(!o) return ''; pmCtrInit(o);
   const a = (f, d, t) => '<button class="btn tiny" onclick="pmCtrAdj(\''+kind+'\','+ti+',\''+f+'\','+d+')">'+t+'</button>';
+  const tg = (f, on, t) => '<button class="btn tiny'+(on?' primary':'')+'" onclick="pmCtrAdj(\''+kind+'\','+ti+',\''+f+'\',0)">'+t+'</button>';
   return '<div class="pm-ctr"><span class="sub">Counter</span>'+a('a',-.5,'−')+'<b>'+money(o.ask)+'/yr</b>'+a('a',.5,'+')+a('y',-1,'−')+'<b>'+o.askY+' yr'+(o.askY>1?'s':'')+'</b>'+a('y',1,'+') +
+    '<span class="sub">Bonus</span>'+a('sb',-1,'−')+'<b>'+money(o.askSb)+'</b>'+a('sb',1,'+')+'<span class="sub">Incentives</span>'+a('inc',-1,'−')+'<b>'+money(o.askInc)+'/yr</b>'+a('inc',1,'+') +
+    (o.rb && o.rbYr ? tg('rb1', o.askRb1, 'Roster bonus to yr 1') : '') + (o.inc ? tg('easy', o.askEasy, 'Easier target') : '') +
     '<button class="btn tiny gold" '+(o.ctr <= 0 ? 'disabled' : '')+' onclick="pmCtrSend(\''+kind+'\','+ti+')">Send ('+o.ctr+' left)</button><span class="sub">'+pmCtrHint(o)+'</span>'+(o.msg ? '<span class="sub" style="color:var(--gold);width:100%">'+esc(o.msg)+'</span>' : '')+'</div>';
 }
 function playerGMOfficeHTML(){
@@ -12773,7 +12838,8 @@ function playerGMOfficeHTML(){
   if(!myP || G.playerFreeAgent) return '<div class="fit-page"><div class="pc-g"><p class="sub">Between teams right now. Nothing to manage here.</p></div></div>';
   const fairValue = marketFor(myP, 0), underpaid = fairValue > myP.salary * 1.05, isStarter = playerIsStarter(me, myP), interested = interestedTeams(myP);
   const gmName = me.gmName || (G.gm && G.gm.name) || 'the GM';
-  const deal = pcKV('Salary', money(myP.salary)+'/yr · '+Math.max(0,myP.years)+' yr'+(myP.years!==1?'s':'')+' left') + pcKV('Market value', money(fairValue)+'/yr', underpaid ? '#7fe0a1' : null) + pcKV('Role', isStarter ? 'Starter · '+myP.spot : depthRoleOf(myP, me)) + pcKV('Morale', Math.round((myP.rel && myP.rel.coach) || 50));
+  const cK = myP.contract || {}, incP = cK.inc ? ((myP.st && myP.st[cK.inc.st]) || 0) : 0;
+  const deal = (cK.inc ? pcKV('Incentive', Number(incP).toLocaleString()+' / '+incLabel(myP, cK.inc)+' · '+money(cK.inc.amt), incP >= cK.inc.tgt ? '#7fe0a1' : null) : '') + (cK.rb && cK.rb.some(x => x) ? pcKV('Roster bonus', cK.rb.map((x,i) => x ? money(x)+' yr '+(i+1) : '').filter(Boolean).join(', ')) : '') + (cK.totalBonus ? pcKV('Signing bonus', money(cK.totalBonus)) : '') + pcKV('Salary', money(myP.salary)+'/yr · '+Math.max(0,myP.years)+' yr'+(myP.years!==1?'s':'')+' left') + pcKV('Market value', money(fairValue)+'/yr', underpaid ? '#7fe0a1' : null) + pcKV('Role', isStarter ? 'Starter · '+myP.spot : depthRoleOf(myP, me)) + pcKV('Morale', Math.round((myP.rel && myP.rel.coach) || 50));
   let raise;
   if(G.playerRaiseRequestUsed) raise = '<p class="sub pm-go-t">Already had your contract talk this season.</p>';
   else if(!underpaid) raise = '<p class="sub pm-go-t">Your deal is close to market value. Not much of a case right now.</p>';
@@ -12847,6 +12913,14 @@ function requestRaise(){
   }
   const ask = Math.round(Math.min(fair, current * 1.35) * 10) / 10; // camp doesn't push all the way to full market in one ask
   const room = capRoom(me) + current; // room available once his current cap hit is backed out
+  if(ask > room && myP.years >= 1 && room > -5){
+    const amt = Math.round((ask - current) * 10) / 10, T = incTarget(myP), c0 = contractOf(myP);
+    c0.inc = { amt: Math.round(((c0.inc && c0.inc.amt) || 0) * 10 + amt * 10) / 10, st: T.st, tgt: T.tgt };
+    bumpRel(myP, 'coach', 2);
+    logEv(myP, 'ct', 'Raise came as incentives: '+money(c0.inc.amt)+'/yr at '+incLabel(myP, c0.inc), 0);
+    alert(esc(me.city)+' can\'t fit a raise under the cap. They offer incentives instead: '+money(c0.inc.amt)+'/yr if you reach '+incLabel(myP, c0.inc)+'.');
+    save(); render(); return;
+  }
   if(ask > room){
     bumpRel(myP, 'coach', -4);
     logEv(myP, 'ct', 'Asked for a raise to '+money(ask)+'/yr — turned down, the cap won\'t allow it', 0);
@@ -14576,7 +14650,7 @@ const PM_PROG = {
 const PM_CARE = {basic:{n:'Basic', cost:0, txt:['Normal aging']}, pro:{n:'Pro staff', cost:.04, txt:['Aging −1 per year','Injury weeks −10%','Under 28: +1 potential']}, elite:{n:'Elite', cost:.12, txt:['Aging −2 per year','Injury weeks −20%','Under 28: +1 potential']}};
 function pmGrpSkills(p, grp){ const nm = SKILLS[p.pos] || SKILLS.WR; return nm.map((n,i) => [n,i]).filter(([n]) => grp === 'fast' ? SK_FAST.includes(n) : grp === 'mind' ? SK_MIND.includes(n) : grp === 'power' ? (PM_HEAVY.includes(n) || (!SK_FAST.includes(n) && !SK_MIND.includes(n))) : false).map(x => x[1]); }
 function pmK(v){ return v < 1 ? '$'+Math.round(v*1000)+'K' : money(v); }
-function pmBanked(){ const e = (G.playerEarnings||[]).reduce((a,x) => a + (x.salary||0) + (x.bonus||0), 0), s = (G.pmSpend||[]).reduce((a,x) => a + x.amt, 0); return Math.round((e - s)*100)/100; }
+function pmBanked(){ const e = (G.playerEarnings||[]).reduce((a,x) => a + (x.salary||0) + (x.bonus||0) + (x.inc||0), 0), s = (G.pmSpend||[]).reduce((a,x) => a + x.amt, 0); return Math.round((e - s)*100)/100; }
 let PMP = {progs:['guru'], care:'basic'};
 function pmProgs(){ if(!PMP.progs) PMP.progs = PMP.prog ? [PMP.prog] : ['guru']; return PMP.progs; }
 function pmProgToggle(k){ let L = pmProgs(); if(k === 'rest') L = ['rest']; else { L = L.filter(x => x !== 'rest'); L = L.includes(k) ? L.filter(x => x !== k) : L.concat(k); if(!L.length) L = ['rest']; } PMP.progs = L; render(); }
@@ -15487,7 +15561,7 @@ function playerHandleTag(){
     if(cost <= capRoom(me) + p.salary) resignPlayer(p.id);
   });
   if(myP && myP.years <= 0 && !myP.tagged){
-    G.playerPendingContract = { offer: Math.round(userPrice(myP, 1) * (1 + ((G.pmLev||0) + (G.pd && G.pd.agent === 'shark' ? 8 : 0))/100) * 10)/10, years: RI(2,3) };
+    G.playerPendingContract = pmStruct({ offer: Math.round(userPrice(myP, 1) * (1 + ((G.pmLev||0) + (G.pd && G.pd.agent === 'shark' ? 8 : 0))/100) * 10)/10, years: RI(2,3) }, meT(), myP);
     save(); render();
     return;
   }
@@ -15512,8 +15586,7 @@ function resolvePlayerContract(accept){
   const pc = G.playerPendingContract;
   if(!myP || !pc) return;
   if(accept){
-    myP.years = pc.years; myP.salary = pc.offer; myP.resigned = true; myP.rsOff = G.phase === 'offseason';
-    myP.contract = { base: Array(pc.years).fill(pc.offer), bonusProration:0, bonusYearsLeft:0, totalBonus:0 };
+    pmApplyOffer(myP, pc); myP.resigned = true; myP.rsOff = G.phase === 'offseason';
     logEv(myP, 'ct', 'Re-signed with '+meT().city+' — '+money(pc.offer)+'/yr × '+pc.years, 0);
     G.playerPendingContract = null;
     openFreeAgency();
@@ -15530,8 +15603,7 @@ function signWithTeam(teamIdx){
   const offerObj = (G.playerFAOffers||[]).find(o => o.teamIdx === teamIdx);
   if(!myP || !offerObj) return;
   const t = G.teams[teamIdx];
-  myP.years = offerObj.years || RI(2,3); myP.salary = offerObj.offer; myP.resigned = true; myP.rsOff = G.phase === 'offseason'; myP.dressed = true; myP.ir = false; myP.injWeeks = 0;
-  myP.contract = { base: Array(myP.years).fill(offerObj.offer), bonusProration:0, bonusYearsLeft:0, totalBonus:0 };
+  offerObj.years = offerObj.years || RI(2,3); pmApplyOffer(myP, offerObj); myP.resigned = true; myP.rsOff = G.phase === 'offseason'; myP.dressed = true; myP.ir = false; myP.injWeeks = 0;
   logEv(myP, 'move', 'Signed with '+t.city+' as a free agent — '+money(offerObj.offer)+'/yr', 0);
   t.roster.push(myP);
   G.userTeam = teamIdx;
@@ -15677,7 +15749,7 @@ function pmRetHTML(){
   const steps = [['farewell','Farewell'],['summary','Career'],['hof','Hall of Fame'],['final','Legacy']];
   const nav = '<div class="pc-tabs" style="margin-bottom:6px">'+steps.map(x => '<span class="fbtn'+(R.stage===x[0]?' on':'')+'" style="cursor:default">'+x[1]+'</span>').join('')+'</div>';
   const head = (t, sub) => '<div class="pc-h" style="font-size:13px">'+t+'<em>'+sub+'</em></div>';
-  const seasons = (p.seasonLog||[]).length, earn = (G.playerEarnings||[]).reduce((a,e) => a + (e.salary||0) + (e.bonus||0), 0);
+  const seasons = (p.seasonLog||[]).length, earn = (G.playerEarnings||[]).reduce((a,e) => a + (e.salary||0) + (e.bonus||0) + (e.inc||0), 0);
   let body = '';
   if(R.stage === 'farewell'){
     const last = (p.seasonLog||[]).slice(-1)[0], teams = pmRetTeams(p);
@@ -15852,15 +15924,15 @@ function playerDashboardHTML(){
     const pc = G.playerPendingContract;
     const mkt = userPrice(myP, 1), pct = Math.round(pc.offer/Math.max(.1,mkt)*100);
     s += '<div class="ct-wrap" style="max-width:none;margin-bottom:12px"><div class="panel ct-card" style="border-color:var(--gold)"><div class="hd disp" style="margin-bottom:4px">Your Contract Is Up</div>' +
-      '<div class="ct-facts"><span>'+esc(t.city)+' offers <b style="color:var(--gold)">'+money(pc.offer)+'</b>/yr × '+pc.years+'</span><span>'+pct+'% of market ('+money(mkt)+')</span></div></div>' +
-      '<div class="panel ct-card"><div class="ct-years">' + Array.from({length:pc.years},(_, i)=>'<div class="ct-yr"><span class="sub">Yr '+(i+1)+'</span><b>'+money(pc.offer)+'</b><span class="ct-split">base only</span></div>').join('') +
+      '<div class="ct-facts"><span>'+esc(t.city)+' offers <b style="color:var(--gold)">'+money(pc.offer)+'</b>/yr × '+pc.years+'</span><span>'+pct+'% of market ('+money(mkt)+')</span></div>'+pmStructHTML(pc)+'</div>' +
+      '<div class="panel ct-card"><div class="ct-years">' + (() => { const yrs = pc.years, bp = Math.min(.6, (pc.sb||0) / Math.max(.1, pc.offer * yrs)), S = buildSchedule(pc.offer, yrs, bp, 'flat', 0, 1, pc.rb||0, pc.rbYr||0); return Array.from({length:yrs},(_, i)=>'<div class="ct-yr"><span class="sub">Yr '+(i+1)+'</span><b>'+money(schedHit(S, i))+'</b><span class="ct-split">base '+money(S.base[i])+(S.rb && S.rb[i] ? ' + RB '+money(S.rb[i]) : '')+(i < S.bonusYearsLeft ? ' + bonus '+money(S.bonusProration) : '')+'</span></div>').join(''); })() +
       '</div><div class="ct-sum">Total <b>'+money(Math.round(pc.offer*pc.years*10)/10)+'</b> · '+pc.years+' yrs</div></div>' +
       pmCtrHTML('pend', 0) + '<div class="ct-grid"><button class="btn primary ct-go" onclick="resolvePlayerContract(true)">Accept</button><button class="btn danger ct-go" onclick="resolvePlayerContract(false)">Test Free Agency</button></div></div>';
   } else if(G.playerFAOffers){
     s += '<div class="panel ct-card" style="margin-bottom:12px;border-color:var(--gold)"><div class="hd disp" style="margin-bottom:6px">Free Agent Offers</div><div class="ct-offers">';
     G.playerFAOffers.slice().sort((a,b)=>b.offer-a.offer).forEach(o => {
       const ot = G.teams[o.teamIdx];
-      s += '<div class="ct-offer"><div><b>'+esc(ot.city+' '+ot.name)+'</b><div class="ct-split">'+money(o.offer)+'/yr × '+(o.years||2)+' · total '+money(Math.round(o.offer*(o.years||2)*10)/10)+(o.daysLeft!=null?' · '+o.daysLeft+'d left':'')+'</div></div>' +
+      s += '<div class="ct-offer"><div><b>'+esc(ot.city+' '+ot.name)+'</b><div class="ct-split">'+money(o.offer)+'/yr × '+(o.years||2)+' · total '+money(Math.round(o.offer*(o.years||2)*10)/10)+(o.daysLeft!=null?' · '+o.daysLeft+'d left':'')+'</div>'+pmStructHTML(o)+'</div>' +
         '<button class="btn primary" onclick="signWithTeam('+o.teamIdx+')">Sign</button></div>' + pmCtrHTML('fa', o.teamIdx);
     });
     s += '</div></div>';
