@@ -999,7 +999,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .dd-code{display:inline-block;min-width:34px;text-align:center;font:700 11px Oswald,Arial,sans-serif;letter-spacing:.06em;color:#10131a;background:var(--c);border-radius:5px;padding:2px 5px}
 .dd-pop{display:none;position:absolute;top:calc(100% + 4px);z-index:80;min-width:240px;max-height:min(300px,calc(var(--sh,100vh) - 150px));overflow-y:auto;background:var(--th-deep);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.55);padding:4px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .dd-left .dd-pop{left:0}.dd-right .dd-pop{right:0}
-.ddp-pop{position:absolute;z-index:400;overflow-y:auto;background:var(--th-deep,#0b1d14);background-color:#13100a;border:1px solid var(--gold);border-radius:10px;box-shadow:0 14px 34px rgba(0,0,0,.6);padding:4px;-webkit-overflow-scrolling:touch}
+.ddp-pop{position:absolute;z-index:10050;overflow-y:auto;background:var(--th-deep,#0b1d14);background-color:#13100a;border:1px solid var(--gold);border-radius:10px;box-shadow:0 14px 34px rgba(0,0,0,.6);padding:4px;-webkit-overflow-scrolling:touch}
 .ddp-it{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:transparent;border:none;border-left:3px solid var(--c);border-radius:6px;padding:6px 8px;margin:1px 0;color:var(--chalk);font:500 11.5px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap;overflow:hidden}
 .ddp-it:hover,.ddp-it.on{background:rgba(255,212,71,.14)}.ddp-it .dd-code{font-weight:800;min-width:44px}.ddp-it .dd-txt{color:var(--muted);overflow:hidden;text-overflow:ellipsis}
 .mm{display:grid;grid-template-columns:1fr 1.15fr;gap:12px;height:calc(var(--sh,100dvh) - 18px);min-height:240px;align-items:stretch}
@@ -3991,7 +3991,7 @@ function fzBoardHTML(){
   pool.sort((a,b) => { const va = val(a), vb = val(b); return (typeof va === 'string' ? va.localeCompare(vb) : (va - vb) || (fzOvr(b) - fzOvr(a))) * dir; });
   const posDD = posDDHTML(fzPos, 'setFzPos', (pos, sp) => {
     const av = G.fa.filter(p => p.pos===pos && (sp===pos || p.spot===sp)), mine = me.roster.filter(p => p.pos===pos && (sp===pos || p.spot===sp) && !p.ir), min = sp===pos ? MIN53[pos] : (SPOT_MIN[sp]||1);
-    return { txt: av.length+' avail · you have '+mine.length+' of '+min+' min', warn: mine.length < min };
+    return { txt: 'you have '+mine.length+' of '+min+' min · best '+(mine.length ? Math.max(...mine.map(x => x.rating)) : 'none'), warn: mine.length < min };
   }, G.fa.length+' free agents');
   const chip = (k, lbl) => '<button class="fz-chip'+(fzView===k?' on':'')+'" onclick="setFzView(\''+k+'\')">'+lbl+'</button>';
   const cols = [['name','Player'],['age','Age'],['spot','Pos'],['rating','OVR'],['ask','Ask'],[null,'Wants'],['bids','Bids'],[null,'']];
@@ -12642,7 +12642,7 @@ function gmFreeAgentsHTML(tabs){
     '<span class="fz-pill" style="cursor:pointer" title="'+(activeCount(me) < limit ? 'Room to sign. Tap to view your roster' : 'Roster full. Cut someone first')+'" onclick="openModal(\'rosterPopup\')">Roster <b style="color:'+(activeCount(me)>=limit?'var(--red)':'var(--chalk)')+'">'+activeCount(me)+'</b>/'+limit+'</span><span class="fz-pill">'+G.fa.length+' available</span></div>' +
     '<div class="lt-filt">'+posDDHTML(faFilter, 'setFAFilter', (pos, sp) => {
       const av = G.fa.filter(p => p.pos===pos && (sp===pos || p.spot===sp)), mine = me.roster.filter(p => p.pos===pos && (sp===pos || p.spot===sp) && !p.ir), min = sp===pos ? MIN53[pos] : (SPOT_MIN[sp]||1);
-      return { txt: av.length+' avail · you have '+mine.length+' of '+min+' min', warn: mine.length < min }; }, G.fa.length+' players', true)+'</div></div>';
+      return { txt: 'you have '+mine.length+' of '+min+' min · best '+(mine.length ? Math.max(...mine.map(x => x.rating)) : 'none'), warn: mine.length < min }; }, G.fa.length+' players', true)+'</div></div>';
   s += '<div class="lt-card"><div class="fit-box" style="--fit-off:178px">';
   const faCols = [['name','Player'],['spot','Pos'],['team','Team'],['age','Age'],['rating','OVR'],['salary','Salary'],['askYears','Years']];
   s += '<table class="tbl lt-tbl"><tr>';
@@ -13020,7 +13020,7 @@ function faPosFilterPillsHTML(t){ return posFilterPillsHTML(t, faFilter, 'setFAF
 function faPosDDHTML(me, pool){
   return posDDHTML(faFilter, 'setFAFilter', (pos, sp) => {
     const av = pool.filter(p => p.pos===pos && (sp===pos || p.spot===sp)), mine = me.roster.filter(p => p.pos===pos && (sp===pos || p.spot===sp) && !p.ir), min = sp===pos ? MIN53[pos] : (SPOT_MIN[sp]||1);
-    return { txt: av.length+' avail · you have '+mine.length+' of '+min+' min', warn: mine.length < min };
+    return { txt: 'you have '+mine.length+' of '+min+' min · best '+(mine.length ? Math.max(...mine.map(x => x.rating)) : 'none'), warn: mine.length < min };
   }, pool.length+' players');
 }
 function setFAFilter(f){ faFilter = f; render(); }
@@ -17253,7 +17253,7 @@ function posDDHTML(cur, setter, rowFn, allTxt, right){
 const DDPOS = {};
 function ddPosClose(){ const o = document.querySelector('.ddp-pop'); if(o) o.remove(); }
 function ddPosOpen(btn){
-  const dd = btn.closest('.dd'), setter = dd && dd.dataset.setter, host = document.getElementById('app');
+  const dd = btn.closest('.dd'), setter = dd && dd.dataset.setter, host = btn.closest('.modal-wrap') || btn.closest('.overlay') || document.getElementById('app');
   const was = document.querySelector('.ddp-pop[data-setter="'+setter+'"]'); ddPosClose(); if(was || !host || !DDPOS[setter]) return;
   document.querySelectorAll('.dd.open').forEach(x => x.classList.remove('open'));
   if(getComputedStyle(host).position === 'static') host.style.position = 'relative';
