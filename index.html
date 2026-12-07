@@ -21,12 +21,13 @@ button{font-family:inherit;cursor:pointer}
 .disp{font-family:'Oswald','Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.04em}
 .mono{font-family:'Courier New',monospace;font-weight:700}
 
-#app{max-width:1080px;margin:0 auto;padding:10px 12px 40px}
+#app{max-width:1080px;margin:0 auto;padding:10px 12px 40px;position:relative}
 header.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
 header.top .brand{font-size:16px;font-weight:700;color:var(--gold)}
 header.top .brand small{color:var(--muted);font-size:9.5px;display:block;letter-spacing:.16em;font-weight:600}
 header.top .meta{text-align:right;font-size:11px;color:var(--muted);line-height:1.35}
 header.top .meta b{color:var(--chalk)}
+header.top .hdr-tl{flex:1 1 auto;max-width:520px;min-width:220px;margin:0 6px 0 4px;padding-bottom:12px}header.top .hdr-tl .tl-labels{position:relative;height:10px;margin-top:5px}.hdr-date{color:var(--gold);font-weight:700}
 
 /* league calendar strip — progress bar */
 .timeline{margin-bottom:6px}
@@ -998,6 +999,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .dd-code{display:inline-block;min-width:34px;text-align:center;font:700 11px Oswald,Arial,sans-serif;letter-spacing:.06em;color:#10131a;background:var(--c);border-radius:5px;padding:2px 5px}
 .dd-pop{display:none;position:absolute;top:calc(100% + 4px);z-index:80;min-width:240px;max-height:min(300px,calc(var(--sh,100vh) - 150px));overflow-y:auto;background:var(--th-deep);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.55);padding:4px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .dd-left .dd-pop{left:0}.dd-right .dd-pop{right:0}
+.ddp-pop{position:absolute;z-index:400;overflow-y:auto;background:var(--th-deep,#0b1d14);background-color:#13100a;border:1px solid var(--gold);border-radius:10px;box-shadow:0 14px 34px rgba(0,0,0,.6);padding:4px;-webkit-overflow-scrolling:touch}
+.ddp-it{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:transparent;border:none;border-left:3px solid var(--c);border-radius:6px;padding:6px 8px;margin:1px 0;color:var(--chalk);font:500 11.5px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap;overflow:hidden}
+.ddp-it:hover,.ddp-it.on{background:rgba(255,212,71,.14)}.ddp-it .dd-code{font-weight:800;min-width:44px}.ddp-it .dd-txt{color:var(--muted);overflow:hidden;text-overflow:ellipsis}
 .mm{display:grid;grid-template-columns:1fr 1.15fr;gap:12px;height:calc(var(--sh,100dvh) - 18px);min-height:240px;align-items:stretch}
 #app:has(.mm){padding-bottom:6px;overflow:hidden}
 .mm-l{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;min-width:0}
@@ -9238,10 +9242,13 @@ function headerHTML(){
   const metaLine = G.unemployed ? '<b>Unemployed</b> · Coach '+(G.unemployed.sitOut?'sitting out':'between jobs')+'<br>Season '+G.season+' ('+G.year+') · '+phaseLabel
     : me ? '<b>'+esc(me.city+' '+me.name)+'</b>'+coordHeaderTag()+' · '+me.w+'–'+me.l+'<br>Season '+G.season+' ('+G.year+') · '+phaseLabel+' · <b style="color:var(--gold)">'+G.trainPts+'</b> train pts <span id="saveBadge" class="save-badge" style="display:'+(TDB.failed?'inline-flex':'none')+'" title="Your last save did not go through. Export a backup from Front Office.">NOT SAVED</span>'
     : '<b>Draft Night</b> · Season '+G.season+' ('+G.year+') · '+phaseLabel;
+  let dt = ''; try { dt = G.unemployed ? '' : fmtDate(currentDate()); } catch(e){}
   return '<header class="top"><div class="brand disp" style="display:flex;align-items:center;gap:8px">'+brandImg('ngl',30)+'<div>Team Manager Sim<small>'+LEAGUE_NAME+'</small></div></div>' +
-    '<div class="meta">'+metaLine+'</div></header>';
+    hdrTimelineHTML() + '<div class="meta">'+(dt ? '<span class="hdr-date">'+dt+'</span><br>' : '')+metaLine+'</div></header>';
 }
-function timelineHTML(){
+function timelineHTML(){ return ''; } // timeline now lives in the header bar
+function hdrTimelineHTML(){
+  if(!G || G.phase === 'retired' || G.phase === 'jobs') return '';
   const steps = [['tag','Tag','TAG'],['fa','Free Agency','FA'],['draft','Draft','DRAFT'],['ota','OTAs','OTA'],['camp','Camp','CAMP'],['preseason','Preseason','PRE'],['cutdown','Cutdown','CUT'],['hub','Season','SZN'],['playoffs','Playoffs','PO']];
   const orderOf = {tag:0, fa:1, draft:2, ota:3, camp:4, preseason:5, cutdown:6, hub:7, game:7, playoffs:8, offseason:9};
   const last = steps.length - 1;
@@ -9257,8 +9264,7 @@ function timelineHTML(){
     dots += '<div class="tl-dot '+state+'" style="left:'+pct+'%;transform:'+xform+'"></div>';
     labels += '<div class="tl-lbl '+state+'" style="left:'+pct+'%;transform:'+xformL+'">'+st[2]+'</div>';
   });
-  return '<div class="timeline">' +
-    '<div class="tl-head"><span class="tl-now">'+(G.phase==='offseason'?'Offseason':steps[cur][1])+'</span><span class="tl-date">'+fmtDate(currentDate())+'</span></div>' +
+  return '<div class="timeline hdr-tl">' +
     '<div class="tl-track"><div class="tl-fill" style="width:'+fillPct+'%"></div>'+dots+'</div>' +
     '<div class="tl-labels">'+labels+'</div>' +
     '</div>';
@@ -17235,13 +17241,39 @@ function posDDHTML(cur, setter, rowFn, allTxt, right){
   });
   let ci = items.findIndex(x => x[0] === cur); if(ci < 0) ci = 0;
   const one = items.map((x,i) => '<div class="wh-it" data-i="'+i+'" data-v="'+x[0]+'" style="--c:'+x[3]+'"><span class="dd-code">'+x[1]+'</span><span class="dd-txt">'+x[2].txt+'</span>'+(x[2].warn?'<span class="dd-warn">short</span>':'')+'</div>').join('');
-  let rows = ''; for(let r=0; r<WH_REP; r++) rows += one;
+  DDPOS[setter] = items.map((x,i) => '<button class="ddp-it'+(i===ci?' on':'')+'" style="--c:'+x[3]+'" onclick="ddPosPick(\''+setter+'\',\''+x[0]+'\')"><span class="dd-code">'+x[1]+'</span><span class="dd-txt">'+x[2].txt+'</span>'+(x[2].warn?'<span class="dd-warn">short</span>':'')+'</button>').join('');
+  let rows = '';
   const g = cur==='ALL' ? null : (SPOT_GROUP[cur] || cur), rr = g ? rowFn(g, cur) : null;
   const col = g ? (POS_COL[g]||'#9AA5B1') : '#FFD447';
-  return '<div class="dd dd-wheel '+(right?'dd-right':'dd-left')+'" data-setter="'+setter+'" data-n="'+items.length+'" data-cur="'+ci+'"><button class="dd-btn" style="--c:'+col+'" onclick="ddToggle(this)"><span class="dd-code">'+(g&&SPOTS[cur]&&SPOTS[cur].length>1?'ALL '+cur:cur)+'</span><span class="dd-txt">'+(g?rr.txt:'All positions')+'</span>'+(rr&&rr.warn?'<span class="dd-warn">short</span>':'')+'<span class="dd-car">▾</span></button>' +
-    '<div class="dd-pop wh"><div class="wh-band"></div><div class="wh-list">'+rows+'</div><div class="wh-fade"></div></div></div>';
+  return '<div class="dd dd-posl '+(right?'dd-right':'dd-left')+'" data-setter="'+setter+'"><button class="dd-btn" style="--c:'+col+'" onclick="ddPosOpen(this)"><span class="dd-code">'+(g&&SPOTS[cur]&&SPOTS[cur].length>1?'ALL '+cur:cur)+'</span><span class="dd-txt">'+(g?rr.txt:'All positions')+'</span>'+(rr&&rr.warn?'<span class="dd-warn">short</span>':'')+'<span class="dd-car">▾</span></button>' +
+    '</div>';
 }
 /* ---- looping position wheel: whatever row rolls into the top band is the filter ---- */
+/* position filter list: opens under its button inside #app using layout coordinates, so it lines up even when the stage is rotated */
+const DDPOS = {};
+function ddPosClose(){ const o = document.querySelector('.ddp-pop'); if(o) o.remove(); }
+function ddPosOpen(btn){
+  const dd = btn.closest('.dd'), setter = dd && dd.dataset.setter, host = document.getElementById('app');
+  const was = document.querySelector('.ddp-pop[data-setter="'+setter+'"]'); ddPosClose(); if(was || !host || !DDPOS[setter]) return;
+  document.querySelectorAll('.dd.open').forEach(x => x.classList.remove('open'));
+  if(getComputedStyle(host).position === 'static') host.style.position = 'relative';
+  let x = 0, y = 0, el = btn;
+  while(el && el !== host){ x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; if(el === document.body || el === document.documentElement) break; }
+  for(let a = btn.parentElement; a && a !== host; a = a.parentElement){ x -= a.scrollLeft || 0; y -= a.scrollTop || 0; }
+  if(el !== host){ const hr = host.getBoundingClientRect(), br = btn.getBoundingClientRect(); x = br.left - hr.left + host.scrollLeft; y = br.top - hr.top + host.scrollTop; }
+  const W = 280, hostW = host.clientWidth, hostH = host.clientHeight;
+  let left = dd.classList.contains('dd-right') ? x + btn.offsetWidth - W : x; left = Math.max(4, Math.min(left, hostW - W - 4));
+  const below = y + btn.offsetHeight + 4, room = host.scrollTop + hostH - below - 6;
+  const pop = document.createElement('div'); pop.className = 'ddp-pop'; pop.dataset.setter = setter; pop.innerHTML = DDPOS[setter];
+  let h = Math.min(260, Math.max(120, room)), top = below;
+  if(room < 140 && y - host.scrollTop > room){ h = Math.min(260, y - host.scrollTop - 8); top = y - 4 - h; }
+  Object.assign(pop.style, { left:left+'px', top:top+'px', width:W+'px', maxHeight:h+'px' });
+  if(getComputedStyle(host).position === 'static') host.style.position = 'relative';
+  host.appendChild(pop);
+  const on = pop.querySelector('.ddp-it.on'); if(on) pop.scrollTop = Math.max(0, on.offsetTop - 40);
+}
+function ddPosPick(setter, v){ ddPosClose(); if(typeof window[setter] === 'function') window[setter](v); }
+document.addEventListener('click', e => { if(!e.target.closest) return; if(!e.target.closest('.ddp-pop') && !e.target.closest('.dd-posl')) ddPosClose(); }, true);
 const WH_REP = 5, WH_H = 32;
 let WH_KEEP = null;
 function whPlace(dd){
