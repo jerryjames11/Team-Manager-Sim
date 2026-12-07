@@ -1377,7 +1377,8 @@ table.tbl.lt-tbl td{padding:3px 5px}table.tbl.lt-tbl th{padding:4px 5px}
 .fzc-grid b{display:block;font-size:15px;color:var(--chalk)}
 .fzc-row{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;gap:8px}
 .fzc-bar{flex:0 0 55%;height:7px;border-radius:4px;background:rgba(0,0,0,.28);position:relative;overflow:hidden}.fzc-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
-.stf{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px;align-items:stretch}
+.ct2-dop{display:flex;align-items:center;gap:6px;margin:2px 0 4px;font-size:10.5px}.ct2-dop .sub{white-space:normal;line-height:1.25}
+.stf{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:stretch}.stf-scroll{overflow:auto;min-height:0;flex:1}.stf-fit{flex:1 1 auto;min-height:0}.stf-fit>.stf-card{min-height:0;overflow:auto}
 .stf-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 9px;display:flex;flex-direction:column;min-width:0}
 .stf-h{display:flex;justify-content:space-between;align-items:center;gap:6px;font:700 11px Oswald,Arial,sans-serif;letter-spacing:.14em;color:var(--gold);text-transform:uppercase;margin-bottom:2px}
 .stf-h em{font:600 10px Inter,system-ui,sans-serif;letter-spacing:0;color:var(--muted);font-style:normal;text-transform:none;white-space:nowrap}
@@ -1843,7 +1844,7 @@ const POS_LABEL = {QB:'Quarterbacks',RB:'Running Backs',WR:'Wide Receivers',TE:'
 const STAFF_CAP = 24; // $M, base staff budget — not part of player payroll
 function staffCapTotal(){ return STAFF_CAP + (G.staffCapBonus || 0); }
 const COACH_POS = POS_ORDER.filter(p => !SPEC[p]); // position coaches; STC covers specialists
-const COACH_ROLE_LABEL = {OC:'Offensive Coordinator', DC:'Defensive Coordinator', STC:'Special Teams Coordinator', PS:'Pro Scout', CS:'College Scout', SNC:'Strength & Conditioning', CA:'Cap Analyst'};
+const COACH_ROLE_LABEL = {DP:'Director of Personnel', OC:'Offensive Coordinator', DC:'Defensive Coordinator', STC:'Special Teams Coordinator', PS:'Pro Scout', CS:'College Scout', SNC:'Strength & Conditioning', CA:'Cap Analyst'};
 const PT75  = {QB:4, RB:6, WR:10, TE:5, OL:13, DL:12, LB:10, CB:8, S:6, K:1, P:1, LS:1};  // offseason template (75)
 const MIN53 = {QB:2, RB:3, WR:5,  TE:3, OL:8,  DL:6,  LB:5,  CB:4, S:3, K:1, P:1, LS:1}; // positional minimums
 
@@ -2257,7 +2258,7 @@ function doAskOwner(){
   else alert('The owner turns you down this time. Confidence in the front office matters — try again next year.');
 }
 function coachSalaryFor(rating, role){
-  const mult = (role === 'OC' || role === 'DC') ? 1.5 : (role === 'STC' ? 1.15 : role === 'CA' ? .8 : 1.0);
+  const mult = (role === 'OC' || role === 'DC') ? 1.5 : (role === 'STC' ? 1.15 : role === 'CA' ? .8 : role === 'DP' ? 1.1 : 1.0);
   return Math.max(0.3, Math.round(Math.pow(Math.max(0,rating-58)/14, 2.3) * mult * 10) / 10);
 }
 function makeCoach(role, pos){
@@ -2295,14 +2296,14 @@ function coachPointsFor(coach, amt){
 }
 function makeCoachPool(){
   const pool = [];
-  ['OC','DC','STC','PS','CS','SNC','CA'].forEach(role => { for(let i=0;i<4;i++) pool.push(makeCoach(role)); });
+  ['OC','DC','STC','DP','PS','CS','SNC','CA'].forEach(role => { for(let i=0;i<4;i++) pool.push(makeCoach(role)); });
   COACH_POS.forEach(pos => { for(let i=0;i<2;i++) pool.push(makeCoach('POS', pos)); });
   return pool.sort((a,b) => b.rating - a.rating);
 }
 function staffPayroll(){
   if(!G.staff) return 0;
   let sum = 0;
-  ['OC','DC','STC','PS','CS','SNC','CA'].forEach(r => { if(G.staff[r]) sum += G.staff[r].salary; });
+  ['OC','DC','STC','DP','PS','CS','SNC','CA'].forEach(r => { if(G.staff[r]) sum += G.staff[r].salary; });
   Object.values(G.staff.pos || {}).forEach(c => { if(c) sum += c.salary; });
   return sum;
 }
@@ -3166,6 +3167,31 @@ function incCheck(p, t){
     if(G.mode === 'player' && p.id === G.playerId) pmEarnInc(p, c.inc.amt); }
   if(p.years <= 1) c.inc = null;
 }
+/* ---------- Director of Personnel: drafts a full offer on any contract screen ---------- */
+function dopCoach(){ return G && G.mode !== 'player' && G.staff ? (G.staff.DP || null) : null; }
+function dopErrPct(){ const c = dopCoach(); return c ? Math.max(1, Math.round((96 - c.rating) / 3)) : 0; }
+function dopDraft(){
+  const d = cDraft, c = dopCoach(); if(!d || !c) return; const p = ctPlayer(d.pid); if(!p) return;
+  const me = meT(), room = capRoom(me), ask = ctAskApy(p, d.mode), tight = room < ask * 1.5, old = p.age >= 30;
+  d.years = d.mode === 'extend' ? Math.max(p.years + 1, Math.min(6, p.years + (old ? 1 : 3))) : clamp(p.askYears || 3, 1, 5);
+  if(tight){ d.bonusPct = .45; d.shape = 'esc'; d.voids = Math.min(1, Math.max(0, 5 - d.years)); }
+  else { d.bonusPct = old ? .2 : .3; d.shape = 'flat'; d.voids = 0; }
+  d.gtdYrs = Math.min(old ? 1 : 2, d.years);
+  d.rb = !tight && room > ask * 3 && d.years > 1 && ask >= 3 ? Math.round(ask * .15 * 10) / 10 : 0; d.rbYr = 0;
+  d.inc = Math.round(ask * (old || p.injWeeks ? .1 : .05) * 4) / 4;
+  // find the lowest per-year he says yes to, then miss by the DoP's error
+  let lo = ask * .6, hi = ask * 1.6;
+  for(let k = 0; k < 24; k++){ const mid = (lo + hi) / 2; d.apy = mid; if(ctRead(p, d, ask).tier === 'accept') hi = mid; else lo = mid; }
+  const err = dopErrPct() / 100, miss = c.rating >= 80 ? Math.random() * err * 1.5 - err * .3 : (Math.random() * 2 - 1) * err * 1.4;
+  d.apy = Math.max(.5, Math.round(hi * (1 + miss) * 10) / 10);
+  const R0 = ctRead(p, d, ask);
+  d.dopNote = (R0.tier === 'lowg' ? 'He wants more guaranteed. ' : '') + (d.inc ? 'Incentives sweeten it for little cap. ' : '') + (tight ? 'Cap is tight, so bonus does the work. ' : d.rb ? 'Year 1 roster bonus uses this year\'s room. ' : '') + (ctExpectedGtd(p) > .45 ? 'Guarantees matter more to him than per year.' : 'Per year matters most to him.');
+  render();
+}
+function dopBtnHTML(){ const c = dopCoach(); if(!c) return ''; return '<div class="ct2-dop"><button class="btn tiny primary" onclick="dopDraft()">DoP draft</button> <span class="sub">'+esc(c.name)+' ('+c.rating+')'+(cDraft && cDraft.dopNote ? ' · '+esc(cDraft.dopNote) : ' · fills a full offer he expects to land')+'</span></div>'; }
+function dopRs(pid){ const p = meT().roster.find(x => x.id === pid), c = p && contractOf(p); if(!p || !rsDraft) return; const room = capRoom(meT()), maxA = Math.max(0, (c.base[0]||0) - 1);
+  rsDraft.amt = Math.round(Math.max(.5, room < 5 ? maxA : maxA * (p.age >= 31 ? .35 : .55)) * 10) / 10; rsDraft.voids = room < 0 && p.years < 4 ? 1 : 0; render(); }
+function dopDisc(){ const c = dopCoach(); return c ? clamp((c.rating - 65) / 300, 0, .1) : 0; }
 let cDraft = null;
 function ctPlayer(pid){ return G.fa.find(x => x.id === pid) || meT().roster.find(x => x.id === pid); }
 function openContract(mode, pid){
@@ -3181,7 +3207,7 @@ function openContract(mode, pid){
   openModal('contract', pid);
 }
 function ctSet(k, v){
-  const d = cDraft; if(!d) return; const p = ctPlayer(d.pid);
+  const d = cDraft; if(!d) return; d.dopNote = null; const p = ctPlayer(d.pid);
   if(k === 'years'){ const min = d.mode === 'extend' ? p.years + 1 : 1; d.years = clamp(d.years + v, min, 6); d.gtdYrs = Math.min(d.gtdYrs, d.years); d.rbYr = Math.min(d.rbYr||0, d.years - 1); if(d.years + d.voids > 5) d.voids = Math.max(0, 5 - d.years); }
   else if(k === 'apy'){ const step = Math.max(.1, Math.round(ctAskApy(p, d.mode) * .025 * 10) / 10); d.apy = Math.max(.5, Math.round((d.apy + v*step) * 10) / 10); }
   else if(k === 'bonus') d.bonusPct = clamp(Math.round((d.bonusPct + v*.05)*100)/100, 0, .6);
@@ -3208,7 +3234,7 @@ function contractHTML(){
   let h = '<div class="ct2"><div class="ct2-top"><div class="ct2-tabs">'+tabs+'</div><span class="sub"><b style="color:var(--chalk)">'+esc(p.name)+'</b> · '+PL(p)+' · '+p.age+' · OVR '+p.rating+' · asks <b style="color:var(--chalk)">'+money(Math.round(R.ask*10)/10)+' × '+(p.askYears||3)+'</b>'+(rsFatigue(p)?' · <span style="color:var(--red)">restructure-weary +'+Math.round(rsFatigue(p)*8)+'%</span>':'')+'</span></div>';
   h += '<div class="ct2-body">';
   // terms
-  h += '<div class="ct2-card"><div class="ct2-h">Terms<em>tap ± to adjust</em></div><div class="ct2-pre">' +
+  h += '<div class="ct2-card"><div class="ct2-h">Terms<em>tap ± to adjust</em></div>'+dopBtnHTML()+'<div class="ct2-pre">' +
     [['relief','Cap relief','big bonus, escalating'],['bal','Balanced','30% bonus, flat'],['now','Pay now','front-loaded']].map(x => '<span class="'+(preOn===x[0]?'on':'')+'" onclick="ctSet(\'preset\',\''+x[0]+'\')"><b>'+x[1]+'</b>'+x[2]+'</span>').join('') + '</div>' +
     stp('Years', d.years, 'years') + stp('Per year (APY)', money(d.apy), 'apy') + stp('Signing bonus', Math.round(d.bonusPct*100)+'%', 'bonus') + stp('Guaranteed base', d.gtdYrs ? 'Yr 1'+(d.gtdYrs>1?'–'+d.gtdYrs:'') : 'none', 'gtd') +
     seg('Structure', 'shape', [['flat','Flat'],['esc','Escalate'],['front','Front']], d.shape) +
@@ -3365,7 +3391,7 @@ function restructureHTML(pid){
   if(ca){ const nx = schedHit(P.after, 1) / (capNow()*1.04); caTxt = '<div class="ct2-ca"><b>📊 '+esc(ca.name.split(' ').pop())+' '+ca.rating+'</b><span>'+(p.age >= 31 ? 'He is '+p.age+'. That money lands when he may be declining.' : 'Reasonable. He is '+p.age+' and signed through '+(G.year+p.years-1)+'.')+'</span><span'+(nx>.18?' class="dn"':'')+'>Next year his hit is '+Math.round(nx*100)+'% of the projected cap.</span>'+(n?'<span class="dn">Restructured '+n+'× in 3 yrs. Another one wears on him.</span>':'')+'</div>'; }
   else caTxt = '<div class="ct2-ca off"><b>📊 CAP ANALYST</b><span>Hire one to get a read on this move.</span></div>';
   return '<div class="sub" style="margin-bottom:6px"><b style="color:var(--chalk)">'+esc(p.name)+'</b> · '+PL(p)+' · '+p.age+' · '+money(p.salary)+' cap hit · '+p.years+' yrs left</div><div class="ct2-body" style="grid-template-columns:1fr 1.3fr .95fr">' +
-    '<div class="ct2-card"><div class="ct2-h">Convert base to bonus</div><div class="ct2-kv"><span>'+G.year+' base salary</span><b>'+money(c.base[0])+'</b></div>' +
+    '<div class="ct2-card"><div class="ct2-h">Convert base to bonus</div>'+(dopCoach() ? '<div class="ct2-dop"><button class="btn tiny primary" onclick="dopRs('+p.id+')">DoP plan</button> <span class="sub">'+esc(dopCoach().name)+' ('+dopCoach().rating+')</span></div>' : '')+'<div class="ct2-kv"><span>'+G.year+' base salary</span><b>'+money(c.base[0])+'</b></div>' +
     '<div class="ct2-st"><span>Convert</span><div><button onclick="rsSet(\'amt\',-1)">−</button><b>'+money(d.amt)+'</b><button onclick="rsSet(\'amt\',1)">+</button></div></div>' +
     '<div class="ct2-st"><span>Spread over</span><div class="ct2-seg">'+[0,1,2].filter(v => v===0 || p.years+v<=5).map(v => '<i class="'+(d.voids===v?'on':'')+'" onclick="rsSet(\'voids\','+v+')">'+(v?'+'+v+' void':p.years+' yrs')+'</i>').join('')+'</div></div>' +
     '<div class="sub" style="font-size:10px">Converted money becomes guaranteed bonus. '+(n ? '<b class="dn">He was restructured '+n+'× in the last 3 yrs. He may say no, and he will want more next deal.</b>' : 'First one in 3 yrs: he likes the guarantee (+3 relationship).')+'</div>' +
@@ -7940,7 +7966,8 @@ function gmRunContracts(){
     const cost = userPrice(p, 1), asked = keep.includes(p.id);
     const fits = asked ? cost <= capRoom(me) + p.salary : cost <= capRoom(me) + p.salary - gmCapFloor()*.5;
     const wants = asked ? true : (g.philo==='Youth' ? p.age<=28 && p.rating>=66 : g.philo==='Win now' ? p.rating>=72 : p.rating>=68 && p.age<=31);
-    if(fits && wants){ resignPlayer(p.id); gmFeed('Re-signed '+p.name+' ('+PL(p)+') · '+money(cost)+'/yr'+(asked?' · your request':'')+'.'); if(asked) G.gmRelation = clamp(gmRel()+1,0,100); }
+    if(fits && wants){ resignPlayer(p.id); const dd = dopDisc(); if(dd && p.contract){ p.contract.base = p.contract.base.map(b => Math.round(b * (1 - dd) * 10) / 10); p.salary = schedHit(p.contract, 0); }
+      gmFeed('Re-signed '+p.name+' ('+PL(p)+') · '+money(p.salary)+'/yr'+(dd ? ' · DoP saved '+Math.round(dd*100)+'%' : '')+(asked?' · your request':'')+'.'); if(asked) G.gmRelation = clamp(gmRel()+1,0,100); }
     else if(asked) gmFeed('Let '+p.name+' walk · '+(fits?'not his type of player':'did not fit the cap')+'.');
   });
   const left = pendingUFAs(me).filter(p => !p.resigned && !p.tagged && isPremiumFA(p) && !go.includes(p.id)).sort((a,b)=>b.rating-a.rating);
@@ -10944,7 +10971,7 @@ function ensureLeagueStaffs(){
 function staffList(st){
   const out = [];
   if(!st) return out;
-  ['OC','DC','STC','PS','CS','SNC','CA'].forEach(r => { if(st[r]) out.push({coach:st[r], role:r, pos:null}); });
+  ['OC','DC','STC','DP','PS','CS','SNC','CA'].forEach(r => { if(st[r]) out.push({coach:st[r], role:r, pos:null}); });
   Object.keys(st.pos||{}).forEach(p => { if(st.pos[p]) out.push({coach:st.pos[p], role:'POS', pos:p}); });
   return out;
 }
@@ -17947,7 +17974,7 @@ function pricingHTML(){
     '<span class="sub">'+(pr.bundles?'+8% ticket/parking/concessions revenue, small ongoing fan drag':'Off — turn on for a revenue bump at the cost of some fan goodwill')+'</span></div></div>';
   return s;
 }
-function staffLabel(role, pos){ return role === 'POS' ? POS_LABEL[pos]+' Coach' : ({OC:'Offensive Coordinator', DC:'Defensive Coordinator', STC:'Special Teams Coordinator', PS:'Pro Scout', CS:'College Scout', SNC:'Strength & Conditioning', CA:'Cap Analyst'}[role] || COACH_ROLE_LABEL[role] || role); }
+function staffLabel(role, pos){ return role === 'POS' ? POS_LABEL[pos]+' Coach' : ({OC:'Offensive Coordinator', DC:'Defensive Coordinator', STC:'Special Teams Coordinator', PS:'Pro Scout', CS:'College Scout', SNC:'Strength & Conditioning', CA:'Cap Analyst', DP:'Director of Personnel'}[role] || COACH_ROLE_LABEL[role] || role); }
 function staffBoost(role, pos){
   const c = currentCoach(role, pos); if(!c) return null;
   if(role==='OC') return ocBoost() ? (ocBoost()>0?'+':'')+ocBoost().toFixed(1)+' Pass O / Run O' : null;
@@ -17956,6 +17983,7 @@ function staffBoost(role, pos){
   if(role==='PS'||role==='CS') return weeklyScoutPoints(role)+' pts/wk';
   if(role==='SNC') return 'Injuries ~'+Math.round((1-sncDurationMult())*100)+'% shorter';
   if(role==='CA') return '+1 FA offer · 3% lighter deals · sees minimums';
+  if(role==='DP') return 'Drafts offers · ~'+dopErrPct()+'% off target';
   return c.rating>=88 ? 'Elite · 1pt training, 2x gain' : c.rating>=78 ? 'Good · 1pt training' : 'Standard training';
 }
 /* Staff page: three columns (coordinators + scouting & medical · position coaches · budget + poach) */
@@ -17972,12 +18000,16 @@ function staffHTML(){
   const pr = staffPayroll(), tot = staffCapTotal(), room = staffCapRoom(), asked = G.budgetAskYear === G.year;
   let c1 = '<div class="stf-card"><div class="stf-h">Coordinators<em>unit boosts</em></div>' +
     staffRowHTML('OC',null,'OC',CO) + staffRowHTML('DC',null,'DC',CO) + staffRowHTML('STC',null,'STC',CO) +
+    '<div class="stf-h" style="margin-top:5px">Position Coaches<em>training speed</em></div><div class="stf-scroll">';
+  COACH_POS.forEach(pos => c1 += staffRowHTML('POS', pos, pos, PO));
+  c1 += '</div></div>';
+  const gm = G.gm, FO = '#F2C94C';
+  const gmRow = (G.mode === 'coachgm' || G.mode === 'owner') ? (gm ? '<div class="stf-row" style="--c:'+FO+'" onclick="navTo(\'front\')" title="Front office"><span class="ab">GM</span><span class="nm">'+esc(gm.name)+' <small>'+esc(gm.philo||'')+(gm.salary?' · '+money(gm.salary):'')+'</small></span><span class="ov">'+(gm.rating||'')+'</span></div>'
+      : '<div class="stf-row vac" style="--c:'+FO+'"><span class="ab">GM</span><span class="nm">Vacant</span>'+(G.mode === 'coachgm' && !isStaffJob() ? '<button class="btn tiny primary" onclick="G.gmHirePool=makeGMPool().slice(0,3).map(gmFill);G.gmHireReturn=null;openModal(\'gmhire\')">Hire</button>' : '')+'</div>') : '';
+  let c2 = '<div class="stf-card"><div class="stf-h">Front Office<em>contracts &amp; personnel</em></div>' + gmRow + staffRowHTML('DP',null,'DoP',FO) +
     '<div class="stf-h" style="margin-top:5px">Scouting &amp; Support<em></em></div>' +
     '<div class="stf-pts"><div><b>'+((G.scoutPoints&&G.scoutPoints.pro)||0)+'</b><span>Pro pts</span></div><div><b>'+((G.scoutPoints&&G.scoutPoints.college)||0)+'</b><span>College pts</span></div></div>' +
     staffRowHTML('PS',null,'PRO',SU) + staffRowHTML('CS',null,'COL',SU) + staffRowHTML('SNC',null,'S&amp;C',SU) + staffRowHTML('CA',null,'CAP',SU) + '</div>';
-  let c2 = '<div class="stf-card"><div class="stf-h">Position Coaches<em>training speed</em></div>';
-  COACH_POS.forEach(pos => c2 += staffRowHTML('POS', pos, pos, PO));
-  c2 += '</div>';
   let c3 = '<div class="stf-card"><div class="stf-h">Staff Budget<em>room <b style="color:'+(room>2?'var(--green)':'var(--red)')+'">'+money(room)+'</b></em></div>' +
     '<div class="stf-bar"><i style="width:'+clamp(pr/tot*100,0,100)+'%;background:'+(pr/tot>.92?'var(--red)':'var(--gold)')+'"></i></div>' +
     '<div class="stf-budrow"><span>'+money(pr)+' of '+money(tot)+'</span><button class="btn tiny" '+(asked?'disabled':'')+' title="'+(asked?'Already asked this year':'Once a year · from cash ('+money(G.cash||0)+') · odds follow owner confidence ('+G.confidence+')')+'" onclick="doAskOwner()">💰 '+(asked?'Asked':'Ask Owner')+'</button></div>';
@@ -17991,11 +18023,11 @@ function staffHTML(){
     c3 += '<button class="btn tiny" style="align-self:flex-start;margin-top:auto" onclick="openModal(\'poachAll\')">See all '+Math.min(15, rows.length)+' →</button>';
   } else c3 += '<p class="sub" style="margin-top:6px">Coordinators boost Sunday unit ratings. Position coaches speed up training. Staff budget is separate from the player cap.</p>';
   c3 += '</div>';
-  return '<div class="stf">'+c1+c2+c3+'</div>';
+  return '<div class="fit-page"><div class="stf stf-fit">'+c1+c2+c3+'</div></div>';
 }
 function ensureCoachPoolDepth(){
   if(!G.coachPool) G.coachPool = [];
-  ['OC','DC','STC','PS','CS','SNC','CA'].forEach(role => {
+  ['OC','DC','STC','DP','PS','CS','SNC','CA'].forEach(role => {
     const have = G.coachPool.filter(c => c.role === role).length;
     if(have < 2){
       for(let i=have; i<3; i++){
