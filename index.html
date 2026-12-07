@@ -3188,7 +3188,7 @@ function dopDraft(){
   d.dopNote = (R0.tier === 'lowg' ? 'He wants more guaranteed. ' : '') + (d.inc ? 'Incentives sweeten it for little cap. ' : '') + (tight ? 'Cap is tight, so bonus does the work. ' : d.rb ? 'Year 1 roster bonus uses this year\'s room. ' : '') + (ctExpectedGtd(p) > .45 ? 'Guarantees matter more to him than per year.' : 'Per year matters most to him.');
   render();
 }
-function dopBtnHTML(){ const c = dopCoach(); if(!c) return ''; return '<div class="ct2-dop"><button class="btn tiny primary" onclick="dopDraft()">DoP draft</button> <span class="sub">'+esc(c.name)+' ('+c.rating+')'+(cDraft && cDraft.dopNote ? ' · '+esc(cDraft.dopNote) : ' · fills a full offer he expects to land')+'</span></div>'; }
+function dopBtnHTML(){ const c = dopCoach(); if(!c) return G && G.mode !== 'player' ? '<div class="ct2-dop"><button class="btn tiny" disabled>DoP draft</button> <span class="sub">Hire a Director of Personnel on the Staff page to get a full offer drafted.</span></div>' : ''; return '<div class="ct2-dop"><button class="btn tiny primary" onclick="dopDraft()">DoP draft</button> <span class="sub">'+esc(c.name)+' ('+c.rating+')'+(cDraft && cDraft.dopNote ? ' · '+esc(cDraft.dopNote) : ' · fills a full offer he expects to land')+'</span></div>'; }
 function dopRs(pid){ const p = meT().roster.find(x => x.id === pid), c = p && contractOf(p); if(!p || !rsDraft) return; const room = capRoom(meT()), maxA = Math.max(0, (c.base[0]||0) - 1);
   rsDraft.amt = Math.round(Math.max(.5, room < 5 ? maxA : maxA * (p.age >= 31 ? .35 : .55)) * 10) / 10; rsDraft.voids = room < 0 && p.years < 4 ? 1 : 0; render(); }
 function dopDisc(){ const c = dopCoach(); return c ? clamp((c.rating - 65) / 300, 0, .1) : 0; }
