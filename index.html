@@ -4632,7 +4632,7 @@ function finishWeek(userRes, liveBox){
   const me = meT();
   const won = (userRes.a === G.userTeam) ? userRes.as > userRes.bs : userRes.bs > userRes.as;
   if(G.mode !== 'player'){
-    grantTrainPts(won ? 3 : 1);
+    grantTrainPts(G.mode === 'player' ? (won ? 3 : 1) : (won ? 5 : 2));
     try { studyTick(1); } catch(e){ console.error('study', e); }
     let ownD = won ? 4 : -4; try { ownD = ownerGameDelta(userRes, won); } catch(e){ console.error('ownerDelta', e); }
     G.confidence = clamp(G.confidence + ownD, 0, 100);
@@ -4782,7 +4782,7 @@ function recordPlayoffUserResult(res, liveBox){
   const won = g.winner === G.userTeam;
   const isChamp = P.round === 3; // NGL Championship
   if(G.mode !== 'player'){
-    grantTrainPts(won ? (isChamp ? 7 : 5) : (isChamp ? 3 : 2));
+    grantTrainPts(G.mode === 'player' ? (won ? (isChamp ? 7 : 5) : (isChamp ? 3 : 2)) : (won ? (isChamp ? 10 : 5) : (isChamp ? 4 : 2)));
     G.confidence = clamp(G.confidence + (won ? 6 : -3), 0, 100);
     if(G.mode === 'coachgm' && !G.unemployed){ if(won && G.cc && !isStaffJob()) G.cc.poW = (G.cc.poW||0) + 1; try { ccWeekAfter(won, won ? 6 : -3); } catch(e){ console.error('ccWeek', e); } }
   } else if(!G.playerGamePlayed){
@@ -5261,7 +5261,7 @@ function advanceToTag(){
   // roll the tradeable-picks window forward so every club always has a picture 3 draft classes out
   G.teams.forEach(t => { for(let r=1; r<=DRAFT_ROUNDS; r++) G.draftPicks.push({ id: G.nextId++, year: G.year+2, round: r, team: t.idx, orig: t.idx }); });
   G.results = []; G.playoffs = null; G.preResults = []; G.preSchedule = null;
-  grantTrainPts(3);
+  grantTrainPts(G.mode === 'player' ? 3 : 8);
   G.tagUsed = false; G.otaWeek = 0; G.preReport = null;
   if(G.mode === 'coachgm' && !G.unemployed) try { ccNewSeason(); } catch(e){ console.error('ccNew', e); }
   if(G.mode === 'coachgm' && !G.unemployed){
@@ -5619,7 +5619,7 @@ function runCampWeek(){
   save(); render();
 }
 function campToPreseason(){
-  grantTrainPts(4);
+  grantTrainPts(G.mode === 'player' ? 4 : 10);
   G.teams.forEach(t => { if(t.idx !== G.userTeam) t.roster.forEach(p => { p.form = clamp((p.form==null?75:p.form) + RI(16,26), 0, 100); }); });
   meT().roster.forEach(p => { p.fatigue = Math.max(0, (p.fatigue||0) - 25); });
   G.preOpps = [];
@@ -6920,6 +6920,7 @@ function coordOfferCards(){
 }
 function takeCoordJob(i){
   const o = (G.coordOffers||[])[i]; if(!o) return;
+  if(!G.__ccTaking && !G.__ccSilent && G.mode === 'coachgm') grantTrainPts(5);
   const employed = !G.unemployed && G.phase !== 'jobs';
   if(employed && !G.__ccSilent && !uiConfirm('Resign as head coach of the '+meT().city+' '+meT().name+' and become '+o.role+' in '+G.teams[o.team].city+'?', () => takeCoordJob(i))) return;
   G.jobOffers = [{ team:o.team, w:o.w, l:o.l, ovr:o.ovr, market:G.teams[o.team].market||3, expect:'Contend', years:o.years, patience:o.patience, staffBonus:0, owner: pick(FN)+' '+pick(LN) }];
@@ -10690,7 +10691,8 @@ function ccOffersHTML(){
       '<div style="margin-top:10px"><button class="btn tiny primary" onclick="ccTakeOffer('+i+')">Accept</button></div></div>'; }).join('');
   return s + '</div><div style="margin-top:10px"><button class="btn" onclick="G.cc.offers=[];closeModal()">Stay where I am</button></div>';
 }
-function ccTakeOffer(i){
+function ccTakeOffer(i){ G.__ccTaking = true; try { return ccTakeOfferCore(i); } finally { G.__ccTaking = false; } }
+function ccTakeOfferCore(i){
   const c = G.cc, o = (c.offers||[])[i]; if(!o) return;
   const prevRole = ccRoleName();
   c.offers = []; modalView = null;
@@ -10707,7 +10709,7 @@ function ccTakeOffer(i){
   c.stints = c.stints || []; const last = c.stints[c.stints.length-1]; if(last && !last.y1) last.y1 = Math.max(last.y0, G.year - 1);
   c.stints.push({ y0:G.year, team:meT().abbr, role:ccRoleName() });
   ccGoalsSet(); ccOwnerGoalSet();
-  grantTrainPts(3);
+  grantTrainPts(5);
   save(); render();
 }
 // becoming head coach: bonuses from the climb
@@ -11023,6 +11025,7 @@ function confirmBringStaff(i){
 }
 function finalizeJob(i, askIds){
   const o = (G.jobOffers||[])[i]; if(!o) return;
+  if(!G.__ccTaking && G.mode === 'coachgm') grantTrainPts(5);
   const list = candidateStaff();
   if(employedNow()) leaveTeam(G.jobReason === 'explore' ? 'resigned' : G.jobReason === 'expired' ? 'not renewed' : 'fired', G.phase==='offseason'?1:0);
   const old = G.formerTeam != null ? G.teams[G.formerTeam] : null;
