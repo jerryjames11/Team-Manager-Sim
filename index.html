@@ -27,6 +27,7 @@ header.top .brand{font-size:16px;font-weight:700;color:var(--gold)}
 header.top .brand small{color:var(--muted);font-size:9.5px;display:block;letter-spacing:.16em;font-weight:600}
 header.top .meta{text-align:right;font-size:11px;color:var(--muted);line-height:1.35}
 header.top .meta b{color:var(--chalk)}
+header.top .tl-go{cursor:pointer;pointer-events:auto}header.top .tl-dot.tl-go{box-shadow:0 0 0 4px rgba(255,212,71,.25);z-index:2}header.top .tl-dot.tl-go::after{content:"";position:absolute;inset:-12px}.tl-back{display:block;font-style:normal;font-size:8px;letter-spacing:0;color:var(--muted);white-space:nowrap;text-transform:none;font-weight:600}.rk-tag{display:inline-block;font:800 8.5px Inter,sans-serif;color:#1a140c;background:#8fdcff;border-radius:4px;padding:0 4px;margin-left:3px;vertical-align:1px}
 header.top .hdr-tl{flex:1 1 auto;max-width:520px;min-width:220px;margin:0 6px 0 4px;padding-bottom:12px}header.top .hdr-tl .tl-labels{position:relative;height:10px;margin-top:5px}.hdr-date{color:var(--gold);font-weight:700}
 
 /* league calendar strip — progress bar */
@@ -2612,7 +2613,9 @@ function findPlayer(pid){
   const rp = (G.recentRetirees||[]).find(x => x.id === pid); if(rp) return {p: rp, t: null};
   return null;
 }
-function pn(p){ return '<span class="pname" onclick="openModal(\'player\','+p.id+')">'+esc(p.name)+'</span>'; }
+function isRookie(p){ return !!G && ((p.rk && p.rk.year === G.year) || (!(p.seasonLog||[]).length && !((p.cst||{}).gp) && p.age <= 23)); }
+function rookieTag(p){ return isRookie(p) ? ' <span class="rk-tag" title="Rookie">R</span>' : ''; }
+function pn(p){ return '<span class="pname" onclick="openModal(\'player\','+p.id+')">'+esc(p.name)+'</span>'+rookieTag(p); }
 function makePlayer(pos, rating, age, years, spot){
   rating = clamp(Math.round(rating), 50, 98);
   age = age || RI(22,33);
@@ -9274,6 +9277,8 @@ function headerHTML(){
     hdrTimelineHTML() + '<div class="meta">'+(dt ? '<span class="hdr-date">'+dt+'</span><br>' : '')+metaLine+'</div></header>';
 }
 function timelineHTML(){ return ''; } // timeline now lives in the header bar
+function tlAway(){ return !!(G && (G.activePage || (G.phaseDesk !== G.phase && !['hub','game','playoffs','offseason'].includes(G.phase)) || modalView)); }
+function tlGoCurrent(){ if(!G) return; modalView = null; modalArg = null; if(['hub','game','playoffs','offseason'].includes(G.phase)){ G.activePage = null; save(); render(); } else officeOpenDesk(); }
 function hdrTimelineHTML(){
   if(!G || G.phase === 'retired' || G.phase === 'jobs') return '';
   const steps = [['tag','Tag','TAG'],['fa','Free Agency','FA'],['draft','Draft','DRAFT'],['ota','OTAs','OTA'],['camp','Camp','CAMP'],['preseason','Preseason','PRE'],['cutdown','Cutdown','CUT'],['hub','Season','SZN'],['playoffs','Playoffs','PO']];
@@ -9288,8 +9293,9 @@ function hdrTimelineHTML(){
     const state = curRaw > last ? 'done' : (i===curRaw ? 'on' : (i<curRaw ? 'done' : ''));
     const xform = i===0 ? 'translate(0,-50%)' : (i===last ? 'translate(-100%,-50%)' : 'translate(-50%,-50%)');
     const xformL = i===0 ? 'translateX(0)' : (i===last ? 'translateX(-100%)' : 'translateX(-50%)');
-    dots += '<div class="tl-dot '+state+'" style="left:'+pct+'%;transform:'+xform+'"></div>';
-    labels += '<div class="tl-lbl '+state+'" style="left:'+pct+'%;transform:'+xformL+'">'+st[2]+'</div>';
+    const go = state === 'on' ? ' onclick="tlGoCurrent()" title="Back to '+st[1]+'"' : '';
+    dots += '<div class="tl-dot '+state+(go?' tl-go':'')+'"'+go+' style="left:'+pct+'%;transform:'+xform+'"></div>';
+    labels += '<div class="tl-lbl '+state+(go?' tl-go':'')+'"'+go+' style="left:'+pct+'%;transform:'+xformL+'">'+st[2]+(go && tlAway() ? '<i class="tl-back">tap to return</i>' : '')+'</div>';
   });
   return '<div class="timeline hdr-tl">' +
     '<div class="tl-track"><div class="tl-fill" style="width:'+fillPct+'%"></div>'+dots+'</div>' +
