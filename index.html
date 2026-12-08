@@ -936,6 +936,7 @@ table.tbl.cp-tbl td,table.tbl.cp-tbl th{padding:2px 4px}
 .gdd-spot{grid-area:spot;font:700 12px Oswald,Arial,sans-serif;color:var(--gold);min-width:30px}
 .gdd-nm{grid-area:nm;font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gdd-ovr{color:var(--gold);font-family:Oswald,Arial,sans-serif}
+.sch-tag{display:inline-block;font:800 9.5px Inter,sans-serif;border:1px solid var(--line);border-radius:5px;padding:0 5px;color:var(--chalk)}.sch-tag.fit{background:var(--gold);color:#1a140c;border-color:var(--gold)}
 .gdd-nat{font-size:.72em;font-weight:700;color:var(--muted);margin-left:4px}.gdd-nat.off{color:#F2A24A}
 .gdd-man{font-size:9px;font-weight:700;background:#1d2a48;color:#9fc1ff;border-radius:3px;padding:0 4px}
 .gdd-ln{grid-area:ln;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -13298,19 +13299,19 @@ function prospectsHTML(){
   if(boardTab === 'tiers') return s + tiersHTML(cls);
   if(boardTab === 'map') return s + scoutMapHTML(cls);
   const prPos = posDDHTML(prospectsFilter||'ALL', 'setProsPos', (pos, sp) => { const l = cls.pool.filter(p => p.pos===pos && (sp===pos || p.spot===sp)); return {txt: l.length+' prospects'+(l.length?' · top media #'+Math.min(...l.map(p=>ranks[p.id])):'')}; }, cls.pool.length+' prospects', true);
-  s += '<div class="fit-page"><div class="lt-bar">'+btabs.replace('<div class="filterbar" style="margin:0 0 10px">','<div class="lt-tabs">')+'<div class="lt-filt">'+prPos+'<select class="fselect" onchange="prospectsScouted=this.value;render()">'+[['','All prospects'],['yes','🔍 Scouted ('+cls.pool.filter(isScouted).length+')'],['no','Not scouted'],['watch','★ Watchlist ('+(cls.watch||[]).length+')']].map(o=>'<option value="'+o[0]+'"'+(prospectsScouted===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>' +
+  s += '<div class="fit-page"><div class="lt-bar">'+btabs.replace('<div class="filterbar" style="margin:0 0 10px">','<div class="lt-tabs">')+'<div class="lt-filt">'+prPos+'<select class="fselect" onchange="prospectsScouted=this.value;render()">'+[['','All prospects'],['yes','🔍 Scouted ('+cls.pool.filter(isScouted).length+')'],['no','Not scouted'],['watch','★ Watchlist ('+(cls.watch||[]).length+')'],['fit','Fits my scheme']].map(o=>'<option value="'+o[0]+'"'+(prospectsScouted===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>' +
     '<select class="fselect" onchange="prospectsSort=this.value;render()">'+[['media','Media rank'],['mine','Your grade'],['stock','Stock'],['watch','Watchlist first']].map(o=>'<option value="'+o[0]+'"'+(prospectsSort===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div></div>';
   if(false) s += '<div><select class="fselect" onchange="prospectsFilter=this.value;render()">'+posFilterOptionsHTML(prospectsFilter)+'</select>' +
     '</div>';
   let pool = cls.pool.slice();
   if(prospectsFilter) pool = pool.filter(p => p.spot === prospectsFilter || p.pos === prospectsFilter);
   const watch = cls.watch || [];
-  if(prospectsScouted === 'yes') pool = pool.filter(isScouted); else if(prospectsScouted === 'no') pool = pool.filter(p => !isScouted(p)); else if(prospectsScouted === 'watch') pool = pool.filter(p => watch.includes(p.id));
+  if(prospectsScouted === 'yes') pool = pool.filter(isScouted); else if(prospectsScouted === 'no') pool = pool.filter(p => !isScouted(p)); else if(prospectsScouted === 'watch') pool = pool.filter(p => watch.includes(p.id)); else if(prospectsScouted === 'fit') pool = pool.filter(prSchemeFits);
   pool.sort((a,b) => prospectsSort==='mine' ? (b.scoutLo+b.scoutHi)-(a.scoutLo+a.scoutHi)
     : prospectsSort==='stock' ? (b.stock||0)-(a.stock||0)
     : prospectsSort==='watch' ? ((watch.includes(b.id)?1:0)-(watch.includes(a.id)?1:0)) || ranks[a.id]-ranks[b.id]
     : ranks[a.id]-ranks[b.id]);
-  s += '<div class="lt-card"><div class="fit-box" style="--fit-off:186px"><table class="tbl lt-tbl"><tr><th>Media</th><th>Prospect</th><th>Pos</th><th>Your grade</th><th>Stock</th><th>College stats</th><th>Pot</th><th>Char</th><th>Med</th><th>Scout</th></tr>';
+  s += '<div class="lt-card"><div class="fit-box" style="--fit-off:186px"><table class="tbl lt-tbl"><tr><th>Media</th><th>Prospect</th><th>Pos</th><th>Scheme</th><th>Your grade</th><th>Stock</th><th>College stats</th><th>Pot</th><th>Char</th><th>Med</th><th>Scout</th></tr>';
   pool.slice(0, 80).forEach(pr => {
     const fb = (k) => { const why = canScout(k, pr); return '<button class="btn tiny" '+(why?'disabled title="'+esc(why)+'"':'title="'+esc(CS_ACTIONS[k].desc)+'"')+' onclick="doScout(\''+k+'\','+pr.id+')">'+CS_ACTIONS[k].icon+(CS_ACTIONS[k].cost?CS_ACTIONS[k].cost:'')+'</button>'; };
     const acts = w==='predraft' ? ['film','interview','medical','workout','visit'] : w==='season' ? ['film','live'] : ['film'];
@@ -13318,7 +13319,7 @@ function prospectsHTML(){
     const sc = isScouted(pr);
     s += '<tr class="'+(sc?'pr-scouted':'')+'"><td><b>'+ranks[pr.id]+'</b>'+(sc?'<div class="pr-sc" title="'+pr.log.length+' scouting report'+(pr.log.length>1?'s':'')+'">🔍 '+pr.log.length+'</div>':'')+'</td><td><div style="display:flex;gap:8px;align-items:center"><img src="'+faceURL(pr.id,cc[0],cc[1],pr.num)+'" style="width:22px;height:25px;image-rendering:pixelated;border-radius:5px;flex:none" alt=""><div><a href="#" onclick="openModal(\'prospect\','+pr.id+');return false" style="color:var(--chalk);font-weight:700">'+esc(pr.name)+'</a>'+(watch.includes(pr.id)?' <span style="color:var(--gold)">★</span>':'')+
       (pr.traitsSeen?'<div class="sub" style="font-size:10px">'+pr.traits.slice(0,pr.traitsSeen).map(esc).join(' · ')+'</div>':'<div class="sub" style="font-size:10px">'+esc(pr.college.name)+'</div>')+'</div></div></td>' +
-      '<td><b>'+pr.spot+'</b></td><td>'+rangeBarHTML(pr)+' <b style="color:'+gradeColor(letterGrade(Math.round((pr.scoutLo+pr.scoutHi)/2)))+'">'+letterGrade(Math.round((pr.scoutLo+pr.scoutHi)/2))+'</b></td><td>'+stockHTML(pr)+'</td><td class="sub" style="font-size:11px">'+(csLine(pr)||'–')+'</td>' +
+      '<td><b>'+pr.spot+'</b></td><td>'+prSchemeHTML(pr)+'</td><td>'+rangeBarHTML(pr)+' <b style="color:'+gradeColor(letterGrade(Math.round((pr.scoutLo+pr.scoutHi)/2)))+'">'+letterGrade(Math.round((pr.scoutLo+pr.scoutHi)/2))+'</b></td><td>'+stockHTML(pr)+'</td><td class="sub" style="font-size:11px">'+(csLine(pr)||'–')+'</td>' +
       '<td>'+potLabel(pr)+'</td><td>'+charLabel(pr)+'</td><td>'+medLabel(pr)+'</td><td style="white-space:nowrap">'+acts.map(fb).join(' ')+'</td></tr>';
   });
   s += '</table>'+(pool.length>80?'<p class="sub" style="margin:6px 0">Showing top 80. Filter by position to see more.</p>':'')+'</div></div></div>';
@@ -13334,6 +13335,22 @@ function scoutInfoHTML(){
       return '<span class="tag '+(open?'w':'l')+'" title="'+esc(a.desc)+'">'+a.icon+' '+a.name+(a.cost?' · '+a.cost:'')+'</span>'; }).join('')+'</div>' +
     '<div class="sub" style="font-size:10.5px;margin-bottom:6px">Green = open now. Hover or long-press for what each one reveals.</div>' + draftCalendarHTML(cls);
 }
+/* prospect scheme fit: hidden until scouted, notes after 3 reports */
+function prSchemeKnown(pr){ return pr && (pr.pos === 'DL' || pr.pos === 'LB') && isScouted(pr); }
+function prSchemeFits(pr){ const sc = teamScheme(meT()); return prSchemeKnown(pr) && (pr.scheme === 'any' || pr.scheme === sc); }
+function prSchemeNote(pr){
+  const s = pr.scheme, sp = pr.spot;
+  if(s === 'any') return 'fits either front';
+  if(pr.pos === 'DL') return s === '34' ? (/T$/.test(sp) || sp === 'NT' ? '2-gap nose' : '5-tech end') : (/T$/.test(sp) ? '1-gap penetrator' : 'hand-down edge');
+  return s === '34' ? (sp === 'OLB' ? 'stand-up edge rusher' : 'inside LB, take-on') : (sp === 'MLB' ? 'run-stopping MLB' : 'off-ball OLB, coverage');
+}
+function prSchemeHTML(pr, full){
+  if(!(pr.pos === 'DL' || pr.pos === 'LB')) return '<span class="sub">-</span>';
+  if(!isScouted(pr)) return '<span class="sub" title="Scout him to learn his scheme">?</span>';
+  const fit = prSchemeFits(pr), deep = (pr.log||[]).length >= 3;
+  return '<span class="sch-tag'+(fit?' fit':'')+'" title="'+(fit?'Fits your front':'Out of your front: plays 3 OVR lower until he studies it')+'">'+SCHEME_TAG[pr.scheme||'any']+'</span>'+(deep || full ? (deep ? '<div class="sub" style="font-size:9.5px">'+prSchemeNote(pr)+'</div>' : '<div class="sub" style="font-size:9.5px">3 reports reveal his role</div>') : '');
+}
+function prSchemePill(pr){ if(!(pr.pos === 'DL' || pr.pos === 'LB')) return ''; if(!isScouted(pr)) return '<span class="pc-tg q">Scheme ? (scout him)</span>'; const fit = prSchemeFits(pr), deep = (pr.log||[]).length >= 3; return '<span class="pc-tg'+(fit?' g':'')+'">'+SCHEME_TAG[pr.scheme||'any']+(deep?' · '+prSchemeNote(pr):'')+(fit?' · fits you':' · off your front')+'</span>'; }
 function isScouted(pr){ return !!(pr && pr.log && pr.log.length); }
 function toggleWatch(id){ const cls = ensureDraftClass(); cls.watch = cls.watch || []; const i = cls.watch.indexOf(id); if(i>=0) cls.watch.splice(i,1); else cls.watch.push(id); save(); render(); }
 function prospectModalHTML(id){
@@ -13352,6 +13369,7 @@ function prospectModalHTML(id){
       '<div><div class="sub">Your OVR grade</div>'+rangeBarHTML(pr)+'</div><div><div class="sub">Potential</div>'+potLabel(pr)+'</div>' +
       '<div><div class="sub">Character</div>'+charLabel(pr)+'</div><div><div class="sub">Medical</div>'+medLabel(pr)+'</div>' +
       '<div><div class="sub">Traits</div>'+(pr.traitsSeen?pr.traits.slice(0,pr.traitsSeen).map(t=>'<span class="tag w">'+esc(t)+'</span>').join(' '):'<span class="sub">? (live games reveal)</span>')+'</div>' +
+      ((pr.pos === 'DL' || pr.pos === 'LB') ? '<div><div class="sub">Scheme</div>'+prSchemeHTML(pr, true)+'</div>' : '') +
       '<div><div class="sub">College stats</div><span style="font-size:12px">'+(csLine(pr)||'<span class="sub">Season not started</span>')+'</span></div></div></div>';
   s += '<div class="panel" style="margin-bottom:10px"><div class="hd disp" style="font-size:13px">Scout him · '+((G.scoutPoints&&G.scoutPoints.college)||0)+' pts</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">' +
     Object.keys(CS_ACTIONS).map(k => { const a = CS_ACTIONS[k], why = canScout(k, pr);
@@ -13594,7 +13612,7 @@ function prospectCardHTML(id){
     '<p class="sub"><b style="color:var(--chalk)">'+pr.spot+'</b> · '+esc(pr.college.name)+' · age '+pr.age+' · '+ft+'\''+inch+'" · '+esc(pr.home.city)+', '+esc(pr.home.state)+'</p>' +
     '<div class="pc-tags"><span class="pc-tg">Media #'+rank+'</span>'+stockHTML(pr).replace('class="sub"','class="pc-tg"')+'<span class="pc-tg" style="background:#3A2E14;color:var(--gold)">Your #'+myRank+'</span><span class="pc-tg">Proj. '+proj+'</span>'+(function(){ try{ const c = prospectComp(pr); return c ? '<span class="pc-tg" style="color:#8fdcff" title="Closest NGL player by skill shape">NGL comp: '+esc(c.q.name)+' '+c.pct+'%</span>' : ''; }catch(e){ return ''; } })()+(pr.traitsSeen?pr.traits.slice(0,pr.traitsSeen).map(t=>'<span class="pc-tg g">'+esc(t)+'</span>').join(''):'<span class="pc-tg q">Traits ? (live games)</span>') +
       (pr.rev&&pr.rev.character?'<span class="pc-tg'+(pr.work==='Low'?' r':pr.work==='High'?' g':'')+'">'+pr.work+' work ethic</span><span class="pc-tg">Responds to '+(pr.style==='praise'?'praise':'tough love')+'</span>':'<span class="pc-tg q">Character ?</span>') +
-      (pr.rev&&pr.rev.medical?'<span class="pc-tg'+(pr.med==='Clean'?' g':' r')+'">Medical: '+pr.med+'</span>':'<span class="pc-tg q">Medical ?</span>')+'</div>' +
+      (pr.rev&&pr.rev.medical?'<span class="pc-tg'+(pr.med==='Clean'?' g':' r')+'">Medical: '+pr.med+'</span>':'<span class="pc-tg q">Medical ?</span>') + prSchemePill(pr)+'</div>' +
     '</div></div><div class="pcx-right"><div class="pcx-grade" style="background:'+gradeColor(grade)+'">'+grade+'<small>GRADE</small></div><div style="text-align:right"><div class="pf-ovr" style="font-size:30px">'+ovrTxt+'</div><div class="sub" style="font-size:10px;letter-spacing:.14em">YOUR OVR</div></div><div style="text-align:right" title="'+(potShown?'Revealed by Top-10 visit':'Top-10 visit reveals potential')+'"><div class="pf-ovr" style="font-size:30px;color:var(--green)">'+(potShown?clamp(pr.pot-3,pr.trueRating,99)+'–'+clamp(pr.pot+3,pr.trueRating,99):'?')+'</div><div class="sub" style="font-size:10px;letter-spacing:.14em">POTENTIAL</div></div></div></div>';
   // body: scouting report · skills · combine + college
   s += '<div class="pcx-grid">' +
@@ -14437,13 +14455,13 @@ function draftBoardHTML(){
   const mr = mediaRanks(G.draftPool);
   s += '<p class="sub" style="margin-bottom:6px">'+((G.scoutPoints&&G.scoutPoints.college)||0)+' college pts left. Tap a name for interviews, medicals, workouts and visits.</p><div style="overflow-x:auto"><table class="tbl"><tr><th>Media</th>';
   cols.forEach(c => { const on = sortKey===c[0]; s += '<th class="sorth'+(on?' on':'')+'" onclick="setDraftBoardSort(\''+c[0]+'\')">'+c[1]+(on?(sortDir>0?' ▲':' ▼'):'')+'</th>'; });
-  s += '<th>Pot</th><th>Char</th><th>Med</th><th></th></tr>';
+  s += '<th>Scheme</th><th>Pot</th><th>Char</th><th>Med</th><th></th></tr>';
   if(!pool.length) s += '<tr><td colspan="10" class="sub">Nobody left at this position — the board has been picked over.</td></tr>';
   pool.slice(0,60).forEach(pr => {
     const ft = Math.floor(pr.hgt/12), inch = pr.hgt%12;
     s += '<tr><td><b>'+(mr[pr.id]||'')+'</b></td><td><a href="#" onclick="openModal(\'prospect\','+pr.id+');return false" style="color:var(--chalk);font-weight:700">'+esc(pr.name)+'</a>'+(pr.traitsSeen?'<div class="sub" style="font-size:10px">'+pr.traits.slice(0,pr.traitsSeen).map(esc).join(' · ')+'</div>':'<div class="sub" style="font-size:10px">'+esc(pr.home.city)+', '+esc(pr.home.state)+' · '+ft+'\''+inch+'"</div>')+'</td>' +
       '<td><b>'+pr.spot+'</b></td><td>'+esc(pr.college.name)+'</td><td>'+pr.age+'</td>' +
-      '<td>'+rangeBarHTML(pr)+'</td><td>'+potLabel(pr)+'</td><td>'+charLabel(pr)+'</td><td>'+medLabel(pr)+'</td>' +
+      '<td>'+rangeBarHTML(pr)+'</td><td>'+prSchemeHTML(pr)+'</td><td>'+potLabel(pr)+'</td><td>'+charLabel(pr)+'</td><td>'+medLabel(pr)+'</td>' +
       '<td><button class="btn tiny primary" onclick="userDraftPick('+pr.id+')">Draft</button></td></tr>';
   });
   s += '</table></div></div>';
@@ -14465,10 +14483,10 @@ function draftProspectsHTML(cls, tabsH, myPick){
     '<select class="fselect" onchange="ddShow=this.value;render()"><option value="all"'+(ddShow==='all'?' selected':'')+'>Everyone</option><option value="avail"'+(ddShow==='avail'?' selected':'')+'>Available only</option></select>' +
     '<select class="fselect" onchange="ddSort=this.value;render()">'+[['media','Media rank'],['grade','Your grade'],['pos','Position'],['age','Age']].map(o => '<option value="'+o[0]+'"'+(ddSort===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div></div>';
   s += '<div style="margin-bottom:5px">'+minStripHTML(me).replace('>MINIMUMS<','>NEEDS<')+'</div>';
-  s += '<div class="lt-card"><div style="overflow-x:auto"><table class="tbl lt-tbl dd-tbl"><tr><th>Media</th><th>Prospect</th><th>Pos</th><th>College</th><th>Age</th><th>Your grade</th><th>Pot</th><th>Char</th><th>Med</th><th></th></tr>';
+  s += '<div class="lt-card"><div style="overflow-x:auto"><table class="tbl lt-tbl dd-tbl"><tr><th>Media</th><th>Prospect</th><th>Pos</th><th>College</th><th>Age</th><th>Your grade</th><th>Scheme</th><th>Pot</th><th>Char</th><th>Med</th><th></th></tr>';
   rows.slice(0, 140).forEach(r => {
     if(r.p){ const pr = r.p;
-      s += '<tr><td><b>'+rk.get(r)+'</b></td><td><a href="#" onclick="openModal(\'prospect\','+pr.id+');return false" style="color:var(--chalk);font-weight:700">'+esc(pr.name)+'</a></td><td><b>'+pr.spot+'</b></td><td>'+esc(pr.college.name)+'</td><td>'+pr.age+'</td><td>'+rangeBarHTML(pr)+'</td><td>'+potLabel(pr)+'</td><td>'+charLabel(pr)+'</td><td>'+medLabel(pr)+'</td><td>'+(myPick ? '<button class="btn tiny primary" onclick="userDraftPick('+pr.id+')">Draft</button>' : '')+'</td></tr>';
+      s += '<tr><td><b>'+rk.get(r)+'</b></td><td><a href="#" onclick="openModal(\'prospect\','+pr.id+');return false" style="color:var(--chalk);font-weight:700">'+esc(pr.name)+'</a></td><td><b>'+pr.spot+'</b></td><td>'+esc(pr.college.name)+'</td><td>'+pr.age+'</td><td>'+rangeBarHTML(pr)+'</td><td>'+prSchemeHTML(pr)+'</td><td>'+potLabel(pr)+'</td><td>'+charLabel(pr)+'</td><td>'+medLabel(pr)+'</td><td>'+(myPick ? '<button class="btn tiny primary" onclick="userDraftPick('+pr.id+')">Draft</button>' : '')+'</td></tr>';
     } else { const d = r.d, t = G.teams[d.team];
       s += '<tr class="dd-gone"><td>'+(d.ms!=null?rk.get(r):'')+'</td><td class="st">'+esc(d.name)+'</td><td><b>'+d.pos+'</b></td><td>'+esc(d.col||'')+'</td><td>'+(d.age||'')+'</td><td>'+(d.lo!=null?(d.lo===d.hi?d.lo:d.lo+'-'+d.hi):'')+'</td><td>'+(d.potL||'')+'</td><td>'+(d.charL||'')+'</td><td>'+(d.medL||'')+'</td><td><span class="dd-tk'+(d.team===G.userTeam?' you':'')+'">'+(d.team===G.userTeam?'YOUR PICK #':'TAKEN #')+d.pickNum+' '+esc(t.abbr)+'</span></td></tr>';
     }
