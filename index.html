@@ -936,6 +936,7 @@ table.tbl.cp-tbl td,table.tbl.cp-tbl th{padding:2px 4px}
 .gdd-spot{grid-area:spot;font:700 12px Oswald,Arial,sans-serif;color:var(--gold);min-width:30px}
 .gdd-nm{grid-area:nm;font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gdd-ovr{color:var(--gold);font-family:Oswald,Arial,sans-serif}
+.gdd-nat{font-size:.72em;font-weight:700;color:var(--muted);margin-left:4px}.gdd-nat.off{color:#F2A24A}
 .gdd-man{font-size:9px;font-weight:700;background:#1d2a48;color:#9fc1ff;border-radius:3px;padding:0 4px}
 .gdd-ln{grid-area:ln;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gdd-fat{grid-area:fat;width:42px;height:5px;background:#26344a;border-radius:3px;overflow:hidden}.gdd-fat i{display:block;height:100%}
@@ -22716,6 +22717,7 @@ function gdLine(p, side){
   } else t = (l.tk||0)+' tk'+(l.sk?', '+l.sk+' sk':'')+(l.int?', '+l.int+' INT':'');
   return { txt: t, fat, tgt: l.tgt||0 };
 }
+function gddNat(p, slot){ const nat = p.spot || p.pos, off = nat !== slot && !(SPOT_GROUP[slot] === nat); return ' <span class="gdd-nat'+(off?' off':'')+'">'+esc(nat)+(off?' · out of pos':'')+' · '+p.age+'</span>'; }
 function gdDepthRender(){
   const me = meT(), side = gdDepthSide, form = side==='off' ? offFormOf(me) : defFormOf(me), key = side==='off' ? offFormKeyOf(me) : defFormKeyOf(me);
   const lu = lineupFor(me, form, key);
@@ -22725,7 +22727,7 @@ function gdDepthRender(){
   lu.forEach((x,i) => {
     const p = x.p, ln = p ? gdLine(p, side) : null, sh = side==='off' && p && totTgt && ln.tgt ? Math.round(ln.tgt/totTgt*100) : 0;
     rows += '<div class="gdd-row'+(gdDepthSlot===i?' on':'')+'" onclick="gdDepthPick('+i+')"><span class="gdd-spot">'+x.spot+'</span>' +
-      (p ? '<span class="gdd-nm">#'+jerseyOf(p)+' '+esc(shortName(p.name))+' <b class="gdd-ovr">'+Math.ceil(effRating(p, x.spot, form.scheme))+'</b>'+(x.manual?' <span class="gdd-man">SET</span>':'')+'</span><span class="gdd-ln">'+ln.txt+(sh?' · <b style="color:var(--gold)">'+sh+'% tgts</b>':'')+'</span><span class="gdd-fat" title="Fatigue"><i style="width:'+ln.fat+'%;background:'+(ln.fat>60?'var(--red)':ln.fat>35?'var(--gold)':'var(--green)')+'"></i></span>' : '<span class="gdd-nm sub">Empty</span>') + '</div>';
+      (p ? '<span class="gdd-nm">#'+jerseyOf(p)+' '+esc(shortName(p.name))+' <b class="gdd-ovr">'+Math.ceil(effRating(p, x.spot, form.scheme))+'</b>'+gddNat(p, x.spot)+(x.manual?' <span class="gdd-man">SET</span>':'')+'</span><span class="gdd-ln">'+ln.txt+(sh?' · <b style="color:var(--gold)">'+sh+'% tgts</b>':'')+'</span><span class="gdd-fat" title="Fatigue"><i style="width:'+ln.fat+'%;background:'+(ln.fat>60?'var(--red)':ln.fat>35?'var(--gold)':'var(--green)')+'"></i></span>' : '<span class="gdd-nm sub">Empty</span>') + '</div>';
   });
   let bench = '';
   if(gdDepthSlot != null){
@@ -22735,7 +22737,7 @@ function gdDepthRender(){
     bench = '<div class="gdd-hd">'+(G.mode === 'player' ? 'Backups at ' : 'Put in at ')+spot+(cur?' for #'+jerseyOf(cur)+' '+esc(shortName(cur.name)):'')+'</div>';
     if(!cands.length) bench += '<p class="sub" style="padding:6px">No one else on the roster plays '+SPOT_GROUP[spot]+'.</p>';
     cands.forEach(c => { const ln = gdLine(c.p, side), el = used.has(c.p.id) ? lu[used.get(c.p.id)].spot : '';
-      bench += '<div class="gdd-row" '+(G.mode === 'player' ? '' : 'onclick="gdDepthSwap('+gdDepthSlot+','+c.p.id+')"')+'><span class="gdd-nm">#'+jerseyOf(c.p)+' '+esc(shortName(c.p.name))+' <b class="gdd-ovr">'+Math.ceil(c.eff)+'</b>'+(el?' <span class="gdd-man">AT '+el+'</span>':'')+'</span><span class="gdd-ln">'+(ln.txt||'Hasn\'t played')+'</span><span class="gdd-fat"><i style="width:'+ln.fat+'%;background:'+(ln.fat>60?'var(--red)':ln.fat>35?'var(--gold)':'var(--green)')+'"></i></span>'+(G.mode === 'player' ? '' : '<span class="gdd-go">Sub in</span>')+'</div>'; });
+      bench += '<div class="gdd-row" '+(G.mode === 'player' ? '' : 'onclick="gdDepthSwap('+gdDepthSlot+','+c.p.id+')"')+'><span class="gdd-nm">#'+jerseyOf(c.p)+' '+esc(shortName(c.p.name))+' <b class="gdd-ovr">'+Math.ceil(c.eff)+'</b>'+gddNat(c.p, spot)+(el?' <span class="gdd-man">now at '+el+'</span>':'')+'</span><span class="gdd-ln">'+(ln.txt||'Hasn\'t played')+'</span><span class="gdd-fat"><i style="width:'+ln.fat+'%;background:'+(ln.fat>60?'var(--red)':ln.fat>35?'var(--gold)':'var(--green)')+'"></i></span>'+(G.mode === 'player' ? '' : '<span class="gdd-go">Sub in</span>')+'</div>'; });
   } else bench = '<div class="gdd-hint">'+(G.mode === 'player' ? 'View only. The coach sets the lineup.<br><br>' : '')+'Tap a position to see who can come in.<br><br>Drops, targets and fatigue are from this game. Changes last for this game only. Your saved depth chart is untouched.</div>';
   const html = '<div class="gdd-card"><div class="gdd-top"><span class="disp" style="color:var(--gold)">Sideline · Lineup</span>' +
     '<button class="btn tiny'+(side==='off'?' on':'')+'" onclick="gdDepthSide=\'off\';gdDepthSlot=null;gdDepthRender()">Offense</button><button class="btn tiny'+(side==='def'?' on':'')+'" onclick="gdDepthSide=\'def\';gdDepthSlot=null;gdDepthRender()">Defense</button>' +
