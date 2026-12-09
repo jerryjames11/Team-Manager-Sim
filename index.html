@@ -12350,6 +12350,7 @@ function renderCore(){
   if(G.fa && G.userTeam != null && G.phase !== 'game' && G.phase !== 'pregame') ensureFADepth();
   ensureDraftRounds();
   if(G.activePage === undefined) G.activePage = null;
+  if(G.phase === 'draft' && G.nextClass && G.nextClass.year === G.year && Array.isArray(G.draftPool) && G.nextClass.pool !== G.draftPool){ const live = new Set(G.draftPool.map(p => p.id)); if(G.nextClass.pool.some(p => live.has(p.id))) G.nextClass.pool = G.draftPool; } // save/load splits the shared array
   document.documentElement.style.setProperty('--team', (G.userTeam != null ? meT().c1 : '#FFD447'));
   if(!modalView && G.jobNote && G.mode==='coachgm'){ modalView = 'jobnote'; modalArg = null; modalBack = null; }
   if(!modalView && !G.activePage && G.mode!=='player' && G.userTeam!=null && !G.unemployed && G.dutiesSetupDone===undefined && G.season===1 && G.phase==='tag'){ modalView = 'dutysetup'; modalArg = null; modalBack = null; }
