@@ -1053,6 +1053,8 @@ table.tbl.lt-tbl td,table.tbl.lt-tbl th{padding:3px 4px}
 .fc2-pop .bb{width:44px;height:4px;background:#ddd;border-radius:2px;overflow:hidden}.fc2-pop .bb u{display:block;height:100%;background:#c0392b}
 .fc2-pop .why{color:#666;font-size:9.5px;margin:3px 0}
 .fc2-cols{grid-template-columns:1.45fr 1fr .85fr}
+.fc2-mine{display:flex;gap:4px;overflow-x:auto;white-space:nowrap;margin:0 0 4px;padding-bottom:2px}.fc2-mine a{flex:none;font-size:10px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--chalk);text-decoration:none}.fc2-mine a b{color:var(--gold)}.fc2-mine a span{color:var(--muted,#aaa)}.fc2-mine a em{font-style:normal;color:var(--gold)}
+.fc2-tg{font-size:10.5px;width:100%;table-layout:fixed}.fc2-tg th:not(:first-child){width:38px}.fc2-tg th,.fc2-tg td{padding:2px 3px;text-align:right}.fc2-tg th:first-child,.fc2-tg td.nn{text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fc2-tg tr.gone{opacity:.5}
 .fc2-yp{display:flex;align-items:center;gap:6px;margin-bottom:3px}.fc2-yp b.disp{font-size:18px;color:var(--gold);line-height:1}
 .fc2-bb td,.fc2-bb th{padding:2px 4px !important}
 .fc2-li{display:flex;align-items:center;gap:6px;font-size:10.5px;padding:2px 0;border-bottom:1px solid var(--line)}.fc2-li .nn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -13700,12 +13702,12 @@ function runForecast(cls){
   });
   const open = slots.filter(s => !s.made && s.team != null);
   const N = G.phase === 'draft' ? 90 : 160, noise = 1.5 + (1-q)*6;
-  const slotCount = {}, availCount = {};
+  const slotCount = {}, availCount = {}, availOther = {};
   for(let n=0;n<N;n++){
-    const taken = new Set();
+    const taken = new Set(), takenOther = new Set();
     for(const s of open){
       if(s.team === G.userTeam && !G.unemployed){
-        cand.forEach(p => { if(!taken.has(p.id)){ const k = s.idx+':'+p.id; availCount[k] = (availCount[k]||0)+1; } });
+        cand.forEach(p => { const k = s.idx+':'+p.id; if(!taken.has(p.id)) availCount[k] = (availCount[k]||0)+1; if(!takenOther.has(p.id)) availOther[k] = (availOther[k]||0)+1; });
         let best = null; for(const p of cand){ if(!taken.has(p.id) && (!best || p._myRank < best._myRank)) best = p; }
         if(best){ taken.add(best.id); }
         continue;
@@ -13714,14 +13716,15 @@ function runForecast(cls){
       for(const p of cand){ if(taken.has(p.id)) continue;
         const sc = est[p.id][s.team] + (needs[s.team] === p.pos ? 5 : 0) + (Math.random()*2-1)*noise;
         if(sc > bs){ bs = sc; best = p; } }
-      if(best){ taken.add(best.id); const sk = slotCount[s.idx] || (slotCount[s.idx] = {}); sk[best.id] = (sk[best.id]||0)+1; }
+      if(best){ taken.add(best.id); takenOther.add(best.id); const sk = slotCount[s.idx] || (slotCount[s.idx] = {}); sk[best.id] = (sk[best.id]||0)+1; }
     }
   }
   const proj = {};
   Object.keys(slotCount).forEach(i => { const arr = Object.keys(slotCount[i]).map(id => ({pid:+id, p:slotCount[i][id]/N})).sort((a,b)=>b.p-a.p); proj[i] = arr.slice(0,2); });
-  FC_CACHE = { key, slots, proj, avail: availCount, N, q, cand, needs };
+  FC_CACHE = { key, slots, proj, avail: availCount, availO: availOther, N, q, cand, needs };
   return FC_CACHE;
 }
+function fcAvailO(fc, slotIdx, pid){ return ((fc.availO||fc.avail)[slotIdx+':'+pid] || 0) / fc.N; } // ignores your own earlier picks
 function fcAvail(fc, slotIdx, pid){ return (fc.avail[slotIdx+':'+pid] || 0) / fc.N; }
 let fcRound = 0, boardTab = 'forecast', FC_LASTIDX = null;
 function fcPopToggle(el, ev){
@@ -13795,6 +13798,8 @@ function forecastHTML(cls, tabsHTML){
     const best = fc.cand.filter(p => fcAvail(fc, next.idx, p.id) >= .45).sort((a,b) => a._myRank - b._myRank)[0];
     A += '<div class="fc2-yp"><span class="sub">YOUR PICK</span><b class="disp">#'+(next.idx+1)+'</b><span class="sub" style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(onClk?'<b style="color:var(--gold)">On the clock</b>':best?'Best likely <b style="color:var(--chalk)">'+esc(last(best.name))+' '+best.spot+'</b> · '+Math.round(fcAvail(fc,next.idx,best.id)*100)+'%':'Rd '+next.round)+'</span>' +
       (G.mode!=='player' && next.idx > 0 ? '<button class="btn tiny primary" onclick="'+(draftLive()?'openTradeUp('+(next.idx-1)+')':'openPage(\'gm\');setGMTab(\'trades\')')+'">Trade up</button>' : '')+'</div>';
+    const made = (G.draftLog||[]).filter(d => d.team === G.userTeam && (d.yr == null || d.yr === G.year));
+    A += '<div class="fc2-mine">'+(made.length ? made.map(d => '<a href="#" onclick="event.preventDefault();'+(function(){ const rk = meT().roster.find(x => x.face === d.pid && x.name === d.name); return rk ? 'openModal(\'player\','+rk.id+')' : 'openPage(\'roster\')'; })()+'"><b>#'+d.pickNum+'</b> '+esc(last(d.name))+' <span>'+d.pos+'</span>'+(d.lo!=null?' <em>'+(d.lo===d.hi?d.lo:d.lo+'-'+d.hi)+'</em>':'')+'</a>').join('') : '<span class="sub">No picks yet</span>')+'</div>';
     const board = fc.cand.slice().sort((a,b) => a._myRank - b._myRank);
     A += '<div class="fit-box"><table class="tbl lt-tbl fc2-bb"><tr><th>#</th><th>Your board</th><th>Pos</th><th>Grade</th><th style="text-align:right">'+(onClk?'':'Lasts')+'</th></tr>' +
       board.map((p, i) => { const a = Math.round(fcAvail(fc, next.idx, p.id)*100);
@@ -13809,18 +13814,21 @@ function forecastHTML(cls, tabsHTML){
       return '<div class="fc2-li"><span class="nn">'+(hide?'<b>'+x.p.spot+'</b> prospect':'<a href="#" onclick="event.preventDefault();openModal(\'prospect\','+x.p.id+')" style="color:var(--chalk);font-weight:600">'+esc(init(x.p.name))+'</a> <span class="sub">'+x.p.spot+'</span>')+'</span><span class="sub">'+(x.p.scoutLo===x.p.scoutHi?x.p.scoutLo:x.p.scoutLo+'-'+x.p.scoutHi)+'</span><b style="color:'+pc(a)+'">'+a+'%</b></div>'; }).join('') : '<p class="sub">Nobody on your board projects to last.</p>') + '</div>';
   }
   B += '</div>';
-  /* targets */
+  /* targets: odds at each of your remaining picks */
   const watch = (cls.watch||[]);
+  const tSlots = mySlots.slice(0, 3);
   let C = '<div class="fit-card"><div class="cp-h">★ Targets<em>'+(watch.length?watch.length+' tracked':'')+'</em></div><div class="fit-box">';
   if(!watch.length) C += '<p class="sub" style="font-size:11px">Star prospects on their card or the Tiers tab to track them here.</p>';
-  else C += watch.map(id => {
-    const p = pid2(id), gone = (G.draftLog||[]).find(d => d.pid === id);
-    if(!p && !gone) return '';
-    const nm = p ? p.name : gone.name;
-    if(gone) return '<div class="fc2-li"><span class="nn">★ '+esc(init(nm))+'</span><b style="color:#ff8a8a;font-size:10px">#'+gone.pickNum+' '+G.teams[gone.team].abbr+'</b></div>';
-    const a = next ? Math.round(fcAvail(fc, next.idx, id)*100) : 0;
-    return '<div class="fc2-li"><span class="nn">★ <a href="#" onclick="event.preventDefault();openModal(\'prospect\','+p.id+')" style="color:var(--chalk);font-weight:600">'+esc(init(nm))+'</a> <span class="sub">'+p.spot+'</span></span><b style="color:'+pc(a)+'">'+a+'%</b></div>';
-  }).join('');
+  else {
+    const rows = watch.map(id => { const p = pid2(id), gone = (G.draftLog||[]).find(d => d.pid === id); if(!p && !gone) return null;
+      const odds = gone ? [] : tSlots.map(sl => Math.round(fcAvailO(fc, sl.idx, id)*100)); return {id, p, gone, odds, nm: p ? p.name : gone.name}; }).filter(Boolean);
+    rows.sort((a,b) => (!!a.gone - !!b.gone) || (a.gone ? a.gone.pickNum - b.gone.pickNum : (function(){ for(let k=0;k<a.odds.length;k++){ if(a.odds[k] !== b.odds[k]) return a.odds[k] - b.odds[k]; } return 0; })()));
+    C += '<table class="tbl lt-tbl fc2-tg"><tr><th>Target</th>'+(tSlots.length ? tSlots.map(sl => '<th>#'+(sl.idx+1)+'</th>').join('') : '<th></th>')+'</tr>' + rows.map(r => {
+      if(r.gone){ const mine = r.gone.team === G.userTeam; return '<tr class="gone"><td class="nn">★ '+esc(init(r.nm))+' <span class="sub">'+(r.gone.pos||'')+'</span></td><td colspan="'+Math.max(1,tSlots.length)+'" style="color:'+(mine?'#4cd07d':'#ff8a8a')+';font-weight:800">#'+r.gone.pickNum+' '+(mine?'YOU':G.teams[r.gone.team].abbr)+'</td></tr>'; }
+      return '<tr><td class="nn">★ <a href="#" onclick="event.preventDefault();openModal(\'prospect\','+r.p.id+')" style="color:var(--chalk);font-weight:600">'+esc(init(r.nm))+'</a> <span class="sub">'+r.p.spot+'</span></td>' +
+        (tSlots.length ? r.odds.map(a => '<td style="font-weight:800;color:'+(a >= 70 ? '#4cd07d' : a >= 30 ? 'var(--gold)' : '#ff8a8a')+'">'+a+'%</td>').join('') : '<td class="sub">no picks</td>')+'</tr>';
+    }).join('') + '</table>';
+  }
   C += '</div></div>';
   return '<div class="'+(tabsHTML?'fit-page ':'')+'fc2">'+s+wall+'<div class="fit-cols fit-fix fc2-cols">'+A+B+C+'</div></div>';
 }
