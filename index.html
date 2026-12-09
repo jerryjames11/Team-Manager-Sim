@@ -1053,6 +1053,7 @@ table.tbl.lt-tbl td,table.tbl.lt-tbl th{padding:3px 4px}
 .fc2-pop .bb{width:44px;height:4px;background:#ddd;border-radius:2px;overflow:hidden}.fc2-pop .bb u{display:block;height:100%;background:#c0392b}
 .fc2-pop .why{color:#666;font-size:9.5px;margin:3px 0}
 .fc2-cols{grid-template-columns:1.45fr 1fr .85fr}
+.pc-ent{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:4px}.pc-ent div{border:1px solid var(--line);border-radius:6px;padding:3px 6px;font-size:10.5px;line-height:1.25}.pc-ent span{display:block;font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:var(--gold)}
 .fc2-mine{display:flex;gap:4px;overflow-x:auto;white-space:nowrap;margin:0 0 4px;padding-bottom:2px}.fc2-mine a{flex:none;font-size:10px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--chalk);text-decoration:none}.fc2-mine a b{color:var(--gold)}.fc2-mine a span{color:var(--muted,#aaa)}.fc2-mine a em{font-style:normal;color:var(--gold)}
 .fc2-tg{font-size:10.5px;width:100%;table-layout:fixed}.fc2-tg th:not(:first-child){width:38px}.fc2-tg th,.fc2-tg td{padding:2px 3px;text-align:right}.fc2-tg th:first-child,.fc2-tg td.nn{text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fc2-tg tr.gone{opacity:.5}
 .fc2-yp{display:flex;align-items:center;gap:6px;margin-bottom:3px}.fc2-yp b.disp{font-size:18px;color:var(--gold);line-height:1}
@@ -2617,7 +2618,7 @@ function findPlayer(pid){
   const rp = (G.recentRetirees||[]).find(x => x.id === pid); if(rp) return {p: rp, t: null};
   return null;
 }
-function isRookie(p){ return !!G && ((p.rk && p.rk.year === G.year) || (!(p.seasonLog||[]).length && !((p.cst||{}).gp) && p.age <= 23)); }
+function isRookie(p){ if(!G) return false; if(p.rk && p.rk.year === G.year) return true; const e = p.ent; if(e) return e.y === G.year && (e.how === 'draft' || e.how === 'udfa' || (e.how === 'fa' && p.age <= 24)); return !(p.seasonLog||[]).length && !((p.cst||{}).gp) && p.age <= 23; }
 function rookieTag(p){ return isRookie(p) ? ' <span class="rk-tag" title="Rookie">R</span>' : ''; }
 function pn(p){ return '<span class="pname" onclick="openModal(\'player\','+p.id+')">'+esc(p.name)+'</span>'+rookieTag(p); }
 function makePlayer(pos, rating, age, years, spot){
@@ -2633,8 +2634,50 @@ function makePlayer(pos, rating, age, years, spot){
   };
   p.salary = salaryFor(rating, pos, age, p.spot);
   ensureBio(p);
-  p.history.push({y: G ? G.year : 0, k:'move', t:'Entered the league', d:0});
+  if(G && G.entV1) p.ent = {y:G.year, how:'fa'};
   return p;
+}
+/* ---------- how a player entered the league and joined his team ---------- */
+function entSet(p, how, x){ p.ent = Object.assign({y: G ? G.year : 0, how}, x || {}); }
+function joinSet(p, t, how, d, log){ if(!p || !t) return; p.jn = {t:t.idx, y:G.year, how, d:d||''}; if(log) logEv(p, 'move', joinText(p), 0); }
+function entText(p){
+  const e = p.ent; if(!e) return 'Created at league start';
+  const tm = e.t != null && G.teams[e.t] ? G.teams[e.t] : null, col = e.col ? ' out of '+e.col : '';
+  if(e.how === 'draft') return 'Drafted '+e.y+' Rd '+e.rd+', #'+e.pk+(tm?' by '+tm.abbr:'')+col;
+  if(e.how === 'udfa') return 'Undrafted FA '+e.y+(tm?', signed by '+tm.abbr:'')+col;
+  if(e.how === 'fa') return 'Entered league '+e.y+' as a free agent';
+  return 'Created at league start';
+}
+function joinText(p, noTeam){
+  const j = p.jn; if(!j) return 'On roster at league start';
+  const tm = G.teams[j.t], nm = noTeam || !tm ? '' : ' '+tm.abbr;
+  if(j.how === 'draft') return 'Drafted by'+(nm||' '+(tm?tm.city:''));
+  if(j.how === 'udfa') return 'Signed as undrafted FA'+(nm?' by'+nm:'');
+  if(j.how === 'fa') return 'Signed in free agency'+(nm?' by'+nm:'')+(j.d?' · '+j.d:'');
+  if(j.how === 'sheet') return 'Signed offer sheet'+(nm?' with'+nm:'')+(j.d?' · '+j.d:'');
+  if(j.how === 'trade') return 'Traded'+(nm?' to'+nm:'')+(j.d?' '+j.d:'');
+  if(j.how === 'filler') return 'Signed as roster filler'+(nm?' by'+nm:'')+(j.d==='retirement'?' to replace a retiree':'');
+  if(j.how === 'start') return 'On roster at league start';
+  if(j.how === 'legacy') return 'Joined'+nm+' before moves were tracked';
+  return 'Signed'+(nm?' by'+nm:'');
+}
+function entMigrate(){
+  if(!G || !G.teams) return;
+  if(!G.entV1){
+    const all = []; G.teams.forEach(t => t.roster.forEach(p => all.push([p, t]))); (G.fa||[]).forEach(p => all.push([p, null]));
+    all.forEach(([p, t]) => {
+      if(!p.ent){ const di = p.draftInfo || (p.rk ? {year:p.rk.year, round:p.rk.round, pick:p.rk.pick} : null);
+        if(di) p.ent = {y:di.year, how:'draft', rd:di.round, pk:di.pick, t:di.team, col:p.college && p.college.name ? p.college.name : (typeof p.college === 'string' ? p.college : '')};
+        else { const u = (p.history||[]).find(h => /undrafted free agent/i.test(h.t)); p.ent = u ? {y:u.y, how:'udfa'} : {y:null, how:'start'}; } }
+      if(t && !p.jn){ const tr = (p.history||[]).slice().reverse().find(h => h.k === 'move' && /^Traded to/.test(h.t));
+        if(tr) p.jn = {t:t.idx, y:tr.y, how:'trade', d:''};
+        else if(p.ent.how === 'draft' && p.ent.t === t.idx) p.jn = {t:t.idx, y:p.ent.y, how:'draft', d:''};
+        else if(p.ent.how === 'start' && !(p.history||[]).some(h => /^Signed with/.test(h.t))) p.jn = {t:t.idx, y:null, how:'start', d:''};
+        else p.jn = {t:t.idx, y:null, how:'legacy', d:''}; }
+    });
+    G.entV1 = true;
+  }
+  G.teams.forEach(t => t.roster.forEach(p => { if(!p.ent) p.ent = {y:G.year, how:'fa'}; if(!p.jn || p.jn.t !== t.idx) p.jn = {t:t.idx, y:G.year, how:'signed', d:''}; }));
 }
 function makeRoster75(tier){
   const roster = [];
@@ -2717,6 +2760,9 @@ function newCareer(teamIdx, mode){
   if(G.mode === 'coachgm' && ccSetup.done){ try { ccInitCareer(); } catch(e){ console.error('ccInit', e); } }
   hubTab = 'schedule'; faFilter = 'ALL';
   dedupeNames();
+  G.teams.forEach(t => t.roster.forEach(p => { p.ent = {y:null, how:'start'}; p.jn = {t:t.idx, y:null, how:'start', d:''}; p.history = (p.history||[]).filter(h => h.t !== 'Entered the league'); }));
+  G.fa.forEach(p => { p.ent = {y:null, how:'start'}; p.history = (p.history||[]).filter(h => h.t !== 'Entered the league'); });
+  G.entV1 = true;
   save(); render();
 }
 /* light touch: at most ~1 shared last name per team, a couple of repeat full names league-wide is fine */
@@ -2850,7 +2896,7 @@ function offerSheetMatch(yes){
     ctApply(p, s, 'resign', me); p.tagged = false; p.transition = false; p.tagCount = 0;
     logEv(p, 'ct', 'Offer sheet matched: '+money(o.apy)+'/yr × '+o.yrs, 0); logOwnerMove('Matched '+t.abbr+'\'s offer sheet for '+p.name+'.');
   } else {
-    me.roster = me.roster.filter(x => x !== p); ctApply(p, s, 'fa', t); p.tagged = false; p.transition = false; p.tagCount = 0; t.roster.push(p);
+    me.roster = me.roster.filter(x => x !== p); ctApply(p, s, 'fa', t); p.tagged = false; p.transition = false; p.tagCount = 0; joinSet(p, t, 'sheet', money(o.apy)+'/yr x '+o.yrs); t.roster.push(p);
     logEv(p, 'move', 'Signed offer sheet with '+t.city+': '+money(o.apy)+'/yr × '+o.yrs, 0); logOwnerMove('Let '+p.name+' go to '+t.abbr+' on an offer sheet.');
   }
   save(); render();
@@ -3308,6 +3354,7 @@ function ctSubmit(){
     G.fa.splice(i, 1);
     ctApply(p, s, 'fa', me);
     p.injWeeks = 0; p.dressed = true; ensureBio(p);
+    joinSet(p, me, 'fa', money(p.salary)+'/yr x '+p.years);
     me.roster.push(p);
     logEv(p, 'ct', 'Signed with '+me.city+': '+money(s.total)+' / '+d.years+' yrs, '+money(schedGtd(s))+' guaranteed', 0);
     bumpRel(p, 'coach', 2); bumpFan(p.rating >= 85 ? 5 : p.rating >= 75 ? 2 : 0);
@@ -3648,6 +3695,7 @@ function submitFAOffer(pid, salary, years){
     ensureBio(p);
     logEv(p, 'ct', 'Signed with '+me.city+' — '+money(salary)+'/yr × '+years, 0);
     bumpRel(p, 'coach', 2);
+    joinSet(p, me, 'fa', money(p.salary)+'/yr x '+p.years);
     me.roster.push(p);
     faOpenId = null;
     if(G.phase === 'fa') aiFAWave(RI(2,4));
@@ -3676,6 +3724,7 @@ function signFA(pid){
   logEv(p, 'ct', 'Signed with '+me.city+' — '+money(p.salary)+'/yr × '+p.years, 0);
   bumpRel(p, 'coach', 2);
   bumpFan(p.rating >= 85 ? 5 : p.rating >= 75 ? 2 : 0);
+  joinSet(p, me, 'fa', money(p.salary)+'/yr x '+p.years);
   me.roster.push(p);
   G.fa.splice(i,1);
   if(G.phase === 'fa') aiFAWave(RI(2,4));  // the market moves while you shop
@@ -3739,6 +3788,7 @@ function aiFAWave(n){
     if(!cand) continue;
     cand.salary = salaryFor(cand.rating, cand.pos, cand.age);
     cand.years = RI(1,3); cand.injWeeks = 0; cand.dressed = true;
+    joinSet(cand, t, 'fa', money(cand.salary)+'/yr x '+cand.years, true);
     t.roster.push(cand);
     G.fa.splice(G.fa.indexOf(cand), 1);
   }
@@ -3861,6 +3911,7 @@ function fzSign(p, t, sal, yrs, struct){
   p.injWeeks = 0; p.dressed = true; p.contractYear = G.year;
   ensureBio(p);
   logEv(p, 'ct', 'Signed with '+t.city+' · '+money(sal)+'/yr × '+yrs, 0);
+  joinSet(p, t, 'fa', money(sal)+'/yr x '+yrs);
   t.roster.push(p);
   if(mine){ bumpRel(p, 'coach', 2); bumpFan(p.rating >= 85 ? 5 : p.rating >= 75 ? 2 : 0); try { logOwnerMove('Signed '+p.name+' ('+PL(p)+') · '+money(sal)+'/yr.'); } catch(e){} F.mine.push(p.id); }
   delete F.offers[p.id]; delete F.bids[p.id];
@@ -4073,6 +4124,7 @@ function aiFillRosters(){
       cand.salary = salaryFor(cand.rating, cand.pos, cand.age);
       cand.years = Math.max(1, cand.years || RI(1,2));
       cand.injWeeks = 0; cand.dressed = true;
+      joinSet(cand, t, 'filler', '', true);
       t.roster.push(cand);
     }
   });
@@ -5384,6 +5436,7 @@ function draftProspect(prospectId, teamIdx, pickObj){
   }
   try { skFromProspect(rook, pr); } catch(e){ console.error('skills', e); }
   rook.draftInfo = { year:G.year, round, pick:G.draftPickIdx+1, team:teamIdx, lo:pr.scoutLo, hi:pr.scoutHi, media:pr.mediaMid!=null?Math.round(pr.mediaMid):null, true:pr.trueRating };
+  entSet(rook, 'draft', {rd:round, pk:G.draftPickIdx+1, t:teamIdx, col:pr.college && pr.college.name}); joinSet(rook, t, 'draft');
   t.roster.push(rook);
   let _ex = {}; try { _ex = { ms: mediaScore(pr), lo: pr.scoutLo, hi: pr.scoutHi, col: pr.college && pr.college.name, age: pr.age, potL: potLabel(pr), charL: charLabel(pr), medL: medLabel(pr), yr: G.year }; } catch(e){}
   G.draftLog.push(Object.assign({ pickNum: G.draftPickIdx+1, round, team: teamIdx, name: pr.name, pos: pr.spot, ovr: pr.trueRating, pid: pr.id }, _ex));
@@ -5928,6 +5981,7 @@ function fillMinimumsFor(t){
       cand.salary = salaryFor(cand.rating, cand.pos, cand.age);
       cand.years = Math.max(1, cand.years || 1);
       cand.injWeeks = 0; cand.dressed = true;
+      joinSet(cand, t, 'filler', '', true);
       t.roster.push(cand);
     }
   });
@@ -5944,6 +5998,7 @@ function fillMinimumsFor(t){
     cand.salary = salaryFor(cand.rating, cand.pos, cand.age);
     cand.years = Math.max(1, cand.years || 1);
     cand.injWeeks = 0; cand.dressed = true;
+    joinSet(cand, t, 'filler', '', true);
     t.roster.push(cand);
   }
 }
@@ -10038,8 +10093,9 @@ function profileHTML(pid, closeLabel){
     let ca = '';
     if(mine){ ca = extendBtnHTML(p) + (G.mode !== 'player' ? '<button class="btn tiny" '+(rsEligible(p)?'disabled title="'+esc(rsEligible(p))+'"':'')+' onclick="openRestructure('+p.id+')">Restructure</button> <button class="btn tiny" '+(payCutWhy(p)?'disabled title="'+esc(payCutWhy(p))+'"':'')+' onclick="payCutAsk('+p.id+')">Pay cut</button> ' : '') + tagBtnHTML(p) + tradeBtnHTML(p, t); }
     if(p.rk) ca += '<a href="#" class="sub" style="font-size:10.5px" onclick="event.preventDefault();openModal(\'rkscale\')">How rookie deals work</a>';
-    const evs = (p.history||[]).filter(e => e.k==='ct'||e.k==='move').slice().reverse();
-    const tr = '<div class="pc-scroll"><table class="tbl pc-tbl">'+(evs.length ? evs.map(e => '<tr><td class="sub">'+e.y+'</td><td>'+esc(e.t)+'</td></tr>').join('') : '<tr><td class="sub">Nothing on file.</td></tr>')+'</table></div>';
+    const evs = (p.history||[]).filter(e => (e.k==='ct'||e.k==='move') && e.t !== 'Entered the league').slice().reverse();
+    const curT = G.teams.find(t => t.roster.includes(p));
+    const tr = '<div class="pc-scroll"><div class="pc-ent"><div><span>Entered league</span><b>'+esc(entText(p))+'</b></div>'+(curT ? '<div><span>Joined '+curT.abbr+(p.jn && p.jn.y ? ' · '+p.jn.y : '')+'</span><b>'+esc(joinText(p, true))+'</b></div>' : '<div><span>Status</span><b>Free agent</b></div>')+'</div><table class="tbl pc-tbl">'+(evs.length ? evs.map(e => '<tr><td class="sub">'+e.y+'</td><td>'+esc(e.t)+'</td></tr>').join('') : '<tr><td class="sub">Nothing on file.</td></tr>')+'</table></div>';
     const log = p.seasonLog || [], career = log.reduce((a,y) => a + (y.salary||0), 0);
     const er = '<div class="pc-scroll"><table class="tbl pc-tbl">'+(log.length ? log.slice().reverse().map(y => '<tr><td class="sub">'+y.year+'</td><td>'+esc(y.team)+'</td><td style="text-align:right">'+money(y.salary||0)+'</td></tr>').join('') : '<tr><td class="sub">No completed seasons yet.</td></tr>')+'</table></div>';
     R += '<div class="pc-body" style="grid-template-columns:1.25fr 1fr">'+pcBox(p.rk?'Rookie deal':'Current deal', p.rk?'slot scale':'', '<div class="pc-scroll">'+L2+'</div><div class="pc-acts2">'+noEmo(ca)+'</div>', 'flex') +
@@ -12353,6 +12409,7 @@ function renderCore(){
   if(G.fa && G.userTeam != null && G.phase !== 'game' && G.phase !== 'pregame') ensureFADepth();
   ensureDraftRounds();
   if(G.activePage === undefined) G.activePage = null;
+  try { entMigrate(); } catch(e){ console.error('ent', e); }
   if(G.phase === 'draft' && G.mode !== 'player' && Array.isArray(G.draftPool) && G.draftPool.length && !(G.nextClass && G.nextClass.pool === G.draftPool)){ // save/load or a stale class splits the war room from the live pool
     const old = G.nextClass && G.nextClass.year === G.year ? G.nextClass : null;
     if(old){ old.pool = G.draftPool; } else { if(G.nextClass && G.nextClass.year > G.year) G.laterClass = G.nextClass; G.nextClass = { year:G.year, pool:G.draftPool, visits:[], watch:[], created:G.year+':draft', bowlDone:true }; }
@@ -12769,8 +12826,8 @@ function pmTradeMe(why){
   let opts = (interestedTeams(me)||[]).map(i => G.teams[i]).filter(t => t && t.idx !== from.idx);
   if(!opts.length) opts = G.teams.filter(t => t.idx !== from.idx);
   const to = pick(opts), back = to.roster.filter(p => !p.ir && Math.abs(p.rating - me.rating) <= 8 && p.id !== G.playerId).sort(() => Math.random() - .5)[0];
-  from.roster = from.roster.filter(p => p.id !== me.id); to.roster.push(me);
-  if(back){ to.roster = to.roster.filter(p => p.id !== back.id); from.roster.push(back); logEv(back, 'move', 'Traded to '+from.city, 0); }
+  from.roster = from.roster.filter(p => p.id !== me.id); joinSet(me, to, 'trade', 'from '+from.abbr+(back?' for '+back.name:'')); to.roster.push(me);
+  if(back){ to.roster = to.roster.filter(p => p.id !== back.id); joinSet(back, from, 'trade', 'from '+to.abbr+' for '+me.name); from.roster.push(back); logEv(back, 'move', 'Traded to '+from.city, 0); }
   me.onBlock = false; me.dressed = true; G.userTeam = to.idx;
   const C = pmCampS(); C.heat = 0; C.tradeReq = null; C.esc = {}; C.boostUntil = 0;
   logEv(me, 'move', 'Traded to '+to.city+' '+to.name+(back ? ' for '+back.name : ''), 0);
@@ -15436,6 +15493,7 @@ function pmSignUdfa(i){
   rook.name = stillMine.name; rook.home = stillMine.home; rook.college = stillMine.college; rook.hgt = stillMine.hgt;
   rook.salary = ROOKIE_SALARY[3].min; rook.pot = stillMine.pot; rook.ceiling = Math.max(rook.rating, stillMine.pot||rook.rating);
   rook.history = [{y:G.year, k:'move', t:'Signed as an undrafted free agent by '+t.city+' ($'+o.bonus+'K bonus)', d:0}];
+  entSet(rook, 'udfa', {t:t.idx, col:stillMine.college && stillMine.college.name}); joinSet(rook, t, 'udfa');
   t.roster.push(rook);
   G.userTeam = t.idx; G.cash = (t.market||3) * 8; G.playerId = rook.id;
   G.playerDraftReveal = { team: t.idx, round: 0, pickNum: 0, undrafted: true };
@@ -15685,6 +15743,7 @@ function signWithTeam(teamIdx){
   const t = G.teams[teamIdx];
   offerObj.years = offerObj.years || RI(2,3); pmApplyOffer(myP, offerObj); myP.resigned = true; myP.rsOff = G.phase === 'offseason'; myP.dressed = true; myP.ir = false; myP.injWeeks = 0;
   logEv(myP, 'move', 'Signed with '+t.city+' as a free agent — '+money(offerObj.offer)+'/yr', 0);
+  joinSet(myP, t, 'fa', money(offerObj.offer)+'/yr');
   t.roster.push(myP);
   G.userTeam = teamIdx;
   G.cash = (t.market||3) * 8;
@@ -15760,8 +15819,8 @@ function pmRetireNow(){
   const me = mePlayer(), t = meT(), pos = me.pos;
   retirePlayer();
   try { const fa = (G.fa||[]).filter(x => x.pos === pos).sort((a,b) => b.rating - a.rating)[0];
-    if(fa){ G.fa = G.fa.filter(x => x !== fa); fa.years = 1; fa.salary = Math.max(minSalary(), fa.salary||minSalary()); fa.dressed = true; t.roster.push(fa); logEv(fa, 'move', 'Signed by '+t.city+' to fill a retirement', 0); }
-    else { const np = makePlayer(pos, 62, RI(24,29), 1); np.salary = minSalary(); t.roster.push(np); } } catch(e){ console.error('retire fill', e); }
+    if(fa){ G.fa = G.fa.filter(x => x !== fa); fa.years = 1; fa.salary = Math.max(minSalary(), fa.salary||minSalary()); fa.dressed = true; joinSet(fa, t, 'filler', 'retirement'); t.roster.push(fa); logEv(fa, 'move', 'Signed by '+t.city+' to fill a retirement', 0); }
+    else { const np = makePlayer(pos, 62, RI(24,29), 1); np.salary = minSalary(); joinSet(np, t, 'filler', 'retirement'); t.roster.push(np); } } catch(e){ console.error('retire fill', e); }
   openPage('hub'); save(); render();
 }
 function retirePlayer(){
@@ -18879,7 +18938,7 @@ function executeTrade(me, them, giveP, givePk, getP, getPk, xferIds, absorbIds){
   xferIds = xferIds || []; absorbIds = absorbIds || [];
   me.roster = me.roster.filter(p => !giveP.includes(p));
   them.roster = them.roster.filter(p => !getP.includes(p));
-  const keepDeal = (p, newTeam) => { p.dressed = true; p.ir = false; p.onBlock = false; p.protectedAsset = false; logEv(p,'ct','Traded with his bonus intact — '+newTeam.city+' carries the remaining '+money(tradeDeadCharge(p))+' proration',0); logEv(p,'move','Traded to '+newTeam.city,0); newTeam.roster.push(p); };
+  const keepDeal = (p, newTeam) => { p.dressed = true; p.ir = false; p.onBlock = false; p.protectedAsset = false; logEv(p,'ct','Traded with his bonus intact — '+newTeam.city+' carries the remaining '+money(tradeDeadCharge(p))+' proration',0); logEv(p,'move','Traded to '+newTeam.city,0); joinSet(p, newTeam, 'trade', 'from '+(newTeam === them ? me : them).abbr); newTeam.roster.push(p); };
   giveP.filter(p => xferIds.includes(p.id)).forEach(p => keepDeal(p, them));
   getP.filter(p => absorbIds.includes(p.id)).forEach(p => keepDeal(p, me));
   giveP = giveP.filter(p => !xferIds.includes(p.id));
@@ -18891,7 +18950,7 @@ function executeTrade(me, them, giveP, givePk, getP, getPk, xferIds, absorbIds){
     p.salary = Math.round((c.base[0]||p.salary) * 10) / 10;
     p.contract = { base: c.base.slice(), bonusProration: 0, bonusYearsLeft: 0, totalBonus: 0 };
     p.dressed = true; p.ir = false; p.onBlock = false; p.protectedAsset = false;
-    logEv(p,'move','Traded to '+them.city,0); them.roster.push(p);
+    logEv(p,'move','Traded to '+them.city,0); joinSet(p, them, 'trade', 'from '+me.abbr+(getP.length?' for '+getP.map(x=>x.name.split(' ').pop()).join(', '):'')); them.roster.push(p);
   });
   getP.forEach(p => {
     const dead = tradeDeadCharge(p);
@@ -18900,7 +18959,7 @@ function executeTrade(me, them, giveP, givePk, getP, getPk, xferIds, absorbIds){
     p.salary = Math.round((c.base[0]||p.salary) * 10) / 10;
     p.contract = { base: c.base.slice(), bonusProration: 0, bonusYearsLeft: 0, totalBonus: 0 };
     p.dressed = true; p.ir = false; p.onBlock = false; p.protectedAsset = false;
-    logEv(p,'move','Traded to '+me.city,0); me.roster.push(p);
+    logEv(p,'move','Traded to '+me.city,0); joinSet(p, me, 'trade', 'from '+them.abbr+(giveP.length?' for '+giveP.map(x=>x.name.split(' ').pop()).join(', '):'')); me.roster.push(p);
   });
   givePk.forEach(pk => { pk.team = them.idx; });
   getPk.forEach(pk => { pk.team = me.idx; });
