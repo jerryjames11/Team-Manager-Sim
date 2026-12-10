@@ -5029,6 +5029,7 @@ function recordPlayoffUserResult(res, liveBox){
   if(G.mode !== 'player'){
     grantTrainPts(G.mode === 'player' ? (won ? (isChamp ? 7 : 5) : (isChamp ? 3 : 2)) : (won ? (isChamp ? 10 : 5) : (isChamp ? 4 : 2)));
     G.confidence = clamp(G.confidence + (won ? 6 : -3), 0, 100);
+    G.ownerWhy = 'Owner '+(won ? '+6' : '-3')+': playoff '+(won ? 'win' : 'loss')+(isChamp ? ' in the title game' : '')+(won && G.confidence >= 100 ? ' (confidence already maxed at 100)' : ''); G.ownerDevWhy = null;
     if(G.mode === 'coachgm' && !G.unemployed){ if(won && G.cc && !isStaffJob()) G.cc.poW = (G.cc.poW||0) + 1; try { ccWeekAfter(won, won ? 6 : -3); } catch(e){ console.error('ccWeek', e); } }
   } else if(!G.playerGamePlayed){
     G.confidence = clamp(G.confidence + (won ? 3 : -3), 0, 100);
@@ -5056,7 +5057,7 @@ function advancePlayoffRound(){
       G.career.titles++;
       if(!G.franchiseHistory) G.franchiseHistory = { banners:[], ringOfHonor:[], ownershipLog:[] };
       G.franchiseHistory.banners.push({ year:G.year, season:G.season, owner: (G.mode === 'owner' && G.owner) ? G.owner.name : null });
-      if(G.mode !== 'player') G.confidence = clamp(G.confidence + 18, 0, 100);
+      if(G.mode !== 'player'){ G.confidence = clamp(G.confidence + 18, 0, 100); G.ownerWhy = 'Owner +24: won the championship'+(G.confidence >= 100 ? ' (confidence maxed at 100)' : ''); G.ownerDevWhy = null; }
       bumpFan(15);
     }
     G.phase = 'offseason';
