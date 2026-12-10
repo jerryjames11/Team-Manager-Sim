@@ -1056,6 +1056,7 @@ table.tbl.lt-tbl td,table.tbl.lt-tbl th{padding:3px 4px}
 .pc-ent{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:4px}.pc-ent div{border:1px solid var(--line);border-radius:6px;padding:3px 6px;font-size:10.5px;line-height:1.25}.pc-ent span{display:block;font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:var(--gold)}
 .pg-snp{display:flex;flex-wrap:wrap;gap:3px 8px;font-size:10.5px}.pg-snp i{font-style:normal;font-weight:800}.pg-snp small{color:var(--muted,#999)}
 .md-card .fit-box{padding:8px}.md-paper{background:#f3ecd9;color:#1d1a14;border-radius:8px;padding:10px 14px;font-family:Georgia,serif}.md-mast{display:flex;align-items:baseline;gap:10px;border-bottom:3px double #1d1a14;padding-bottom:4px;margin-bottom:8px}.md-mast span{font:900 22px Georgia,serif;letter-spacing:.06em}.md-mast small{color:#5b5444}.md-nav{margin-left:auto;display:flex;gap:4px}.md-cols{display:grid;grid-template-columns:1fr 220px;gap:14px}.md-head{font:900 26px/1.05 Georgia,serif;margin-bottom:4px}.md-sub{font-style:italic;margin:0 0 8px;color:#3b3527}.md-item{border-top:1px solid #c9bd9f;padding:5px 0;font-size:13px}.md-item b{text-transform:uppercase;font-size:10.5px;letter-spacing:.08em;color:#8a2a1a;margin-right:4px}.md-item a{color:#8a2a1a}.md-pr{border-left:1px solid #c9bd9f;padding-left:10px}.md-prh{font:800 11px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}.md-pri{font-size:12.5px;padding:2px 0;display:flex;gap:6px}.md-pri span{width:18px;font-weight:800}.md-pri small{margin-left:auto;color:#5b5444}.md-pri.me{background:#e6d9b3;font-weight:700}.md-style{display:flex;align-items:center;gap:8px;margin-bottom:8px}.md-ev{border:1px solid #c0392b;border-radius:8px;padding:6px 8px;margin-bottom:8px;font-size:12px}.md-ev div{display:flex;gap:4px;margin-top:4px}.md-feed{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.md-post{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12px}.md-post.team{border-color:var(--gold)}.md-post.rival{border-color:#c0392b}.md-hl{display:grid;grid-template-columns:1fr 1fr;gap:12px}.md-hl td{text-align:center}.md-fans{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.md-big{font:900 30px var(--disp,Inter);color:var(--gold)}.md-me{color:var(--gold)}.md-offer{border:1px solid var(--line);border-radius:8px;padding:5px 7px;margin-bottom:5px;font-size:12px}.md-offer div{display:flex;gap:4px;margin-top:3px}.hl-modal{width:min(96vw,1100px);max-width:none;padding:8px 10px;background:#0d1f16;border:1px solid var(--gold);border-radius:12px}.hl-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}.hl-field{position:relative;height:min(70vh,520px)}.hl-field svg#field{width:100%;height:100%}.hl-field .playbanner{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:2}
+.gm-run{font-size:10.5px;border:1px solid var(--line);border-radius:6px;padding:3px 6px;margin-bottom:4px;max-height:64px;overflow:auto}.btn.gm-on{background:#2f7a4a;color:#fff;border-color:#2f7a4a}.btn.gm-off{background:#8a2a1a;color:#fff;border-color:#8a2a1a}
 .gp-body{grid-template-columns:1.45fr .8fr 1.15fr}.gp-rule{display:flex;align-items:center;gap:3px;padding:3px 0;border-bottom:1px solid var(--line)}.gp-rule.off{opacity:.5}.gp-rule .pl-sel{max-width:64px!important}.gp-rule .pl-sel.w{max-width:132px!important}
 .rv-tbl{margin-bottom:8px}.rv-tbl td,.rv-tbl th{text-align:center;white-space:nowrap}.rv-tbl tr.rv-gh th{border-bottom:1px solid var(--line);font-size:12px;letter-spacing:.06em;padding-top:4px}
 .fc2-mine{display:flex;gap:4px;overflow-x:auto;white-space:nowrap;margin:0 0 4px;padding-bottom:2px}.fc2-mine a{flex:none;font-size:10px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--chalk);text-decoration:none}.fc2-mine a b{color:var(--gold)}.fc2-mine a span{color:var(--muted,#aaa)}.fc2-mine a em{font-style:normal;color:var(--gold)}
@@ -8591,6 +8592,31 @@ function ownerHireGMDirect(id){
 /* ---------- AI front office at work ---------- */
 function gmName(){ return G.mode==='owner' ? whoName(dutyBy('fa')) : (G.gm ? G.gm.name : 'Your GM'); }
 function gmCapFloor(){ const sp = G.gm ? G.gm.spending : 50; return capNow() * clamp(.09 - sp/1400, .02, .08); }
+/* offseason card: GM negotiates the marked re-signings */
+function gmNegDisc(){ const g = G.gm; return g ? clamp(((g.rating||70) - 65) / 350, 0, .08) : 0; }
+function gmOffseasonResign(){
+  if(!G.gm) return;
+  const me = meT(), r = gmReq(), g = G.gm, out = [];
+  const list = me.roster.filter(p => p.years <= 1 && !p.resigned && !p.tagged).sort((a,b) => b.rating - a.rating);
+  list.forEach(p => {
+    if(r.go.includes(p.id)){ out.push({ok:true, t:'Letting '+p.name.split(' ').pop()+' walk on Mar 1 · your call.'}); return; }
+    const asked = r.keep.includes(p.id), auto = !asked;
+    const disc = gmNegDisc() + dopDisc(), cost = userPrice(p, 1) * (1 - disc);
+    const fits = asked ? cost <= capRoom(me) + p.salary : cost <= capRoom(me) + p.salary - gmCapFloor() * .5;
+    const wants = asked ? true : ((g.philo||'Balanced') === 'Youth' ? p.age <= 28 && p.rating >= 66 : g.philo === 'Win now' ? p.rating >= 72 : p.rating >= 68 && p.age <= 31);
+    if(fits && wants){
+      resignPlayer(p.id);
+      if(p.contract && disc){ p.contract.base = p.contract.base.map(b => Math.round(b * (1 - disc) * 10) / 10); p.salary = schedHit(p.contract, 0); }
+      const msg = 'Re-signed '+p.name.split(' ').pop()+' ('+PL(p)+') · '+money(p.salary)+'/yr x '+p.years+(disc ? ' · saved '+Math.round(disc*100)+'%' : '')+(asked ? ' · your request' : ' · GM call');
+      out.push({ok:true, t:msg}); gmFeed(msg+'.'); if(asked){ r.keep = r.keep.filter(x => x !== p.id); G.gmRelation = clamp(gmRel()+1, 0, 100); }
+    } else if(asked){ out.push({ok:false, t:'Couldn\'t fit '+p.name.split(' ').pop()+' under the cap ('+money(cost)+'/yr). Still marked keep.'}); }
+    else out.push({ok:true, pass:true, nm:p.name.split(' ').pop()});
+  });
+  const passed = out.filter(o => o.pass); if(passed.length){ const rest = out.filter(o => !o.pass); rest.push({ok:true, t:'Passed on '+passed.length+': '+passed.map(o => o.nm).join(', ')+'. They walk Mar 1 unless you act.'}); out.length = 0; rest.forEach(o => out.push(o)); }
+  G.gmOffRun = {y:G.year, out};
+  save(); render();
+}
+function gmOffMark(id, kind){ const r = gmReq(), other = kind === 'keep' ? 'go' : 'keep'; r[other] = r[other].filter(x => x !== id); const i = r[kind].indexOf(id); if(i >= 0) r[kind].splice(i, 1); else r[kind].push(id); save(); render(); }
 function gmRunContracts(){
   const me = meT(), keep = gmReq().keep, go = gmReq().go, g = G.gm || {philo:'Balanced'};
   pendingUFAs(me).slice().sort((a,b)=>b.rating-a.rating).forEach(p => {
@@ -21606,9 +21632,13 @@ function offseasonHTML(){
   let R = '<div class="fit-card"><div class="cp-h">Expiring contracts<em>re-sign before the market opens '+fmtDate(leagueYearDate(G.year+1)).replace(/^\w+, /,'')+'</em></div>' +
     '<div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">'+capPillHTML(me)+'<span class="fz-pill">Expiring <b>'+expiring.length+'</b></span><span class="fz-pill" style="margin-left:auto">Tag window '+fmtDate(tagStart(G.year+1)).replace(/^\w+, /,'')+'</span></div>';
   if(expiring.length){
+    const hasGM = !!G.gm && G.mode !== 'player', rq = gmReq(), run = G.gmOffRun && G.gmOffRun.y === G.year ? G.gmOffRun : null;
+    R += '<div style="display:flex;gap:6px;align-items:center;margin:3px 0">'+(hasGM ? '<span class="sub" style="font-size:10px">'+esc(G.gm.name)+' ('+(G.gm.philo||'Balanced')+') · unmarked players are his call</span><button class="btn tiny primary" style="margin-left:auto" onclick="gmOffseasonResign()">Hand to GM</button>' : '<span class="sub" style="font-size:10px">Hire a GM in Staff to hand off re-signings.</span>')+'</div>';
+    if(run && run.out.length) R += '<div class="gm-run">'+run.out.map(o => '<div style="color:'+(o.ok?'var(--chalk)':'#ff8a8a')+'">'+esc(o.t)+'</div>').join('')+'</div>';
     R += '<div class="fit-box"><table class="tbl lt-tbl"><tr><th>Player</th><th>Pos</th><th>Age</th><th>OVR</th><th>Asks</th><th></th></tr>';
-    expiring.forEach(p => { const sal = marketFor(p, 1);
-      R += '<tr><td>'+pn(p)+'</td><td><b>'+p.spot+'</b></td><td>'+p.age+'</td><td style="color:var(--gold);font-weight:800">'+p.rating+'</td><td>'+money(sal)+' · 2-3yr</td><td><button class="btn tiny primary" onclick="openContract(\'resign\','+p.id+')">Re-sign</button></td></tr>'; });
+    expiring.forEach(p => { const sal = marketFor(p, 1), k = rq.keep.includes(p.id), w = rq.go.includes(p.id);
+      const gmB = '<button class="btn tiny'+(k?' gm-on':'')+'"'+(hasGM?'':' disabled title="Hire a GM in Staff"')+' onclick="gmOffMark('+p.id+',\'keep\')">GM: keep</button><button class="btn tiny'+(w?' gm-off':'')+'"'+(hasGM?'':' disabled title="Hire a GM in Staff"')+' onclick="gmOffMark('+p.id+',\'go\')">Let walk</button>';
+      R += '<tr><td>'+pn(p)+'</td><td><b>'+p.spot+'</b></td><td>'+p.age+'</td><td style="color:var(--gold);font-weight:800">'+p.rating+'</td><td>'+money(sal)+' · 2-3yr</td><td style="white-space:nowrap"><button class="btn tiny primary" onclick="openContract(\'resign\','+p.id+')">Re-sign</button> '+gmB+'</td></tr>'; });
     R += '</table></div>';
   } else R += '<div class="sub" style="flex:1;display:flex;align-items:center;justify-content:center">All key contracts locked up. Nobody left to re-sign.</div>';
   R += '</div>';
