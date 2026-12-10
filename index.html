@@ -1054,6 +1054,9 @@ table.tbl.lt-tbl td,table.tbl.lt-tbl th{padding:3px 4px}
 .fc2-pop .why{color:#666;font-size:9.5px;margin:3px 0}
 .fc2-cols{grid-template-columns:1.45fr 1fr .85fr}
 .pc-ent{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:4px}.pc-ent div{border:1px solid var(--line);border-radius:6px;padding:3px 6px;font-size:10.5px;line-height:1.25}.pc-ent span{display:block;font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:var(--gold)}
+.pg-snp{display:flex;flex-wrap:wrap;gap:3px 8px;font-size:10.5px}.pg-snp i{font-style:normal;font-weight:800}.pg-snp small{color:var(--muted,#999)}
+.gp-body{grid-template-columns:1.45fr .8fr 1.15fr}.gp-rule{display:flex;align-items:center;gap:3px;padding:3px 0;border-bottom:1px solid var(--line)}.gp-rule.off{opacity:.5}.gp-rule .pl-sel{max-width:64px!important}.gp-rule .pl-sel.w{max-width:132px!important}
+.rv-tbl{margin-bottom:8px}.rv-tbl td,.rv-tbl th{text-align:center;white-space:nowrap}.rv-tbl tr.rv-gh th{border-bottom:1px solid var(--line);font-size:12px;letter-spacing:.06em;padding-top:4px}
 .fc2-mine{display:flex;gap:4px;overflow-x:auto;white-space:nowrap;margin:0 0 4px;padding-bottom:2px}.fc2-mine a{flex:none;font-size:10px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--chalk);text-decoration:none}.fc2-mine a b{color:var(--gold)}.fc2-mine a span{color:var(--muted,#aaa)}.fc2-mine a em{font-style:normal;color:var(--gold)}
 .fc2-tg{font-size:10.5px;width:100%;table-layout:fixed}.fc2-tg th:not(:first-child){width:38px}.fc2-tg th,.fc2-tg td{padding:2px 3px;text-align:right}.fc2-tg th:first-child,.fc2-tg td.nn{text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fc2-tg tr.gone{opacity:.5}
 .fc2-yp{display:flex;align-items:center;gap:6px;margin-bottom:3px}.fc2-yp b.disp{font-size:18px;color:var(--gold);line-height:1}
@@ -4205,6 +4208,7 @@ function effRating(p, slotSpot, scheme){
     r -= schemePen(p, scheme);
   r += hgtBonus(p) + prFilmBonus(p) + ccWkBonus(p);
   r *= formMult(p);
+  if(typeof GM !== 'undefined' && GM && !GM.over && GM.fat){ const f = GM.fat[p.id]; if(f > 30) r *= 1 - (f - 30) / 100 * .17; }
   return Math.max(45, r);
 }
 function offFormKeyOf(t){ return (t.idx === G.userTeam ? G.offForm : t.offForm) || 'single'; }
@@ -4219,11 +4223,189 @@ function applyChemistry(lineup){
   });
   return lineup;
 }
+/* ================= GAME PLAN: snap targets, situational rules, approach ================= */
+const GP_ACTS = {backups:'Backups in', rest:'Rest stars (QB, 85+ OVR)', hurry:'Hurry-up, pass heavy', clock:'Run the clock', pass:'Pass heavy'};
+const GP_FAT = {QB:.6, RB:1.95, WR:1.35, TE:1.35, OL:1, DL:2.2, LB:1.5, CB:1.35, S:1.25};
+const GP_GROUPS = ['QB','RB','WR','TE','OL','DL','LB','CB','S'];
+function gpDefault(){ return { tgt:{}, cap:{RB:70, DL:75}, fatSub:75, lean:'bal', fourth:'normal', blitz:'normal', rules:[
+  {on:true, w:'lead', n:17, q:4, act:'backups'}, {on:true, w:'lead', n:24, q:3, act:'rest'},
+  {on:true, w:'trail', n:14, q:4, act:'hurry'}, {on:false, w:'lead', n:8, q:4, act:'clock'} ] }; }
+const GP_AI = gpDefault();
+function gpPlan(){ if(!G.gp) G.gp = gpDefault(); return G.gp; }
+function gpMine(ti){ return ti === G.userTeam && G.mode === 'coachgm' && !(typeof isStaffJob === 'function' && isStaffJob()); }
+function gpFor(ti){ return gpMine(ti) ? gpPlan() : GP_AI; }
+function gpOn(){ return typeof GM !== 'undefined' && GM && !GM.over && !GM.preseason && GM.snp; }
+function gpDiff(ti){ return ti === GM.home ? GM.hs - GM.as : GM.as - GM.hs; }
+function gpActive(ti){
+  const out = {}; if(!GM || GM.preseason) return out;
+  const d = gpDiff(ti);
+  (gpFor(ti).rules||[]).forEach(r => { if(r.on && GM.q >= r.q && (r.w === 'lead' ? d >= r.n : -d >= r.n)) out[r.act] = true; });
+  return out;
+}
+function gpFatOf(p){ if(!GM || !GM.fat) return 0; if(GM.fat[p.id] == null) GM.fat[p.id] = Math.round((p.fatigue||0) * .3); return GM.fat[p.id]; }
+function gpSitSet(t, ti, sd, form, base){
+  const pl = gpFor(ti), act = gpActive(ti), S = new Set(), up = GM.uPl[ti+sd] || 0, force = {};
+  const pool = poolOf(t).filter(p => !SPEC[p.pos]);
+  base.forEach((sl, i) => { const p = sl.p; if(!p) return; const id = p.id, full = pl.tgt[id] === 'full';
+    let sit = false;
+    if(act.backups) sit = !full;
+    else if(act.rest && !full && (p.pos === 'QB' || p.rating >= 85)) sit = true;
+    const T = typeof pl.tgt[id] === 'number' ? pl.tgt[id] : full ? null : (pl.cap && pl.cap[p.pos]);
+    if(!sit && T != null && T < 100 && up >= 3 && (GM.snp[id]||0) / up * 100 > T + 1.5) sit = true;
+    const f = gpFatOf(p);
+    if(!full && pl.fatSub < 100){ if(f >= pl.fatSub) GM.rest[id] = 1; else if(f <= pl.fatSub - 20) delete GM.rest[id]; if(GM.rest[id]) sit = true; }
+    if(sit) S.add(id);
+  });
+  /* backups with a snap target: bring them in when they're behind */
+  const onIds = new Set(base.filter(x => x.p).map(x => x.p.id));
+  Object.keys(pl.tgt).forEach(k => { const T = pl.tgt[k]; if(typeof T !== 'number') return; const id = +k; if(onIds.has(id) || up < 3) return;
+    const b = pool.find(p => p.id === id); if(!b || (GM.snp[id]||0) / up * 100 >= T - 1.5) return;
+    const slotI = base.findIndex(sl => sl.p && sl.p.pos === b.pos && pl.tgt[sl.p.id] !== 'full' && !force[base.indexOf(sl)]);
+    if(slotI < 0) return; S.add(base[slotI].p.id); force[slotI] = id; S.delete(id); });
+  /* never leave a slot empty */
+  const need = {}; form.slots.forEach(sp => { const g = SPOT_GROUP[sp]; need[g] = (need[g]||0) + 1; });
+  Object.keys(need).forEach(g => { const have = pool.filter(p => p.pos === g).length, sat = [...S].map(id => pool.find(p => p.id === id)).filter(p => p && p.pos === g).sort((a,b) => b.rating - a.rating);
+    while(sat.length && have - sat.length < need[g]) S.delete(sat.shift().id); });
+  return {S, force};
+}
+function gpPrePlay(){
+  if(!GM || GM.over || GM.preseason) return;
+  if(!GM.snp){ GM.snp = {}; GM.fat = {}; GM.uPl = {}; GM.sit = {}; GM.gpOv = {}; GM.rest = {}; GM.fq = GM.q; }
+  if(GM.q !== GM.fq){ const rec = GM.q === 3 ? 12 : 4; Object.keys(GM.fat).forEach(id => GM.fat[id] = Math.max(0, GM.fat[id] - rec)); GM.fq = GM.q; }
+  GM.on = [];
+  [[GM.poss,'o'],[defIdx(),'d']].forEach(([ti, sd]) => {
+    const t = G.teams[ti], form = sd === 'o' ? offFormOf(t) : defFormOf(t), key = sd === 'o' ? offFormKeyOf(t) : defFormKeyOf(t);
+    GM.sit[ti] = GM.sit[ti] || {}; GM.gpOv[ti] = GM.gpOv[ti] || {};
+    GM.sit[ti][key] = null; GM.gpOv[ti][key] = null;
+    const base = lineupFor(t, form, key), r = gpSitSet(t, ti, sd, form, base);
+    if(r.S.size){ GM.sit[ti][key] = r.S; GM.gpOv[ti][key] = r.force; }
+    const lu = r.S.size ? lineupFor(t, form, key) : base;
+    GM.on.push({ti, sd, ids: lu.filter(x => x.p).map(x => x.p.id)});
+  });
+  const act = gpActive(GM.poss);
+  if(act.hurry || act.pass){ if(act.hurry && !GM.hurry){ GM.hurry = true; GM.gpH = true; } }
+  else if(GM.gpH){ GM.hurry = false; GM.gpH = false; }
+  if(act.clock && GM.hurry && GM.gpH){ GM.hurry = false; GM.gpH = false; }
+}
+function gpPostPlay(){
+  if(!GM || !GM.on || !GM.snp) return;
+  const on = new Set();
+  GM.on.forEach(u => { GM.uPl[u.ti+u.sd] = (GM.uPl[u.ti+u.sd]||0) + 1; u.ids.forEach(id => { on.add(id); GM.snp[id] = (GM.snp[id]||0) + 1; }); });
+  [GM.home, GM.away].forEach(ti => G.teams[ti].roster.forEach(p => { if(SPEC[p.pos] || p.injWeeks > 0) return; const f = gpFatOf(p);
+    GM.fat[p.id] = on.has(p.id) ? Math.min(100, f + (GP_FAT[p.pos]||1) * prCondMult(p)) : Math.max(0, f - .5); }));
+  GM.on = null;
+}
+function gpOffMode(ti){ const a = gpActive(ti); return a.hurry || a.pass ? 'pass' : a.clock || a.backups ? 'run' : null; }
+function gpFinish(){
+  if(!GM || !GM.snp || GM.preseason) return;
+  const ut = G.userTeam, mine = GM.home === ut || GM.away === ut;
+  [GM.home, GM.away].forEach(ti => G.teams[ti].roster.forEach(p => { const n = GM.snp[p.id]; if(n && !GM.playoff) stOf(p).snp = (stOf(p).snp||0) + n; }));
+  if(!mine || GM.playoff) return;
+  const out = {o: GM.uPl[ut+'o']||0, d: GM.uPl[ut+'d']||0, p:{}};
+  meT().roster.forEach(p => { const n = GM.snp[p.id]||0; if(!n && !gpFor(ut).tgt[p.id]) return; const side = ['QB','RB','WR','TE','OL'].includes(p.pos) ? out.o : out.d;
+    out.p[p.id] = {n, sh: side ? n / side : 0, f: Math.round(GM.fat[p.id]||0)}; });
+  G.lastGameSnaps = out;
+}
+/* Sim Week skips the play engine: estimate snaps from the plan and the final score */
+function gpQuickSnaps(res){
+  const ut = G.userTeam; if(!res || (res.a !== ut && res.b !== ut)) return;
+  const me = meT(), pl = gpFor(ut), diff = res.a === ut ? res.as - res.bs : res.bs - res.as, P = 64;
+  let loseAll = 0, loseStar = 0;
+  (pl.rules||[]).forEach(r => { if(!r.on || r.w !== 'lead' || diff < r.n) return; const f = Math.max(.08, (5 - r.q) * .16); if(r.act === 'backups') loseAll = Math.max(loseAll, f); if(r.act === 'rest') loseStar = Math.max(loseStar, f); });
+  const out = {o:P, d:P, p:{}}, put = (p, sh) => { const x = out.p[p.id] || (out.p[p.id] = {n:0, sh:0, f:0}); x.sh = Math.min(1, x.sh + sh); x.n = Math.round(x.sh * P); x.f = Math.round(x.sh * 70 * (GP_FAT[p.pos]||1) / 1.2); };
+  const prevLU = LINEUP; LINEUP = 'dressed';
+  try {
+    [['o', offFormOf(me), offFormKeyOf(me)], ['d', defFormOf(me), defFormKeyOf(me)]].forEach(([sd, form, key]) => {
+      const base = lineupFor(me, form, key), used = new Set(base.filter(x => x.p).map(x => x.p.id));
+      base.forEach(sl => { const p = sl.p; if(!p) return; const full = pl.tgt[p.id] === 'full';
+        let T = typeof pl.tgt[p.id] === 'number' ? pl.tgt[p.id] : full ? 100 : (pl.cap && pl.cap[p.pos]) || (['QB','OL'].includes(p.pos) ? 100 : 94);
+        T = T / 100;
+        const bk = poolOf(me).filter(b => b.pos === p.pos && !used.has(b.id) && !SPEC[b.pos]).sort((a,b) => (typeof pl.tgt[b.id] === 'number' ? 1 : 0) - (typeof pl.tgt[a.id] === 'number' ? 1 : 0) || b.rating - a.rating)[0];
+        if(!full){ if(bk && typeof pl.tgt[bk.id] === 'number') T = Math.min(T, 1 - pl.tgt[bk.id] / 100); T *= 1 - loseAll; if(p.pos === 'QB' || p.rating >= 85) T *= 1 - loseStar; }
+        put(p, T);
+        if(bk && T < 1){ put(bk, 1 - T); used.add(bk.id); }
+      });
+    });
+  } finally { LINEUP = prevLU; }
+  Object.keys(out.p).forEach(id => { const f = findPlayer(+id); if(f && f.p) stOf(f.p).snp = (stOf(f.p).snp||0) + out.p[id].n; });
+  G.lastGameSnaps = out;
+}
+/* weekly payoffs from the last game's snaps (user team, regular season) */
+function gpRepBonus(p, ids, gs){
+  if(p.injWeeks > 0) return 0;
+  if(!gs || !gs.p) return (!ids || ids.has(p.id) || SPEC[p.pos]) ? 1 : 0;
+  const x = gs.p[p.id]; if(SPEC[p.pos]) return 1; if(!x || x.sh < .05) return 0;
+  if(x.sh >= .55) return 1;
+  if(x.sh >= .12){
+    if(p.age <= 26 && !pmNoAuto(p)){ ensureSkills(p); p.repBank = (p.repBank||0) + x.n;
+      if(p.repBank >= 120){ p.repBank -= 120; const i = Math.floor(Math.random()*6), up = skShift(p, i, 4); logEv(p, 'dev', 'Game reps paying off ('+skNames(p)[i]+')', up); } }
+    return 2;
+  }
+  return 1;
+}
+function gpWeekFx(gs){ if(!gs || !gs.p) return; meT().roster.forEach(p => { const x = gs.p[p.id]; if(x && x.f) p.fatigue = clamp((p.fatigue||0) + Math.round(x.f * .08), 0, 100); }); }
+function gpInjW(p, gs){ if(!gs || !gs.p) return 1; const x = gs.p[p.id]; if(!x) return .35; return (.5 + x.sh) * (1 + (x.f||0) / 150); }
+function gpSnapReport(gs){
+  if(!gs || !gs.p) return null; const pl = gpPlan();
+  return Object.keys(gs.p).map(id => { const f = findPlayer(+id); if(!f || !f.p || f.t.idx !== G.userTeam) return null; const T = pl.tgt[id], cap = pl.cap && pl.cap[f.p.pos];
+    return {id:+id, name:f.p.name, spot:f.p.spot, sh: Math.round(gs.p[id].sh*100), tgt: T === 'full' ? 100 : typeof T === 'number' ? T : null, cap: T == null && cap && gs.p[id].sh >= .5 ? cap : null}; })
+    .filter(x => x && (x.tgt != null || x.cap != null)).sort((a,b) => b.sh - a.sh);
+}
+/* ---------- game plan screen ---------- */
+let gpFilter = 'ALL', GP_CUR = null;
+/* simmed box score: spread a group's stats by planned snap share */
+function gpShares(t, pos, fallback){ if(t.idx !== G.userTeam || !GP_CUR || !GP_CUR.p) return null; const ps = poolOf(t).filter(p => p.pos === pos && GP_CUR.p[p.id] && GP_CUR.p[p.id].sh >= .08); return ps.length ? ps.map(p => ({p, sh: GP_CUR.p[p.id].sh})) : null; }
+function gpScaleShare(vals, players){ if(!GP_CUR || !GP_CUR.p) return vals; const tot = vals.reduce((a,b)=>a+b,0), w = vals.map((v,i) => v * ((GP_CUR.p[players[i].id]||{}).sh || 1)), wt = w.reduce((a,b)=>a+b,0) || 1; return w.map(x => x / wt * tot); }
+function setGpFilter(v){ gpFilter = v; render(); }
+function gpSetTgt(id, v){ const pl = gpPlan(); if(v === 'auto') delete pl.tgt[id]; else pl.tgt[id] = v === 'full' ? 'full' : +v; save(); render(); }
+function gpSetCap(pos, v){ const pl = gpPlan(); if(v === 'none') delete pl.cap[pos]; else pl.cap[pos] = +v; save(); render(); }
+function gpSet(k, v){ gpPlan()[k] = v; save(); render(); }
+function gpRule(i, k, v){ const r = gpPlan().rules[i]; if(!r) return; r[k] = (k === 'n' || k === 'q') ? +v : k === 'on' ? !!v : v; save(); render(); }
+function gpReset(){ G.gp = gpDefault(); save(); render(); }
+function gamePlanHTML(){
+  const pl = gpPlan(), me = meT(), g = userGame(), opp = g ? G.teams[g.a === G.userTeam ? g.b : g.a] : null, gs = G.lastGameSnaps || G.gpLast;
+  const seg = (k, opts) => '<span class="pl-seg">'+opts.map(o => '<button class="'+(pl[k]===o[0]?'on':'')+'" onclick="gpSet(\''+k+'\',\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</span>';
+  const sel = (cur, opts, js, cls) => '<select class="pl-sel'+(cls?' '+cls:'')+'" onchange="'+js+'">'+opts.map(o => '<option value="'+o[0]+'"'+(String(cur)===String(o[0])?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>';
+  let top = '<div class="pl-top"><span class="pl-ttl disp">GAME PLAN</span><span class="sub">'+(opp ? (g.a===G.userTeam?'vs ':'@ ')+esc(opp.city+' '+opp.name) : 'Next game')+' · runs whenever you sim or auto-play</span><span style="margin-left:auto"></span><button class="btn tiny" onclick="openModal(\'prplan\')">Practice plan</button><button class="btn tiny" onclick="gpReset()">Reset</button><button class="btn tiny" onclick="closeModal()">Close</button></div>';
+  /* snap targets */
+  const offF = offFormOf(me), defF = defFormOf(me);
+  const starters = new Set(lineupFor(me, offF, offFormKeyOf(me)).concat(lineupFor(me, defF, defFormKeyOf(me))).filter(x => x.p).map(x => x.p.id));
+  let list = me.roster.filter(p => !SPEC[p.pos] && (gpFilter === 'ALL' || p.pos === gpFilter || p.spot === gpFilter));
+  list.sort((a,b) => POS_ORDER.indexOf(a.pos) - POS_ORDER.indexOf(b.pos) || (starters.has(b.id) - starters.has(a.id)) || b.rating - a.rating);
+  const tOpts = [['auto','Auto'],['full','Full']].concat([90,80,70,65,60,50,40,35,30,25,20,10].map(v => [v, v+'%']));
+  const rows = list.map(p => { const T = pl.tgt[p.id], cur = T == null ? 'auto' : T, last = gs && gs.p && gs.p[p.id] ? Math.round(gs.p[p.id].sh*100)+'%' : '-', out = p.injWeeks > 0;
+    const auto = T == null && pl.cap && pl.cap[p.pos] && starters.has(p.id) ? '<small class="sub"> cap '+pl.cap[p.pos]+'%</small>' : '';
+    return '<tr'+(out?' class="pl-out"':'')+'><td><a href="#" onclick="event.preventDefault();openModal(\'player\','+p.id+')">'+esc(p.name)+'</a>'+(typeof rookieTag==='function'?rookieTag(p):'')+' <small class="sub">'+p.spot+'</small></td><td class="num">'+p.rating+'</td><td>'+(starters.has(p.id)?'<span style="color:var(--gold);font-weight:800">Starter</span>':'<span class="sub">Backup</span>')+'</td><td class="num sub">'+last+'</td><td>'+(out ? '<span class="pl-inj">OUT</span>' : sel(cur, tOpts, 'gpSetTgt('+p.id+',this.value)', cur==='auto'?'':'w'))+'</td></tr>'; }).join('');
+  const posDD = posDDHTML(gpFilter, 'setGpFilter', (pos, sp) => { const l = me.roster.filter(p => p.pos===pos && (sp===pos || p.spot===sp)); return {txt: l.length+' players', n: l.length}; }, me.roster.length+' players');
+  const c1 = '<div class="pc-g flex"><div class="pc-h">Snap targets<span style="font:inherit">'+posDD+'</span></div><div class="pc-scroll"><table class="tbl pc-tbl pl-tbl"><tr><th>Player</th><th>OVR</th><th>Role</th><th>Last</th><th>Target</th></tr>'+rows+'</table></div>' +
+    '<div class="sub" style="font-size:10px;margin-top:3px">Starter over his target sits a play. Backup under his target comes in. Full never comes out.</div></div>';
+  /* caps + fatigue */
+  const capOpts = [['none','None'],[95,'95%'],[90,'90%'],[85,'85%'],[80,'80%'],[75,'75%'],[70,'70%'],[65,'65%'],[60,'60%'],[50,'50%']];
+  const c2 = '<div class="pc-g flex"><div class="pc-h">Position caps</div><div class="pc-scroll">'+GP_GROUPS.map(gk => '<div class="pk-kv"><span>'+gk+' starters</span>'+sel(pl.cap[gk] == null ? 'none' : pl.cap[gk], capOpts, 'gpSetCap(\''+gk+'\',this.value)', 'w')+'</div>').join('') +
+    '<div class="pk-kv"><span>Sub tired starters at</span><span class="pl-rng"><input type="range" min="50" max="100" step="5" value="'+pl.fatSub+'" onchange="gpSet(\'fatSub\',+this.value)"><b>'+(pl.fatSub>=100?'Off':pl.fatSub)+'</b></span></div>' +
+    '<div class="sub" style="font-size:9.5px;line-height:1.35;margin-top:4px">Players tire every snap and recover on the bench. Tired players lose up to 12% effective rating.<br>Backups with 12%+ snaps get extra form, and young ones bank game reps toward skill gains.<br>Fresh starters carry less injury risk into next week.</div></div></div>';
+  /* rules + approach */
+  const rl = pl.rules.map((r,i) => '<div class="gp-rule'+(r.on?'':' off')+'"><label><input type="checkbox"'+(r.on?' checked':'')+' onchange="gpRule('+i+',\'on\',this.checked)"></label>'+
+    sel(r.w, [['lead','Up'],['trail','Down']], 'gpRule('+i+',\'w\',this.value)')+sel(r.n, [3,7,8,10,14,17,21,24,28].map(v => [v, v+'+']), 'gpRule('+i+',\'n\',this.value)')+sel(r.q, [[2,'Q2+'],[3,'Q3+'],[4,'Q4']], 'gpRule('+i+',\'q\',this.value)')+
+    '<span class="sub">→</span>'+sel(r.act, Object.keys(GP_ACTS).map(k => [k, GP_ACTS[k]]), 'gpRule('+i+',\'act\',this.value)', 'w')+'</div>').join('');
+  const c3 = '<div class="pc-col"><div class="pc-g"><div class="pc-h">Situational rules</div>'+rl+'</div>' +
+    '<div class="pc-g" style="flex:1"><div class="pc-h">Approach <span class="sub" style="font:inherit;font-size:9.5px">when simming</span></div>' +
+    '<div class="pk-kv"><span>Run / pass</span>'+seg('lean', [['run','Run'],['bal','Balanced'],['pass','Pass']])+'</div>' +
+    '<div class="pk-kv"><span>4th down</span>'+seg('fourth', [['cons','Safe'],['normal','Normal'],['aggr','Aggressive']])+'</div>' +
+    '<div class="pk-kv"><span>Blitz</span>'+seg('blitz', [['less','Less'],['normal','Normal'],['more','More']])+'</div>' +
+    '<div class="sub" style="font-size:9.5px;margin-top:4px;line-height:1.35">Live play calls always override. Sim Week estimates snaps from this plan and the final score.</div></div></div>';
+  return top + '<div class="pl-body gp-body">'+c1+c2+c3+'</div>';
+}
 function lineupFor(t, form, formKey, skipIds){
-  const pool = poolOf(t).filter(p => !SPEC[p.pos] && !(skipIds && skipIds.has(p.id)));
   const used = new Set();
   let ov = (t.idx === G.userTeam && formKey && G.lineupOverride) ? G.lineupOverride[formKey] : null;
-  if(t.idx === G.userTeam && formKey && typeof GM !== 'undefined' && GM && !GM.over && GM.gameLineup && GM.gameLineup[formKey]) ov = Object.assign({}, ov||{}, GM.gameLineup[formKey]);
+  const inGame = typeof GM !== 'undefined' && GM && !GM.over;
+  const sitS = inGame && formKey && GM.sit && GM.sit[t.idx] ? GM.sit[t.idx][formKey] : null;
+  if(inGame && formKey && GM.gpOv && GM.gpOv[t.idx] && GM.gpOv[t.idx][formKey]) ov = Object.assign({}, ov||{}, GM.gpOv[t.idx][formKey]);
+  const manual = t.idx === G.userTeam && formKey && inGame && GM.gameLineup && GM.gameLineup[formKey] ? GM.gameLineup[formKey] : null;
+  if(manual) ov = Object.assign({}, ov||{}, manual);
+  const manIds = manual ? new Set(Object.values(manual)) : null;
+  const pool = poolOf(t).filter(p => !SPEC[p.pos] && !(skipIds && skipIds.has(p.id)) && !(sitS && sitS.has(p.id) && !(manIds && manIds.has(p.id))));
   const lineup = form.slots.map((spot, i) => {
     let chosen = null;
     if(ov && ov[i] != null){
@@ -4396,7 +4578,7 @@ function userGame(){
 /* ---------- player stats, stat-driven development, market value ---------- */
 const ST_STAT_KEYS = ['kr','kry','krtd','pr','pry','prtd','pu','puy','pin'];
 const ALL_STAT_KEYS = ['py','ptd','ry','rtd','cy','ctd','tk','sk','int','ff','fgm','pen','peny','cmp','att','pint','car','rec','tgt','fga','xpm','xpa','drp','dtd'].concat(ST_STAT_KEYS);
-function blankStats(){ return {dtd:0,drp:0,cmp:0,att:0,pint:0,car:0,rec:0,tgt:0,fga:0,xpm:0,xpa:0,gp:0,py:0,ptd:0,ry:0,rtd:0,cy:0,ctd:0,tk:0,sk:0,int:0,ff:0,fgm:0,pen:0,peny:0,kr:0,kry:0,krtd:0,pr:0,pry:0,prtd:0,pu:0,puy:0,pin:0}; }
+function blankStats(){ return {snp:0,dtd:0,drp:0,cmp:0,att:0,pint:0,car:0,rec:0,tgt:0,fga:0,xpm:0,xpa:0,gp:0,py:0,ptd:0,ry:0,rtd:0,cy:0,ctd:0,tk:0,sk:0,int:0,ff:0,fgm:0,pen:0,peny:0,kr:0,kry:0,krtd:0,pr:0,pry:0,prtd:0,pu:0,puy:0,pin:0}; }
 function stOf(p){ if(!p.st) p.st = blankStats(); return p.st; }
 function statScore(p){
   const s = p.st; if(!s) return 0;
@@ -4545,19 +4727,20 @@ function recordGameStats(ai, bi, as, bs, liveBox){
     const olu = lineupFor(t, offFormOf(t), offFormKeyOf(t));
     const dlu = lineupFor(t, defFormOf(t), defFormKeyOf(t));
     const at = spot => olu.filter(x=>x.spot===spot && x.p).map(x=>x.p);
-    const datPos = pos => dlu.filter(x=>x.p && x.p.pos===pos).map(x=>x.p);
+    const datPos = pos => { const g = gpShares(t, pos); return g ? g.map(x => x.p) : dlu.filter(x=>x.p && x.p.pos===pos).map(x=>x.p); };
     const pf = (pts+10)/34;
     const passYd = Math.max(60, Math.round((165 + R(0,110)) * pf * .78 * (1 + (offPass(t)-defPass(o))/70)));
     const rushYd = Math.max(30, Math.round((92 + R(0,75)) * pf * .62 * (1 + (offRush(t)-defRush(o))/70)));
     let tds = Math.floor(pts/7), fgs = clamp(Math.round((pts - tds*7)/3), 0, 6);
     let ptd = 0, rtd = 0;
     for(let i=0;i<tds;i++){ if(Math.random() < passYd/(passYd+rushYd*1.4)) ptd++; else rtd++; }
-    const qb = at('QB')[0], rbs = at('RB'), recvs = at('WR').concat(at('TE'));
+    const gsRB = gpShares(t, 'RB'), gsWR = gpShares(t, 'WR'), gsTE = gpShares(t, 'TE');
+    const qb = at('QB')[0], rbs = gsRB ? gsRB.sort((a,b) => b.sh - a.sh).map(x => x.p) : at('RB'), recvs = (gsWR ? gsWR.map(x => x.p) : at('WR')).concat(gsTE ? gsTE.map(x => x.p) : at('TE'));
     const att = Math.max(12, Math.round(passYd / R(6.2,7.8))), cmp = Math.min(att, Math.round(att*R(.57,.71)));
     if(qb){ qbOf[ti] = qb; const s=stOf(qb); s.gp++; s.py+=passYd; s.ptd+=ptd; s.att=(s.att||0)+att; s.cmp=(s.cmp||0)+cmp; const hot = passYd>=290||ptd>=4; trackMe(qb, {py:passYd, ptd:ptd, att, cmp}); if(bumpDev(qb, hot)) risers.push(qb); }
     // rushing: RB1 heavy, sprinkle to RB2/QB
     const rushers = rbs.length ? rbs.slice(0,2) : (qb ? [qb] : []);
-    let cuts = rushers.length===2 ? [.64,.36] : [1];
+    let cuts = gsRB ? (() => { const sh = rushers.map(p => Math.pow((gsRB.find(x => x.p === p)||{sh:.3}).sh, 1.3)), tt = sh.reduce((a,b)=>a+b,0); return sh.map(x => x/tt); })() : rushers.length===2 ? [.64,.36] : [1];
     if(qb && rbs.length){ const mob = pmSkill(qb, /Mobility/), qs = clamp((mob-55)/220 + gauss()*.03, .01, .22); cuts = cuts.map(c => c*(1-qs)); rushers.push(qb); cuts.push(qs); }
     if(rushers.length){
       const tdLeft = cuts.map(() => 0); for(let k=0;k<rtd;k++){ let r = Math.random(), i = 0; while(i < cuts.length-1 && r > cuts[i]){ r -= cuts[i]; i++; } tdLeft[i]++; }
@@ -4571,7 +4754,7 @@ function recordGameStats(ai, bi, as, bs, liveBox){
       });
     }
     // receiving splits pass yards
-    const recYds = shareOut(passYd, recvs, .5);
+    const recYds = t.idx === G.userTeam && GP_CUR ? gpScaleShare(shareOut(passYd, recvs, .5), recvs) : shareOut(passYd, recvs, .5);
     const tdOwners = []; for(let k=0;k<ptd;k++){ const w = recYds.map(y=>Math.max(1,y)); let x = Math.random()*w.reduce((a,b)=>a+b,0); for(let j=0;j<w.length;j++){ x -= w[j]; if(x<=0){ tdOwners.push(j); break; } } }
     recvs.forEach((p,i) => {
       const yd = Math.round(recYds[i]); const s=stOf(p); s.gp++;
@@ -4585,7 +4768,7 @@ function recordGameStats(ai, bi, as, bs, liveBox){
     const lbs = datPos('LB'), dls = datPos('DL'), cbs = datPos('CB'), ss = datPos('S');
     const tackles = RI(34,52);
     [[lbs,.42],[ss,.22],[cbs,.18],[dls,.18]].forEach(([grp,cut]) => {
-      shareOut(tackles*cut, grp, .4).forEach((v,i) => {
+      (t.idx === G.userTeam && GP_CUR ? gpScaleShare(shareOut(tackles*cut, grp, .4), grp) : shareOut(tackles*cut, grp, .4)).forEach((v,i) => {
         const p = grp[i], s = stOf(p); s.gp++;
         const tk = Math.round(v); s.tk += tk;
         const hot = tk>=11; trackMe(p, {tk:tk});
@@ -4648,6 +4831,7 @@ function ownerGameDelta(res, won){
   return d;
 }
 function finishWeek(userRes, liveBox){
+  const gpS = G.lastGameSnaps; G.lastGameSnaps = null; if(gpS) G.gpLast = gpS; GP_CUR = gpS;
   try { pmCampWeekly(); } catch(e){ console.error(e); }
   if(G.mode === 'coachgm' && G.phase === 'hub') try { prWeekEnd(meT()); } catch(e){ console.error('prWeekEnd', e); }
   revertTempLineups();
@@ -4658,7 +4842,7 @@ function finishWeek(userRes, liveBox){
     const userPr = t.idx === G.userTeam && G.mode === 'coachgm';
     t.roster.forEach(p => {
       const f = p.form==null ? 100 : p.form;
-      if(userPr){ p.form = clamp(f - 6 + ((!ids || ids.has(p.id) || SPEC[p.pos]) && !(p.injWeeks > 0) ? 1 : 0), 0, 100); } // rust unless practicing; game reps +1
+      if(userPr){ p.form = clamp(f - 6 + gpRepBonus(p, ids, gpS), 0, 100); } // rust unless practicing; game reps +1
       else if(p.injWeeks > 0) p.form = f > 60 ? Math.max(60, f - 5) : f;                       // out hurt: rust builds
       else if(!ids || ids.has(p.id) || SPEC[p.pos]) p.form = clamp(f + RI(1,3), 0, 100); // played: sharper (balanced practice behind the scenes)
       else p.form = f > 75 ? Math.max(75, f - 2) : clamp(f + 1, 0, 75);                 // no snaps: slow fade
@@ -4742,6 +4926,7 @@ function finishWeek(userRes, liveBox){
   G.lastInjury = null;
   const myWkGame = G.schedule && G.schedule[G.week-1] && G.schedule[G.week-1].find(x => x.a===G.userTeam || x.b===G.userTeam);
   const myFx = wxFx(myWkGame && myWkGame.wx);
+  try { gpWeekFx(gpS); } catch(e){ console.error('gp fx', e); }
   if(myFx.fatigue) me.roster.forEach(p => { if(p.dressed !== false && p.injWeeks === 0) p.fatigue = clamp((p.fatigue||0) + Math.round(myFx.fatigue*prCondMult(p)), 0, 100); });
   const dhAll = me.roster.filter(p => p.injWeeks === 0 && p.dressed !== false && !SPEC[p.pos]), avgFat = dhAll.length ? dhAll.reduce((a,p) => a + (p.fatigue||0), 0) / dhAll.length : 0;
   if(Math.random() < .22*myFx.inj*(1 + Math.max(0, avgFat - 40) / 100)){
@@ -4756,7 +4941,7 @@ function finishWeek(userRes, liveBox){
         }
       }
       pool = pool.concat(...pool.filter(x => (x.injProne||1) > 1).map(x => Array((x.injProne||1)-1).fill(x)));
-      { const W = pool.map(x => (x.fatigue||0) > 70 ? 1.6 : (x.fatigue||0) >= 40 ? 1.25 : 1), tot = W.reduce((a,b) => a+b, 0); let r = Math.random() * tot, k = 0; while(k < W.length - 1 && (r -= W[k]) > 0) k++; pool = [pool[k]]; }
+      { const W = pool.map(x => ((x.fatigue||0) > 70 ? 1.6 : (x.fatigue||0) >= 40 ? 1.25 : 1) * gpInjW(x, gpS)), tot = W.reduce((a,b) => a+b, 0); let r = Math.random() * tot, k = 0; while(k < W.length - 1 && (r -= W[k]) > 0) k++; pool = [pool[k]]; }
       let p = pick(pool);
       if(p.ironMan && Math.random() < .25){ const alt = pool.filter(x => !x.ironMan); if(alt.length) p = pick(alt); }
       p.injWeeks = rollInjuryWeeks(1,4);
@@ -4766,7 +4951,7 @@ function finishWeek(userRes, liveBox){
       if(Math.random() < .25*sncSetbackMult() && p.rating > 55){ p.rating--; logEv(p, 'inj', 'Injury setback — never quite the same', -1); }
     }
   }
-  if(G.lastGameReport) G.lastGameReport.injury = G.lastInjury;
+  if(G.lastGameReport){ G.lastGameReport.injury = G.lastInjury; try { G.lastGameReport.snaps = gpSnapReport(gpS); } catch(e){} }
   try { gmTradeTick(); } catch(e){ console.error('gm trades', e); }
   try { ensureFADepth(); proScoutGemWeek(); holdoutWeek(); } catch(e){ console.error('fa depth', e); }
   G.week++;
@@ -6146,9 +6331,11 @@ function aiOffCall(){
   if(GM.clock <= 8 && (GM.q === 2 || (GM.q === 4 && diff < 0 && diff >= -8)) && toGoal >= 35 && toGoal <= 60) return 'hm';
   if(GM.down >= 3 && GM.dist >= 7) return pick(['mp','mp','mp','sp','sc','ms','ms','dp','fv','dr']);
   if(GM.dist <= 2) return pick(['ir','ir','or','pa','pw','ro']);
+  { const gm = gpOffMode(t.idx); if(gm === 'run' && Math.random() < .8) return pick(['ir','ir','or','pw','dr']); if(gm === 'pass' && Math.random() < .8) return pick(['sp','mp','mp','ms','sc','dp','fv']); }
   if(late && trailing) return pick(['mp','sp','dp','pa','sc','ms','fv']);
   if(late && !trailing) return pick(['ir','ir','or','sp','pw']);
-  return Math.random() < runBias ? pick(['ir','or','pw','dr','js','ro']) : pick(['sp','sp','sp','mp','mp','mp','ms','ms','sc','sc','pa','pa','dp','fv']);
+  const lean = gpFor(t.idx).lean;
+  return Math.random() < clamp(runBias + (lean === 'run' ? .14 : lean === 'pass' ? -.14 : 0), .15, .85) ? pick(['ir','or','pw','dr','js','ro']) : pick(['sp','sp','sp','mp','mp','mp','ms','ms','sc','sc','pa','pa','dp','fv']);
 }
 /* ================= DEFENSE LOOKS: alignment by call, zone/man/rush after the snap, pre-snap reads ================= */
 // defender order everywhere: DL0-3, LB0-2, CB top, CB bottom, S top, S bottom
@@ -6224,6 +6411,13 @@ function readSummary(show, x0){
 }
 
 function aiDefCall(){
+  const dpl = gpFor(defIdx()), BL = ['bl','c0','zb'];
+  if(dpl.blitz === 'more' && GM.down >= 2 && GM.dist >= 5 && Math.random() < .4) return pick(BL);
+  let c = aiDefCallBase();
+  if(dpl.blitz === 'less' && BL.includes(c) && Math.random() < .65) c = pick(['c2','c3','ba','ni']);
+  return c;
+}
+function aiDefCallBase(){
   const total = GM.runTend + GM.passTend;
   const userRunPct = total > 4 ? GM.runTend/total : .5;
   if(GM.q >= 4 && GM.clock < 150 && (GM.poss===GM.home ? GM.hs-GM.as : GM.as-GM.hs) < -4) return pick(['pr','pr','dm','c2']);
@@ -6243,12 +6437,15 @@ function aiFourthDown(){
     if(GM.dist <= 5 || fgDist > 60) return 'go';
     return fgDist <= 55 ? 'fg' : 'go';
   }
+  const f4 = gpFor(GM.poss).fourth;
+  if(f4 === 'aggr' && ((GM.dist <= 2 && GM.spot >= 50) || (GM.dist <= 1 && GM.spot >= 40))) return 'go';
   if(fgDist <= (k>=82 ? 55 : 50)) return 'fg';
-  if(GM.dist <= 1 && GM.spot > 55 && Math.random()<.5) return 'go';
+  if(f4 !== 'cons' && GM.dist <= 1 && GM.spot > 55 && Math.random()<.5) return 'go';
   return 'punt';
 }
 
 function resolvePlay(oc, dc){
+  try { gpPrePlay(); } catch(e){ console.error('gp pre', e); }
   const pre = rollPresnapPenalty(oc, dc);
   if(pre) return { oc, dc, type:'pen', yards:0, pen:pre };
   const res = resolvePlayCore(oc, dc);
@@ -6484,6 +6681,7 @@ function attributePlay(res, offIdx, dIdx, isTD){
   }
 }
 function applyPlay(res){
+  try { gpPostPlay(); } catch(e){ console.error('gp post', e); }
   if(GM && GM.ot && res && res.type !== 'pen') otTrack();
   if(res.pen){
     const done = applyPenalty(res);
@@ -6685,6 +6883,7 @@ function otShouldEnd(){ if(!GM || !GM.ot) return false; if(GM.hs === GM.as) retu
   const lead = GM.hs > GM.as ? GM.home : GM.away; if(lead === O.b) return true; return O.bDone; }
 function finishGame(){
   if(GM.over) return;
+  try { gpFinish(); } catch(e){ console.error('gp finish', e); }
   GM.over = true;
   logQ('FINAL — ' + tName(GM.home) + ' ' + GM.hs + ', ' + tName(GM.away) + ' ' + GM.as + '.');
   updateGameUI();
@@ -9594,6 +9793,7 @@ function postgameHTML(){
   if(inj.length) inj.forEach(x => { const f = findPlayer(x.id), p = f ? f.p : null, wk = p ? p.injWeeks : (x.weeks||x.injWeeks||0);
     c3 += '<div class="pg-pl" style="--c:'+(POS_COL[p?p.pos:SPOT_GROUP[x.pos]||x.pos]||'#9AA5B1')+'"'+(p?' onclick="openModal(\'player\','+p.id+')"':'')+'><span class="pos">'+esc(p?PL(p):x.pos)+'</span><b>'+esc(x.name)+'</b><span class="tag '+(wk>1?'dn':'')+'" style="'+(wk<=1?'color:var(--gold)':'')+'">'+(wk>0?wk+' wk'+(wk>1?'s':''):'Day-to-day')+'</span></div>'; });
   else c3 += '<p class="sub" style="font-size:11px;margin-bottom:2px">Came out healthy.</p>';
+  if(r.snaps && r.snaps.length){ c3 += '<div class="pg-h" style="margin-top:4px">Snaps vs plan<em><a href="#" style="color:inherit" onclick="event.preventDefault();openModal(\'gameplan\')">edit</a></em></div><div class="pg-snp">'+r.snaps.slice(0,6).map(x => { const T = x.tgt != null ? x.tgt : x.cap, off = Math.abs(x.sh - T) > 8; return '<span><b>'+esc(x.name.split(' ').pop())+'</b> '+x.spot+' <i style="color:'+(off?'#F2A24A':'#7fe0a1')+'">'+x.sh+'%</i><small>/'+(x.tgt===100?'full':T+'%')+'</small></span>'; }).join('')+'</div>'; }
   const prog = (r.progressions||[]).concat(r.devs||[]);
   c3 += '<div class="pg-h" style="margin-top:4px">Progression</div>';
   if(prog.length) prog.slice(0,3).forEach(x => { const f = findPlayer(x.id), p = f ? f.p : null;
@@ -11365,6 +11565,7 @@ function rosterPopupHTML(){ return teamDetailHTML(G.userTeam); }
 function modalHTML(){
   if(!modalView) return '';
   const closeLabel = modalBack ? '← Back' : '✕ Close';
+  if(modalView === 'gameplan') return '<div class="modal-wrap pk-wrap" onclick="if(event.target===this)closeModal()"><div class="pcard plcard">'+gamePlanHTML()+'</div></div>';
   if(modalView === 'prplan') return '<div class="modal-wrap pk-wrap" onclick="if(event.target===this)closeModal()"><div class="pcard plcard">'+prPlanHTML()+'</div></div>';
   if(modalView === 'player') return '<div class="modal-wrap pk-wrap" onclick="if(event.target===this)closeModal()"><div class="pcard">'+profileHTML(modalArg, closeLabel)+'</div></div>';
   return '<div class="modal-wrap" onclick="if(event.target===this)closeModal()">' +
@@ -11840,7 +12041,7 @@ function drawRoom(t){
       b+='<div class="of-wk">'+DAYS.map((d,i)=>'<div class="'+(i<ws.today?'past':'')+(i===ws.today&&i!==ws.gd?' today':'')+(i===ws.gd?' game':'')+'"><small>'+d+'</small><b>'+(i===ws.gd?'GAME':i<ws.today?'✓':'')+'</b></div>').join('')+'</div><div class="of-acts">';
       b+=prHudBtns();
       if(ws.canPractice) b+='<button onclick="enterPracticeScene()">🏃 Practice</button><button onclick="simToNextDay()">Sim Day →</button>';
-      if(g) b+='<button class="pri" onclick="playWeek()">▶ Coach Game</button><button onclick="simWeek()">Sim Week</button>';
+      if(g) b+='<button class="pri" onclick="playWeek()">▶ Coach Game</button><button onclick="simWeek()">Sim Week</button>'+(G.mode==='coachgm'&&!isStaffJob()?'<button onclick="openModal(\'gameplan\')">Game Plan</button>':'');
       b+='</div>';
     } else if(phase==='preseason' && G.preOpps && G.preOpps[G.preWeek-1]!=null){
       const po=G.teams[G.preOpps[G.preWeek-1]], home=G.preWeek!==2;
@@ -17327,6 +17528,79 @@ function standingsHTML(){
   });
   return s + '</div>';
 }
+/* ---------- roster: attributes + stats views ---------- */
+let rvStatMode = 'season', rvSort = {k:'ovr', d:-1};
+function rvSortBy(k){ rvSort = rvSort.k === k ? {k, d:-rvSort.d} : {k, d:-1}; render(); }
+function rvGroups(t){
+  const list = t.roster.filter(p => rFilter==='ALL' || p.pos === rFilter || p.spot === rFilter);
+  return POS_ORDER.map(pos => ({pos, ps: list.filter(p => p.pos === pos)})).filter(g => g.ps.length);
+}
+function rvTh(k, lbl, tip){ const on = rvSort.k === k; return '<th class="sorth'+(on?' on':'')+'" onclick="rvSortBy(\''+k+'\')"'+(tip?' title="'+tip+'"':'')+'>'+lbl+(on?(rvSort.d>0?' ▲':' ▼'):'')+'</th>'; }
+function rvName(p){ return '<td style="text-align:left"><a href="#" class="pname" style="color:var(--chalk);font-weight:600" onclick="event.preventDefault();openModal(\'player\','+p.id+')">'+esc(p.name)+'</a>'+(typeof rookieTag==='function'?rookieTag(p):'')+(p.injWeeks>0?' <span class="tag dn">INJ</span>':'')+' <span class="sub">'+p.spot+'</span></td>'; }
+function rvSortList(ps, val){ return ps.slice().sort((a,b) => { const x = val(a, rvSort.k), y = val(b, rvSort.k); if(typeof x === 'string') return x.localeCompare(y) * rvSort.d; return ((x - y) || (b.rating - a.rating)) * rvSort.d; }); }
+function rvAttrHTML(t){
+  const gs = rvGroups(t); if(!gs.length) return '<p class="sub" style="padding:14px">No players at this position.</p>';
+  let s = '';
+  gs.forEach(g => {
+    const names = SKILLS[g.pos] || SKILLS.WR;
+    const val = (p, k) => k === 'ovr' ? p.rating : k === 'age' ? p.age : k === 'name' ? p.name.split(' ').pop() : k === 'pot' ? potOf(p) : /^s\d$/.test(k) ? (ensureSkills(p), skillVal(p, +k[1])) : p.rating;
+    s += '<table class="tbl lt-tbl rv-tbl"><tr class="rv-gh"><th colspan="'+(5+names.length)+'" style="text-align:left;color:'+(POS_COL[g.pos]||'var(--gold)')+'">'+g.pos+' <span class="sub">'+g.ps.length+'</span></th></tr><tr>'+rvTh('name','Player')+rvTh('age','Age')+rvTh('ovr','OVR')+rvTh('pot','Pot')+names.map((n,i) => rvTh('s'+i, n.length > 9 ? n.slice(0,8)+'.' : n, n)).join('')+'<th></th></tr>';
+    rvSortList(g.ps, val).forEach(p => {
+      ensureSkills(p);
+      const v = names.map((n,i) => skillVal(p, i)), hi = Math.max(...v), lo = Math.min(...v);
+      s += '<tr>'+rvName(p)+'<td>'+p.age+'</td><td><b style="color:var(--gold)">'+p.rating+'</b></td><td class="sub">'+potOf(p)+'</td>'+v.map(x => '<td style="'+(x===hi?'color:#7fe0a1;font-weight:800':x===lo?'color:#ff8a8a':'')+'">'+x+'</td>').join('')+'<td></td></tr>';
+    });
+    s += '</table>';
+  });
+  return s;
+}
+const RV_STATS = {
+  QB:[['gp','GP'],['cmp','Cmp'],['att','Att'],['pct','Pct'],['py','Yds'],['ptd','TD'],['pint','INT'],['ry','Rush']],
+  RB:[['gp','GP'],['car','Car'],['ry','Yds'],['ypc','YPC'],['rtd','TD'],['rec','Rec'],['cy','RecYds'],['ctd','RecTD']],
+  WR:[['gp','GP'],['tgt','Tgt'],['rec','Rec'],['cy','Yds'],['ypr','Y/R'],['ctd','TD'],['drp','Drp']],
+  TE:[['gp','GP'],['tgt','Tgt'],['rec','Rec'],['cy','Yds'],['ypr','Y/R'],['ctd','TD'],['drp','Drp']],
+  OL:[['gp','GP'],['pen','Pen'],['peny','PenYds']],
+  DL:[['gp','GP'],['tk','Tkl'],['sk','Sk'],['int','INT'],['ff','FF'],['dtd','TD']],
+  LB:[['gp','GP'],['tk','Tkl'],['sk','Sk'],['int','INT'],['ff','FF'],['dtd','TD']],
+  CB:[['gp','GP'],['tk','Tkl'],['int','INT'],['ff','FF'],['sk','Sk'],['dtd','TD']],
+  S:[['gp','GP'],['tk','Tkl'],['int','INT'],['ff','FF'],['sk','Sk'],['dtd','TD']],
+  K:[['gp','GP'],['fgm','FGM'],['fga','FGA'],['fgp','FG%'],['xpm','XPM'],['xpa','XPA']],
+  P:[['gp','GP'],['pu','Punts'],['puy','Yds'],['pavg','Avg'],['pin','In20']],
+  LS:[['gp','GP']]
+};
+function rvStatLine(p){
+  const b = blankStats(), add = o => { if(o) Object.keys(o).forEach(k => { if(typeof o[k] === 'number') b[k] = (b[k]||0) + o[k]; }); };
+  if(rvStatMode === 'career'){ add(p.cst); add(p.st); return {s:b, lbl:'Career'}; }
+  if(p.st && (p.st.gp || p.st.snp)){ add(p.st); return {s:b, lbl:G.year}; }
+  const last = (p.seasonLog||[]).slice(-1)[0]; if(last){ add(last.st); return {s:b, lbl:last.year}; }
+  return {s:b, lbl:G.year};
+}
+function rvStatVal(s, k){
+  const d = (a, c, n) => c ? Math.round(a / c * (n||10)) / (n||10) : 0;
+  if(k === 'pct') return s.att ? Math.round(s.cmp / s.att * 1000) / 10 : 0;
+  if(k === 'ypc') return d(s.ry, s.car); if(k === 'ypr') return d(s.cy, s.rec);
+  if(k === 'fgp') return s.fga ? Math.round(s.fgm / s.fga * 100) : 0; if(k === 'pavg') return d(s.puy, s.pu);
+  return s[k] || 0;
+}
+function rvStatsHTML(t){
+  const gs = rvGroups(t); if(!gs.length) return '<p class="sub" style="padding:14px">No players at this position.</p>';
+  let s = '';
+  gs.forEach(g => {
+    const cols = (RV_STATS[g.pos] || [['gp','GP']]).slice(), lines = new Map(g.ps.map(p => [p.id, rvStatLine(p)]));
+    if(!['QB','OL','K','P','LS'].includes(g.pos)) cols.push(['snp','Snaps']);
+    const ret = g.ps.some(p => { const x = lines.get(p.id).s; return x.kr || x.pr; });
+    if(ret) cols.push(['kry','KR Yds'],['pry','PR Yds']);
+    if(['QB','OL'].includes(g.pos)) cols.push(['snp','Snaps']);
+    const val = (p, k) => k === 'ovr' ? p.rating : k === 'age' ? p.age : k === 'name' ? p.name.split(' ').pop() : rvStatVal(lines.get(p.id).s, k);
+    s += '<table class="tbl lt-tbl rv-tbl"><tr class="rv-gh"><th colspan="'+(4+cols.length)+'" style="text-align:left;color:'+(POS_COL[g.pos]||'var(--gold)')+'">'+g.pos+' <span class="sub">'+(rvStatMode==='career'?'career totals':'season')+'</span></th></tr><tr>'+rvTh('name','Player')+rvTh('age','Age')+rvTh('ovr','OVR')+cols.map(c => rvTh(c[0], c[1])).join('')+'<th class="sub">Yr</th></tr>';
+    rvSortList(g.ps, val).forEach(p => {
+      const L = lines.get(p.id);
+      s += '<tr>'+rvName(p)+'<td>'+p.age+'</td><td><b style="color:var(--gold)">'+p.rating+'</b></td>'+cols.map(c => { const v = rvStatVal(L.s, c[0]); return '<td'+(v?'':' class="sub"')+'>'+(typeof v === 'number' && v >= 1000 ? v.toLocaleString() : v)+'</td>'; }).join('')+'<td class="sub">'+L.lbl+'</td></tr>';
+    });
+    s += '</table>';
+  });
+  return s;
+}
 let rosterTab = 'roster';
 function setRosterTab(t){ rosterTab = t; render(); }
 function progressionRowHTML(p){
@@ -17466,8 +17740,12 @@ function rosterHTML(){
     ts.forEach(t => teamOpts += '<button class="dd-opt'+(t.idx===me.idx?' on':'')+'" style="--c:'+t.c2+'" onclick="ddPick(this);setRosterTeam('+t.idx+')">'+teamLogo(t,22)+'<span class="dd-txt"><b>'+esc(t.city+' '+t.name)+'</b>'+(t.idx===G.userTeam?' <span class="sub">(you)</span>':'')+' <span class="sub">'+t.w+'-'+t.l+'</span></span></button>');
   }); });
   const teamSel = '<div class="dd dd-right"><button class="dd-btn" style="--c:'+me.c2+'" onclick="ddToggle(this)">'+teamLogo(me,20)+'<span class="dd-txt"><b>'+esc(me.abbr||me.city)+'</b></span><span class="dd-car">▾</span></button><div class="dd-pop">'+teamOpts+'</div></div>';
-  const tabs = '<div class="lt-tabs"><button class="fbtn'+(rosterTab==='roster'?' on':'')+'" onclick="setRosterTab(\'roster\')">Roster</button><button class="fbtn'+(rosterTab==='prog'?' on':'')+'" onclick="setRosterTab(\'prog\')">Progression</button></div>';
+  const tabs = '<div class="lt-tabs">'+[['roster','Roster'],['attr','Attributes'],['stats','Stats'],['prog','Progression']].map(x => '<button class="fbtn'+(rosterTab===x[0]?' on':'')+'" onclick="setRosterTab(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div>';
   if(rosterTab === 'prog') return '<div class="lt-bar">'+tabs+'<div class="lt-info"></div><div class="lt-filt">'+teamSel+'</div></div>' + progressionTabHTML();
+  if(rosterTab === 'attr' || rosterTab === 'stats'){
+    const seg = rosterTab === 'stats' ? '<span class="pl-seg">'+[['season','Season'],['career','Career']].map(x => '<button class="'+(rvStatMode===x[0]?'on':'')+'" onclick="rvStatMode=\''+x[0]+'\';render()">'+x[1]+'</button>').join('')+'</span>' : '<span class="sub" style="font-size:10.5px">Green best skill · red weakest</span>';
+    return '<div class="fit-page"><div class="lt-bar">'+tabs+'<div class="lt-info">'+seg+'</div><div class="lt-filt">'+posSel+teamSel+'</div></div><div class="lt-card"><div class="fit-box" style="--fit-off:178px">' + (rosterTab === 'attr' ? rvAttrHTML(me) : rvStatsHTML(me)) + '</div></div></div>';
+  }
   const dc = dressedCount(me), limit = rosterLimit();
   let info = (!mine ? '<span class="fz-pill">'+teamLogo(me,14)+' '+me.w+'-'+me.l+(me.t?'-'+me.t:'')+' · <b>'+teamOverall(me)+'</b> OVR</span>' : '') +
     '<span class="fz-pill">Roster <b style="color:'+(activeCount(me)>limit?'var(--red)':'var(--chalk)')+'">'+activeCount(me)+'</b>/'+limit +
@@ -18411,7 +18689,7 @@ function prPlanHTML(){
   const opp = g ? G.teams[g.a === G.userTeam ? g.b : g.a] : null;
   const seg = (k, opts) => '<span class="pl-seg">'+opts.map(o => '<button class="'+(pl[k]===o[0]?'on':'')+'" onclick="plSet(\''+k+'\','+(typeof o[0]==='string'?'\''+o[0]+'\'':o[0])+')">'+o[1]+'</button>').join('')+'</span>';
   let top = '<div class="pl-top"><span class="pl-ttl disp">PRACTICE PLAN</span><span class="sub">'+(G.phase==='hub'?'Week '+G.week:'Next week')+(opp?' · '+(g.a===G.userTeam?'vs ':'@ ')+esc(opp.city)+' '+PL_DN[gd]:'')+'</span>' +
-    '<span class="sub" style="margin-left:auto">Presets</span>'+Object.keys(PL_PRESETS).map(k => '<button class="btn tiny'+(pl.preset===k?' gold':'')+'" onclick="plApplyPreset(\''+k+'\')">'+PL_PRESETS[k].n+'</button>').join('')+'<button class="btn tiny" onclick="closeModal()">Close</button></div>';
+    '<button class="btn tiny" onclick="openModal(\'gameplan\')">Game plan</button><span class="sub" style="margin-left:auto">Presets</span>'+Object.keys(PL_PRESETS).map(k => '<button class="btn tiny'+(pl.preset===k?' gold':'')+'" onclick="plApplyPreset(\''+k+'\')">'+PL_PRESETS[k].n+'</button>').join('')+'<button class="btn tiny" onclick="closeModal()">Close</button></div>';
   let days = '<div class="pc-g pl-days"><span class="pc-h" style="margin:0">Week</span>'+PL_DN.map((d,i) => {
     if(i === gd) return '<div class="pl-day gm"><small>'+d+'</small><b>GAME</b></div>';
     if(i > gd) return '<div class="pl-day na"><small>'+d+'</small><b>-</b></div>';
@@ -19639,7 +19917,7 @@ function simWeekCore(){
   const g = userGame();
   prRunRemaining();
   pgSnap();
-  finishWeek(quickSim(g.a, g.b, g, weekDate(G.year, G.week)));
+  { const qr = quickSim(g.a, g.b, g, weekDate(G.year, G.week)); try { gpQuickSnaps(qr); } catch(e){ console.error('gp quick', e); } finishWeek(qr); }
   if(G.phase !== 'playoffs') G.phase = 'hub';
   save();
   if(G.mode !== 'owner') openPostgame();
