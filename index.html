@@ -1055,6 +1055,7 @@ table.tbl.lt-tbl td,table.tbl.lt-tbl th{padding:3px 4px}
 .fc2-cols{grid-template-columns:1.45fr 1fr .85fr}
 .pc-ent{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:4px}.pc-ent div{border:1px solid var(--line);border-radius:6px;padding:3px 6px;font-size:10.5px;line-height:1.25}.pc-ent span{display:block;font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:var(--gold)}
 .pg-snp{display:flex;flex-wrap:wrap;gap:3px 8px;font-size:10.5px}.pg-snp i{font-style:normal;font-weight:800}.pg-snp small{color:var(--muted,#999)}
+.md-card .fit-box{padding:8px}.md-paper{background:#f3ecd9;color:#1d1a14;border-radius:8px;padding:10px 14px;font-family:Georgia,serif}.md-mast{display:flex;align-items:baseline;gap:10px;border-bottom:3px double #1d1a14;padding-bottom:4px;margin-bottom:8px}.md-mast span{font:900 22px Georgia,serif;letter-spacing:.06em}.md-mast small{color:#5b5444}.md-nav{margin-left:auto;display:flex;gap:4px}.md-cols{display:grid;grid-template-columns:1fr 220px;gap:14px}.md-head{font:900 26px/1.05 Georgia,serif;margin-bottom:4px}.md-sub{font-style:italic;margin:0 0 8px;color:#3b3527}.md-item{border-top:1px solid #c9bd9f;padding:5px 0;font-size:13px}.md-item b{text-transform:uppercase;font-size:10.5px;letter-spacing:.08em;color:#8a2a1a;margin-right:4px}.md-item a{color:#8a2a1a}.md-pr{border-left:1px solid #c9bd9f;padding-left:10px}.md-prh{font:800 11px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}.md-pri{font-size:12.5px;padding:2px 0;display:flex;gap:6px}.md-pri span{width:18px;font-weight:800}.md-pri small{margin-left:auto;color:#5b5444}.md-pri.me{background:#e6d9b3;font-weight:700}.md-style{display:flex;align-items:center;gap:8px;margin-bottom:8px}.md-ev{border:1px solid #c0392b;border-radius:8px;padding:6px 8px;margin-bottom:8px;font-size:12px}.md-ev div{display:flex;gap:4px;margin-top:4px}.md-feed{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.md-post{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12px}.md-post.team{border-color:var(--gold)}.md-post.rival{border-color:#c0392b}.md-hl{display:grid;grid-template-columns:1fr 1fr;gap:12px}.md-hl td{text-align:center}.md-fans{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.md-big{font:900 30px var(--disp,Inter);color:var(--gold)}.md-me{color:var(--gold)}.md-offer{border:1px solid var(--line);border-radius:8px;padding:5px 7px;margin-bottom:5px;font-size:12px}.md-offer div{display:flex;gap:4px;margin-top:3px}.hl-modal{width:min(96vw,1100px);max-width:none;padding:8px 10px;background:#0d1f16;border:1px solid var(--gold);border-radius:12px}.hl-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}.hl-field{position:relative;height:min(70vh,520px)}.hl-field svg#field{width:100%;height:100%}.hl-field .playbanner{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:2}
 .gp-body{grid-template-columns:1.45fr .8fr 1.15fr}.gp-rule{display:flex;align-items:center;gap:3px;padding:3px 0;border-bottom:1px solid var(--line)}.gp-rule.off{opacity:.5}.gp-rule .pl-sel{max-width:64px!important}.gp-rule .pl-sel.w{max-width:132px!important}
 .rv-tbl{margin-bottom:8px}.rv-tbl td,.rv-tbl th{text-align:center;white-space:nowrap}.rv-tbl tr.rv-gh th{border-bottom:1px solid var(--line);font-size:12px;letter-spacing:.06em;padding-top:4px}
 .fc2-mine{display:flex;gap:4px;overflow-x:auto;white-space:nowrap;margin:0 0 4px;padding-bottom:2px}.fc2-mine a{flex:none;font-size:10px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--chalk);text-decoration:none}.fc2-mine a b{color:var(--gold)}.fc2-mine a span{color:var(--muted,#aaa)}.fc2-mine a em{font-style:normal;color:var(--gold)}
@@ -2640,9 +2641,312 @@ function makePlayer(pos, rating, age, years, spot){
   if(G && G.entV1) p.ent = {y:G.year, how:'fa'};
   return p;
 }
+/* ================= MEDIA: attendance, followers, highlights, Ledger, feed, sponsors ================= */
+let mediaTab = 'ledger', mediaIssue = 0, HL_REPLAY = false;
+const SPONSOR_TIERS = [500, 1000, 2000, 4000, 8000];
+const ENDORSE_TIERS = [50, 200, 500, 1000, 3000];
+const BRANDS = ['Apex Sports Drink','Ironclad Trucks','Summit Wireless','Blaze Wings','Northstar Bank','Velocity Shoes','Crestline Insurance','Redline Energy','Harbor Freight Air','Gridline Apparel','Peak Protein','Lone Oak Motors'];
+function fmtFol(k){ k = k || 0; return k >= 1000 ? (k/1000).toFixed(k >= 10000 ? 0 : 1)+'M' : Math.round(k)+'K'; }
+function ensureMedia(){
+  if(!G) return null;
+  if(!G.media) G.media = { hl:[], top:null, ledger:[], feed:[], style:'hype', heat:0, heatWhy:'', hist:[], offers:[], deals:[], buzz:0, buzzWhy:[], event:null, pf:0, pfHist:[], seq:1 };
+  const M = G.media;
+  G.teams.forEach(t => { if(t.fol == null) t.fol = Math.round(180 + (t.market||3) * 110 + Math.random()*120); });
+  if(G.mode === 'player' && !M.pf){ const p = typeof mePlayer === 'function' ? mePlayer() : null; M.pf = p ? Math.round(4 + Math.max(0, p.rating - 60) * 1.5) : 5; }
+  return M;
+}
+function wpOf(t){ return (t.w + .5) / (t.w + t.l + 1); }
+/* ---------- attendance ---------- */
+function attCalc(hi, ai, slot, wx){
+  const H = G.teams[hi], A = G.teams[ai], s = stadiumOf(hi), cap = Math.round(s.cap * 1000);
+  const fan = hi === G.userTeam && G.mode !== 'player' ? (G.fanApproval == null ? 50 : G.fanApproval) : clamp(50 + (wpOf(H) - .5) * 60 + (H.fol||400) / 60, 20, 95);
+  let f = .70 + fan/100 * .18 + wpOf(H) * .08;
+  if(A && A.conf === H.conf && A.div === H.div) f += .03;
+  if(A && wpOf(A) > .6) f += .03;
+  if(slot === 'TNF' || slot === 'SNF' || slot === 'MNF') f += .04;
+  if(G.week >= 14 && wpOf(H) >= .5) f += .02;
+  if(wx && !wx.indoor && (wx.cond === 'Snow' || (wx.temp != null && wx.temp < 25))) f -= .04;
+  f = clamp(f + gauss() * .02, .5, 1); if(f > .985) f = 1;
+  return { n: Math.round(cap * f), cap, f: Math.round(f * 1000) / 1000 };
+}
+function attRecord(ti, a){ const t = G.teams[ti]; if(!t.att || t.att.y !== G.year) t.att = {y:G.year, g:0, tot:0, fill:0, sell:0}; t.att.g++; t.att.tot += a.n; t.att.fill += a.f; if(a.f >= 1) t.att.sell++; t.attLast = a.f; }
+function attGateMult(){ const t = meT(); return t.att && t.att.g ? clamp((t.att.fill / t.att.g) / .9, .7, 1.12) : 1; }
+function attLine(a){ return a ? a.n.toLocaleString()+' ('+Math.round(a.f*100)+'%'+(a.f >= 1 ? ', sellout' : '')+')' : ''; }
+/* ---------- highlights ---------- */
+const HL_KEYS = ['type','oc','dc','yards','airDepth','incKind','tgtKey','scramble','qbKeep','retYds','retTD','oob','noRet','t'];
+function hlSer(res){ const o = {}; HL_KEYS.forEach(k => { if(res[k] != null && typeof res[k] !== 'object') o[k] = res[k]; });
+  ['target','carrier','sackBy','pickBy','tackler','passer','cover'].forEach(k => { const v = res[k]; if(v && typeof v === 'object' && v.id != null) o[k] = {__p: v.id}; else if(v != null && typeof v !== 'object') o[k] = v; }); return o; }
+function hlDeser(o){ const r = {}; Object.keys(o).forEach(k => { const v = o[k]; if(v && typeof v === 'object' && v.__p != null){ const f = findPlayer(v.__p); r[k] = f ? f.p : null; } else r[k] = v; }); return r; }
+function hlScore(kind, yds, td, late, prime){ return yds + (td ? 25 : 0) + (kind === 'int' ? 22 : kind === 'fumble' ? 15 : 0) + (late ? 20 : 0) + (prime ? 5 : 0) + Math.random() * 8; }
+function hlTitle(kind, res, yds, td){
+  const ln = p => p ? p.name.split(' ').pop() : '';
+  if(kind === 'int') return 'Pick'+(td ? '-six' : '')+': '+ln(res.pickBy)+(res.retYds ? ' '+res.retYds+' yds' : '');
+  if(kind === 'fumble') return 'Strip sack'+(res.sackBy ? ': '+ln(res.sackBy) : '');
+  if(kind === 'pass') return (res.passer ? ln(res.passer)+' to ' : '')+ln(res.target)+', '+yds+'-yd '+(td ? 'TD' : 'catch');
+  return ln(res.carrier)+' '+yds+'-yd '+(td ? 'TD run' : 'run');
+}
+function hlPush(h){ const M = ensureMedia(); h.id = M.seq++; M.hl.push(h); if(M.hl.length > 90){ const keep = new Set((M.top && M.top.ids) || []); M.hl = M.hl.filter((x,i) => i >= M.hl.length - 70 || keep.has(x.id)); } return h; }
+function hlCapture(res){
+  if(!GM || GM.preseason || !res || res.type === 'pen') return;
+  const pre = {spot:GM.spot, down:GM.down, dist:GM.dist, q:GM.q, poss:GM.poss}, y = res.yards || 0;
+  let kind = null, yds = 0, td = false;
+  if((res.type === 'run' || res.type === 'pass')){ td = GM.spot + y >= 100; if(y >= 25 || (td && y >= 10)){ kind = res.type; yds = y; } }
+  else if(res.type === 'int' && (res.retTD || (res.retYds||0) >= 30)){ kind = 'int'; yds = res.retYds||0; td = !!res.retTD; }
+  else if(res.type === 'fumble' && res.sackBy){ kind = 'fumble'; yds = 0; }
+  if(!kind) return;
+  const diff = Math.abs(GM.hs - GM.as), late = GM.q >= 4 && diff <= 8;
+  if(!res.passer && kind === 'pass'){ const lu = lineupFor(offT(), offFormOf(offT()), offFormKeyOf(offT())).find(x => x.p && x.p.pos === 'QB'); if(lu) res.passer = lu.p; }
+  const ti = kind === 'int' || kind === 'fumble' ? defIdx() : GM.poss;
+  GM.hlBuf = GM.hlBuf || [];
+  GM.hlBuf.push({ ti, opp: ti === GM.home ? GM.away : GM.home, home:GM.home, away:GM.away, pre, _res:res, kind, td, yds, late, live:true, wx: GM.wx ? {cond:GM.wx.cond, tod:GM.wx.tod, indoor:GM.wx.indoor, surface:GM.wx.surface, tier:GM.wx.tier, cap:GM.wx.cap} : null,
+    score: hlScore(kind, yds, td, late, false) });
+}
+function hlFlushLive(){
+  if(!GM || !GM.hlBuf || GM.preseason) return;
+  const w = GM.playoff ? 'PO' : G.week;
+  [GM.home, GM.away].forEach(ti => GM.hlBuf.filter(h => h.ti === ti).sort((a,b) => b.score - a.score).slice(0, 3).forEach(h => { const res = h._res; delete h._res;
+    if(h.kind === 'run' && !res.carrier){ const lu = lineupFor(G.teams[h.ti], offFormOf(G.teams[h.ti]), offFormKeyOf(G.teams[h.ti])).find(x => x.p && x.p.pos === 'RB'); if(lu) res.carrier = lu.p; }
+    h.res = hlSer(res); h.title = hlTitle(h.kind, res, h.yds, h.td); h.pids = ['target','carrier','pickBy','sackBy','passer'].map(k => res[k] && res[k].id).filter(x => x != null);
+    hlPush(Object.assign(h, {y:G.year, w})); }));
+  if(!GM.playoff) ensureMedia().liveKey = G.year+':'+G.week;
+  GM.hlBuf = null;
+}
+function hlSynth(r, prime){
+  [[r.a, r.as, r.b, r.bs], [r.b, r.bs, r.a, r.as]].forEach(([ti, pts, oi, opts]) => {
+    if(pts < 7) return;
+    const n = (Math.random() < Math.min(.9, pts/32) ? 1 : 0) + (pts >= 28 && Math.random() < .4 ? 1 : 0);
+    for(let k = 0; k < n; k++){
+      const t = G.teams[ti], o = G.teams[oi], late = Math.abs(pts - opts) <= 7 && Math.random() < .4;
+      const olu = lineupFor(t, offFormOf(t), offFormKeyOf(t)).filter(x => x.p), dlu = lineupFor(t, defFormOf(t), defFormKeyOf(t)).filter(x => x.p);
+      const qb = (olu.find(x => x.p.pos === 'QB')||{}).p, rb = (olu.find(x => x.p.pos === 'RB')||{}).p;
+      const rcv = olu.filter(x => x.p.pos === 'WR' || x.p.pos === 'TE').map(x => x.p), dbs = dlu.filter(x => x.p.pos === 'CB' || x.p.pos === 'S').map(x => x.p);
+      const roll = Math.random(); let kind = roll < .5 ? 'pass' : roll < .85 ? 'run' : 'int';
+      if(kind === 'pass' && (!qb || !rcv.length)) kind = 'run'; if(kind === 'run' && !rb) continue; if(kind === 'int' && !dbs.length) continue;
+      const yds = kind === 'int' ? RI(25, 85) : RI(kind === 'pass' ? 22 : 18, kind === 'pass' ? 78 : 72);
+      let res, pre, off;
+      if(kind === 'pass'){ const tg = rcv.sort((a,b) => b.rating - a.rating)[Math.random() < .6 ? 0 : Math.min(rcv.length-1, RI(1,2))]; res = {type:'pass', oc: yds >= 40 ? 'dp' : pick(['pa','mp']), dc: pick(['c2','c3','c1']), yards:yds, airDepth: Math.min(yds, yds >= 40 ? RI(28,45) : RI(10,20)), target:tg, passer:qb, tgtKey: tg.pos === 'TE' ? 'te' : 'w1'}; off = ti; pre = {spot:100-yds, down:pick([1,2,3]), dist:RI(3,10), q: late ? 4 : RI(1,4), poss:ti}; }
+      else if(kind === 'run'){ res = {type:'run', oc: pick(['ir','or','dr','pw']), dc: pick(['c3','ba','c2']), yards:yds, carrier:rb}; off = ti; pre = {spot:100-yds, down:pick([1,2]), dist:RI(4,10), q: late ? 4 : RI(1,4), poss:ti}; }
+      else { const db = pick(dbs), oq = (lineupFor(o, offFormOf(o), offFormKeyOf(o)).find(x => x.p && x.p.pos === 'QB')||{}).p; const sp = clamp(100 - (100 - yds) , 15, 85); res = {type:'int', oc:pick(['mp','sp','dp']), dc:pick(['c2','c3']), yards:0, pickBy:db, retYds:yds, retTD:true, passer:oq}; off = oi; pre = {spot: clamp(100 - yds - RI(0,10), 15, 85), down:3, dist:RI(5,12), q: late ? 4 : RI(1,4), poss:oi}; }
+      hlPush({ y:G.year, w:G.week, ti, opp:oi, home:r.a, away:r.b, pre, res:hlSer(res), kind, td:true, yds, late, live:false, wx: r.wx ? {cond:r.wx.cond, tod:r.wx.tod, indoor:r.wx.indoor, surface:r.wx.surface} : null,
+        score: hlScore(kind, yds, true, late, prime), title: hlTitle(kind, res, yds, true), pids: ['target','carrier','pickBy','passer'].map(k => res[k] && res[k].id).filter(x => x != null) });
+    }
+  });
+}
+function hlFind(id){ const M = ensureMedia(); return M.hl.find(h => h.id === id); }
+function hlOpen(id){
+  if((typeof GM !== 'undefined' && GM && !GM.over && !GM.hlFake) || G.phase === 'game' || G.phase === 'pregame'){ alert('Finish the game first.'); return; }
+  const h = hlFind(id); if(!h) return;
+  const M = ensureMedia();
+  if(!(GM && GM.hlFake)) M._realGM = GM || null;
+  GM = { hlFake:true, over:true, home:h.home, away:h.away, poss:h.pre.poss, spot:h.pre.spot, down:h.pre.down, dist:h.pre.dist, q:h.pre.q, hs:0, as:0, wx: h.wx ? Object.assign({cap:68, tier:0}, h.wx) : null };
+  if(!HL_REPLAY){ M._vz = ISO_VZ; ISO_VZ = 1.7; }
+  HL_REPLAY = true;
+  if(modalView === 'hlreplay'){ modalArg = id; render(); } else openModal('hlreplay', id);
+  setTimeout(hlRun, 380);
+}
+function hlRun(){
+  const h = hlFind(modalArg); if(!h || modalView !== 'hlreplay' || !GM || !GM.hlFake) return;
+  GM.spot = h.pre.spot; GM.poss = h.pre.poss;
+  const res = hlDeser(h.res);
+  try { animatePlay(res, () => { const M = ensureMedia(); if(M.reel && M.reel.length && modalView === 'hlreplay'){ const nx = M.reel.shift(); setTimeout(() => hlOpen(nx), 700); } }); } catch(e){ console.error('replay', e); }
+}
+function hlReel(ids){ const M = ensureMedia(); M.reel = ids.slice(1); hlOpen(ids[0]); }
+function hlClose(){ const M = ensureMedia(); M.reel = null; if(HL_REPLAY && M._vz != null){ ISO_VZ = M._vz; M._vz = null; } HL_REPLAY = false; if(GM && GM.hlFake) GM = M._realGM || null; M._realGM = null; }
+function hlStep(d){ const M = ensureMedia(); const list = hlListFor(); const i = list.findIndex(h => h.id === modalArg); const n = list[i + d]; M.reel = null; if(n) hlOpen(n.id); }
+function hlListFor(){ const M = ensureMedia(); const top = M.top ? M.top.ids.map(hlFind).filter(Boolean) : []; return top.length && top.some(h => h.id === modalArg) ? top : M.hl.filter(h => h.ti === G.userTeam).slice().reverse(); }
+function hlReplayHTML(){
+  const h = hlFind(modalArg); if(!h || !GM) return '';
+  const T = G.teams[h.ti], O = G.teams[h.opp], M = ensureMedia(), rank = M.top ? M.top.ids.indexOf(h.id) : -1;
+  return '<div class="modal-wrap" onclick="if(event.target===this){hlClose();closeModal()}"><div class="modal hl-modal"><div class="hl-top"><span class="disp" style="font-size:15px;color:var(--gold)">'+(rank >= 0 ? '#'+(rank+1)+' TOP PLAY' : 'HIGHLIGHT')+'</span><b>'+esc(h.title)+'</b><span class="sub">'+esc(T.abbr)+' vs '+esc(O.abbr)+' · '+(h.w === 'PO' ? 'Playoffs' : 'Week '+h.w)+' · Q'+Math.min(4, h.pre.q)+(h.late ? ' · crunch time' : '')+(h.live ? '' : ' · sim recreation')+'</span><span style="margin-left:auto"></span>' +
+    '<button class="btn tiny" onclick="hlStep(-1)">Prev</button><button class="btn tiny" onclick="hlOpen('+h.id+')">Replay</button><button class="btn tiny" onclick="hlStep(1)">Next</button><button class="btn tiny" onclick="hlClose();closeModal()">Close</button></div>' +
+    '<div class="hl-field"><div id="playbanner" class="playbanner"></div>'+fieldSVG()+'</div></div></div>';
+}
+/* ---------- per game + weekly ---------- */
+function mediaGame(r, g, live){
+  const M = ensureMedia(); if(!M) return;
+  const slot = (g && g.slot) || r.slot, prime = slot === 'TNF' || slot === 'SNF' || slot === 'MNF';
+  const a = attCalc(r.a, r.b, slot, r.wx); attRecord(r.a, a); r.att = a; if(r.report) r.report.att = a;
+  const userGameLive = live || (M.liveKey === G.year+':'+G.week && (r.a === G.userTeam || r.b === G.userTeam));
+  if(!userGameLive) hlSynth(r, prime);
+}
+function mediaBuzz(pct, why){ const M = ensureMedia(); if(!M) return; M.buzz = (M.buzz||0) + pct; if(why) M.buzzWhy.push(why); }
+function mediaMove(p, t, how){
+  try {
+    const prev = p.jn && p.jn.t;
+    if(t.idx === G.userTeam && p.rating >= 85 && (how === 'fa' || how === 'trade')) mediaBuzz(1.5, 'landed '+p.name.split(' ').pop());
+    if(t.idx === G.userTeam && how === 'draft' && p.draftInfo && p.draftInfo.round === 1) mediaBuzz(.8, 'drafted '+p.name.split(' ').pop());
+    if(prev === G.userTeam && t.idx !== G.userTeam && p.rating >= 84) mediaBuzz(-1, 'traded away '+p.name.split(' ').pop());
+  } catch(e){}
+}
+const FEED_FAN_W = ['Told y\'all. This team is DIFFERENT.','{star} is HIM. Pay the man.','That defense ate today.','Best game I\'ve seen at {stad} in years.','We are so back.','{coach} cooked. No notes.'];
+const FEED_FAN_L = ['Same old {team}.','Fire the whole staff honestly.','{star} disappeared again.','I want my ticket money back.','Who called that 3rd down? Be serious.','Patience is wearing thin over here.'];
+const FEED_POST = { hype:{w:['W. On to the next. #{tag}','That\'s how we do it at {stad}. #{tag}'], l:['We\'ll be back. #{tag}','Not our day. Back to work. #{tag}']},
+  humble:{w:['Proud of the fight. Lots to clean up.','Good team win. Credit to {opp}.'], l:['Tip of the cap to {opp}. We\'ll learn from it.','Not good enough today. We own it.']},
+  trash:{w:['Tell {opp} the bus leaves at 6.','{opp} should stick to preseason.'], l:['Refs had a good game. Congrats to them.','Enjoy it {opp}. See you soon.']} };
+function fillT(s, m){ return s.replace(/\{(\w+)\}/g, (x,k) => m[k] != null ? m[k] : ''); }
+function mediaWeek(results){
+  const M = ensureMedia(); if(!M) return;
+  const wk = G.week, me = meT(), ut = G.userTeam;
+  const weekHl = M.hl.filter(h => h.y === G.year && h.w === wk).sort((a,b) => b.score - a.score);
+  M.top = { y:G.year, w:wk, ids: weekHl.slice(0, 10).map(h => h.id) };
+  const inTop = {}; M.top.ids.forEach(id => { const h = hlFind(id); if(h) inTop[h.ti] = (inTop[h.ti]||0) + 1; });
+  const viral = weekHl[0] && weekHl[0].ti === ut;
+  const ures = results.find(r => r.a === ut || r.b === ut);
+  /* followers */
+  const before = me.fol;
+  G.teams.forEach(t => {
+    const r = results.find(x => x.a === t.idx || x.b === t.idx); if(!r) return;
+    const won = r.a === t.idx ? r.as > r.bs : r.bs > r.as;
+    let g = (won ? .6 : -.35) + (inTop[t.idx]||0) * .8 + (streakOf(t.idx) >= 3 ? .4 : streakOf(t.idx) <= -3 ? -.4 : 0) + .05 * (t.market||3);
+    if(t.idx === ut){
+      const st = M.style || 'hype';
+      if(st === 'hype' && g > 0) g *= 1.1; if(st === 'trash'){ if(g > 0) g *= 1.35; else g -= .4; } if(st === 'humble' && g < 0) g *= .7;
+      g += M.buzz || 0; if(viral) g += 2.5;
+    }
+    t.fol = Math.max(50, Math.round(t.fol * (1 + g/100)));
+  });
+  const chg = before ? (me.fol - before) / before * 100 : 0;
+  M.hist.push({y:G.year, w:wk, v:me.fol}); if(M.hist.length > 60) M.hist.shift();
+  /* player mode: personal followers */
+  if(G.mode === 'player'){ const p = mePlayer(); if(p){ const mine = weekHl.filter(h => h.pids && h.pids.includes(p.id)).length, onTop = M.top.ids.map(hlFind).filter(h => h && h.pids && h.pids.includes(p.id)).length;
+    const gp = G.playerGamePlayed ? 1 : 0; const g2 = gp * 2.5 + mine * 4 + onTop * 6 + (ures && ((ures.a === ut) === (ures.as > ures.bs)) ? .4 : -.2) + (viral && weekHl[0].pids.includes(p.id) ? 6 : 0);
+    M.pf = Math.max(1, Math.round(M.pf * (1 + g2/100) * 10) / 10); M.pfHist.push({y:G.year, w:wk, v:M.pf}); if(M.pfHist.length > 60) M.pfHist.shift(); } }
+  /* ledger */
+  try { mediaLedger(results, weekHl, ures); } catch(e){ console.error('ledger', e); }
+  /* feed */
+  try { mediaFeed(ures, weekHl); } catch(e){ console.error('feed', e); }
+  /* owner heat for next week */
+  let heat = (inTop[ut]||0) >= 2 ? 1 : 0; const why = [];
+  if(viral){ heat += 1; why.push('viral play'); } if(chg >= 2){ heat += 1; why.push('followers up'); } else if(chg <= -1){ heat -= 1; why.push('followers down'); }
+  if(M.event && !M.event.done){ heat -= 1; why.push('player post scandal'); M.event.done = 'ignored'; me.fol = Math.round(me.fol * .995); }
+  if(G.mode === 'coachgm' && G.confidence < 30 && ures && !((ures.a === ut) === (ures.as > ures.bs))){ heat -= 1; why.push('hot seat stories'); }
+  if((M.style === 'trash') && ures && !((ures.a === ut) === (ures.as > ures.bs))){ heat -= 1; why.push('trash talk backfired'); }
+  M.heat = clamp(heat, -3, 3); M.heatWhy = why.join(', ');
+  M.buzz = 0; M.buzzWhy = []; M.lastChg = Math.round(chg * 10) / 10;
+  /* social risk */
+  if(G.mode !== 'player' && Math.random() < .045){ const pool = me.roster.filter(p => p.age <= 29 && !SPEC[p.pos]); if(pool.length){ const p = pick(pool); M.event = {pid:p.id, y:G.year, w:wk, txt: pick(['posted a late-night rant about his role','liked a post ripping the coaching staff','went live from a club the night before practice','subtweeted the front office about his contract']), done:null}; } }
+  /* sponsors and endorsements */
+  try { mediaOffers(); } catch(e){ console.error('offers', e); }
+  try { mediaPay(); } catch(e){ console.error('pay', e); }
+}
+function streakOf(ti){ let s = 0; const R = G.results || []; for(let i = R.length-1; i >= 0; i--){ const r = (R[i]||[]).find(x => x.a === ti || x.b === ti); if(!r) continue; const w = r.a === ti ? r.as > r.bs : r.bs > r.as; if(s === 0) s = w ? 1 : -1; else if((s > 0) === w) s += w ? 1 : -1; else break; } return s; }
+function powerRank(){ return G.teams.slice().sort((a,b) => (wpOf(b)*60 + ovr(b)*.4 + (b.pf-b.pa)/30) - (wpOf(a)*60 + ovr(a)*.4 + (a.pf-a.pa)/30)).map(t => t.idx); }
+function mediaLedger(results, weekHl, ures){
+  const M = G.media, ut = G.userTeam, me = meT(), items = [];
+  let head = '', sub = '';
+  if(ures){ const won = ures.a === ut ? ures.as > ures.bs : ures.bs > ures.as, o = G.teams[ures.a === ut ? ures.b : ures.a], my = ures.a === ut ? ures.as : ures.bs, th = ures.a === ut ? ures.bs : ures.as, m = Math.abs(my - th);
+    head = won ? (m >= 17 ? me.name.toUpperCase()+' ROUT '+o.name.toUpperCase() : m <= 3 ? me.name.toUpperCase()+' SURVIVE '+o.name.toUpperCase() : me.name.toUpperCase()+' TOP '+o.name.toUpperCase()) : (m >= 17 ? o.name.toUpperCase()+' BURY '+me.name.toUpperCase() : me.name.toUpperCase()+' FALL TO '+o.name.toUpperCase());
+    sub = me.city+' '+(won ? 'wins' : 'loses')+' '+my+'-'+th+' to move to '+me.w+'-'+me.l+(ures.att && ures.a === ut ? ' in front of '+ures.att.n.toLocaleString() : '')+'.'; }
+  let up = null; results.forEach(r => { const wi = r.as > r.bs ? r.a : r.b, li = wi === r.a ? r.b : r.a, gap = ovr(G.teams[li]) - ovr(G.teams[wi]); if(gap >= 4 && (!up || gap > up.gap)) up = {wi, li, gap, r}; });
+  if(up) items.push({k:'Upset', t: G.teams[up.wi].city+' stuns '+G.teams[up.li].city+' '+Math.max(up.r.as, up.r.bs)+'-'+Math.min(up.r.as, up.r.bs)+'.'});
+  if(weekHl[0]){ const h = weekHl[0]; items.push({k:'Play of the week', t: h.title+' ('+G.teams[h.ti].abbr+').', hl:h.id}); }
+  const sk = G.teams.map(t => ({t, s:streakOf(t.idx)})); const hot = sk.slice().sort((a,b) => b.s - a.s)[0]; if(hot && hot.s >= 4) items.push({k:'Streak', t: hot.t.city+' has won '+hot.s+' straight.'});
+  const cold = sk.slice().sort((a,b) => a.s - b.s)[0]; if(cold && cold.s <= -4) items.push({k:'Skid', t: cold.t.city+' has dropped '+(-cold.s)+' in a row.'});
+  if(G.mode === 'coachgm' && G.confidence < 30) items.push({k:'Hot seat', t:'Sources say patience is thinning in '+me.city+'. Owner wants answers.'});
+  if(M.buzzWhy && M.buzzWhy.length) items.push({k:'Front office', t: me.city+' '+M.buzzWhy.join(', ')+'.'});
+  const att = G.teams.filter(t => t.att && t.att.y === G.year && t.att.g).sort((a,b) => b.att.tot/b.att.g - a.att.tot/a.att.g)[0]; if(att) items.push({k:'Gate', t: att.city+' leads the league at '+Math.round(att.att.tot/att.att.g).toLocaleString()+' a game.'});
+  M.ledger.unshift({y:G.year, w:G.week, head: head || 'WEEK '+G.week+' IN THE BOOKS', sub, items, pr: powerRank().slice(0, 10)});
+  if(M.ledger.length > 14) M.ledger.length = 14;
+  mediaIssue = 0;
+}
+function mediaFeed(ures, weekHl){
+  const M = G.media, me = meT(), ut = G.userTeam, posts = [];
+  if(!ures) return;
+  const won = ures.a === ut ? ures.as > ures.bs : ures.bs > ures.as, o = G.teams[ures.a === ut ? ures.b : ures.a];
+  const star = me.roster.slice().sort((a,b) => b.rating - a.rating)[0], m = {team:me.name, opp:o.name, stad:stadiumName(ut), tag:me.name.replace(/\s/g,'')+'Nation', star: star ? star.name.split(' ').pop() : 'QB1', coach:'Coach'};
+  const likes = f => Math.round(me.fol * 1000 * (.0004 + Math.random()*.0016) * f);
+  const st = M.style || 'hype';
+  posts.push({who:'@'+me.name.replace(/\s/g,''), team:true, txt: fillT(pick(FEED_POST[st][won ? 'w' : 'l']), m), likes: likes(won ? 3 : 1.4)});
+  for(let i = 0; i < 3; i++) posts.push({who:'@'+pick(['gridiron','nate','bigdawg','sundaysonly','tailgate','dfan','turfking','hailmary'])+RI(10,999), txt: fillT(pick(won ? FEED_FAN_W : FEED_FAN_L), m), likes: likes(.2)});
+  const myHl = weekHl.filter(h => h.ti === ut)[0];
+  if(myHl && myHl.pids && myHl.pids.length){ const f = findPlayer(myHl.pids[0]); if(f) posts.push({who:'@'+f.p.name.replace(/\s/g,'').toLowerCase(), txt: pick(['Let\'s ride. 🔒','God is good. Team win.','That one was for the city.','Just doing my job.']), likes: likes(1.6)}); }
+  const nx = typeof userGame === 'function' ? userGame() : null;
+  if(nx){ const no = G.teams[nx.a === ut ? nx.b : nx.a]; if(no && no.div === me.div && no.conf === me.conf) posts.push({who:'@'+no.name.replace(/\s/g,''), rival:true, txt: st === 'trash' ? 'Heard the noise. See you Sunday, '+me.name+'.' : 'Big one next week. Division on the line.', likes: Math.round(no.fol * 1000 * .0008)}); }
+  if(weekHl[0] && weekHl[0].ti !== ut) posts.push({who:'@NGL', txt:'Play of the week: '+weekHl[0].title+'.', likes: Math.round(weekHl[0].score * 120)});
+  M.feed = posts.map(p => Object.assign(p, {y:G.year, w:G.week})).concat(M.feed).slice(0, 40);
+}
+function mediaStyle(s){ ensureMedia().style = s; save(); render(); }
+function mediaResolve(ch){
+  const M = ensureMedia(), e = M.event; if(!e || e.done) return; const f = findPlayer(e.pid), p = f && f.p;
+  if(ch === 'fine'){ G.confidence = clamp(G.confidence + 1, 0, 100); if(p) p.form = clamp((p.form||70) - 4, 0, 100); }
+  if(ch === 'back'){ meT().fol = Math.round(meT().fol * 1.004); G.confidence = clamp(G.confidence - 1, 0, 100); if(p){ try { bumpRel(p, 'coach', 2); } catch(x){} } }
+  if(ch === 'bench'){ G.confidence = clamp(G.confidence + 2, 0, 100); meT().fol = Math.round(meT().fol * .997); if(p){ p.form = clamp((p.form||70) - 8, 0, 100); try { bumpRel(p, 'coach', -3); } catch(x){} } }
+  e.done = ch; if(p) logEv(p, 'move', 'Social media incident: '+(ch === 'fine' ? 'fined' : ch === 'back' ? 'coach backed him' : 'benched for a series'), 0);
+  save(); render();
+}
+function mediaOffers(){
+  const M = G.media;
+  if(G.mode === 'player'){ ENDORSE_TIERS.forEach((tr, i) => { if(M.pf >= tr && !M.offers.some(o => o.tier === tr) && !M.deals.some(d => d.tier === tr)) M.offers.push({id:M.seq++, tier:tr, brand:pick(BRANDS), amt: Math.round((.05 + i*i*.12) * 100) / 100, yrs: RI(1,3), player:true}); }); return; }
+  const f = meT().fol;
+  SPONSOR_TIERS.forEach((tr, i) => { if(f >= tr && !M.offers.some(o => o.tier === tr) && !M.deals.some(d => d.tier === tr)) M.offers.push({id:M.seq++, tier:tr, brand:pick(BRANDS), amt: Math.round((.8 + i * 1.1) * 10) / 10, yrs: RI(2,4)}); });
+}
+function mediaAccept(id){ const M = ensureMedia(), o = M.offers.find(x => x.id === id); if(!o) return; M.offers = M.offers.filter(x => x !== o); M.deals.push(Object.assign({}, o, {start:G.year, end:G.year + o.yrs})); if(G.mode !== 'player') G.confidence = clamp(G.confidence + 1, 0, 100); save(); render(); }
+function mediaDecline(id){ const M = ensureMedia(); const o = M.offers.find(x => x.id === id); if(o){ o.declined = true; M.offers = M.offers.filter(x => x !== o); M.deals.push(Object.assign({}, o, {declined:true, start:G.year, end:G.year})); } save(); render(); }
+function mediaPay(){
+  const M = G.media; let tot = 0;
+  M.deals.forEach(d => { if(d.declined || G.year >= d.end) return; const wkAmt = d.amt / 17; tot += wkAmt;
+    if(d.player){ try { const p = mePlayer(); if(p) pmEarnInc(p, wkAmt); } catch(e){} } });
+  if(G.mode !== 'player' && G.cash != null) G.cash = Math.round((G.cash + tot) * 100) / 100;
+  /* content and jersey income from followers */
+  if(G.mode !== 'player' && G.cash != null) G.cash = Math.round((G.cash + meT().fol / 1000 * .02) * 100) / 100;
+  M.lastPay = Math.round(tot * 100) / 100;
+}
+/* ---------- page ---------- */
+function setMediaTab(t){ mediaTab = t; render(); }
+function sparkSVG(pts, w, h){ if(pts.length < 2) return ''; const vs = pts.map(p => p.v), lo = Math.min(...vs), hi = Math.max(...vs), rg = (hi - lo) || 1;
+  const d = vs.map((v,i) => (i ? 'L' : 'M') + (i/(vs.length-1)*w).toFixed(1) + ' ' + (h - (v-lo)/rg*h).toFixed(1)).join(' ');
+  return '<svg width="100%" height="'+h+'" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><path d="'+d+'" fill="none" stroke="var(--gold)" stroke-width="2"/></svg>'; }
+function mediaHTML(){
+  const M = ensureMedia(), me = meT();
+  const tabs = '<div class="lt-tabs">'+[['ledger','Ledger'],['feed','Feed'],['hl','Highlights'],['fans','Fans and Followers']].map(x => '<button class="fbtn'+(mediaTab===x[0]?' on':'')+'" onclick="setMediaTab(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div>';
+  const fol = G.mode === 'player' ? M.pf : me.fol;
+  const info = '<span class="sub">'+(G.mode === 'player' ? 'Your followers ' : esc(me.abbr)+' followers ')+'<b style="color:var(--gold)">'+fmtFol(fol)+'</b>'+(M.lastChg != null && G.mode !== 'player' ? ' <span style="color:'+(M.lastChg >= 0 ? '#7fe0a1' : '#ff8a8a')+'">'+(M.lastChg >= 0 ? '+' : '')+M.lastChg+'%</span>' : '')+'</span>';
+  let body = mediaTab === 'feed' ? mediaFeedHTML() : mediaTab === 'hl' ? mediaHlHTML() : mediaTab === 'fans' ? mediaFansHTML() : mediaLedgerHTML();
+  return '<div class="fit-page"><div class="lt-bar">'+tabs+'<div class="lt-info">'+info+'</div><div class="lt-filt"></div></div><div class="lt-card md-card"><div class="fit-box" style="--fit-off:178px">'+body+'</div></div></div>';
+}
+function mediaLedgerHTML(){
+  const M = ensureMedia(); if(!M.ledger.length) return '<p class="sub" style="padding:16px">The Ledger prints after your first regular season game.</p>';
+  const L = M.ledger[clamp(mediaIssue, 0, M.ledger.length-1)];
+  const nav = '<span class="md-nav"><button class="btn tiny"'+(mediaIssue >= M.ledger.length-1 ? ' disabled' : '')+' onclick="mediaIssue++;render()">Older</button><button class="btn tiny"'+(mediaIssue <= 0 ? ' disabled' : '')+' onclick="mediaIssue--;render()">Newer</button></span>';
+  return '<div class="md-paper"><div class="md-mast"><span>THE GRIDIRON LEDGER</span><small>'+L.y+' · Week '+L.w+'</small>'+nav+'</div>' +
+    '<div class="md-cols"><div><div class="md-head">'+esc(L.head)+'</div><p class="md-sub">'+esc(L.sub||'')+'</p>' +
+    L.items.map(it => '<div class="md-item"><b>'+esc(it.k)+'</b> '+esc(it.t)+(it.hl ? ' <a href="#" onclick="event.preventDefault();hlOpen('+it.hl+')">Watch</a>' : '')+'</div>').join('') + '</div>' +
+    '<div class="md-pr"><div class="md-prh">Power rankings</div>'+L.pr.map((ti,i) => { const t = G.teams[ti]; return '<div class="md-pri'+(ti===G.userTeam?' me':'')+'"><span>'+(i+1)+'</span>'+esc(t.city)+' <small>'+t.w+'-'+t.l+'</small></div>'; }).join('')+'</div></div></div>';
+}
+function mediaFeedHTML(){
+  const M = ensureMedia();
+  const seg = G.mode === 'player' ? '' : '<div class="md-style"><span class="sub">Team account voice</span><span class="pl-seg">'+[['hype','Hype'],['humble','Humble'],['trash','Trash talk']].map(x => '<button class="'+(M.style===x[0]?'on':'')+'" onclick="mediaStyle(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</span><span class="sub" style="font-size:10px">'+({hype:'Steady growth.', humble:'Losses hurt less. Owner likes it.', trash:'Fastest growth. Losses sting, rivals fire up.'})[M.style||'hype']+'</span></div>';
+  let ev = '';
+  if(M.event && !M.event.done){ const f = findPlayer(M.event.pid); if(f) ev = '<div class="md-ev"><b>'+esc(f.p.name)+'</b> '+esc(M.event.txt)+'. Fans are noticing.<div><button class="btn tiny" onclick="mediaResolve(\'fine\')">Fine him</button><button class="btn tiny" onclick="mediaResolve(\'back\')">Back him</button><button class="btn tiny" onclick="mediaResolve(\'bench\')">Bench a series</button></div><small class="sub">Ignore it and the story grows next week.</small></div>'; }
+  const posts = M.feed.length ? M.feed.map(p => '<div class="md-post'+(p.team?' team':'')+(p.rival?' rival':'')+'"><b>'+esc(p.who)+'</b><span class="sub"> · Wk '+p.w+'</span><div>'+esc(p.txt)+'</div><small class="sub">'+(p.likes||0).toLocaleString()+' likes</small></div>').join('') : '<p class="sub">Posts show up after games.</p>';
+  return seg + ev + '<div class="md-feed">'+posts+'</div>';
+}
+function mediaHlHTML(){
+  const M = ensureMedia(), top = M.top ? M.top.ids.map(hlFind).filter(Boolean) : [], mine = M.hl.filter(h => h.ti === G.userTeam).slice().reverse().slice(0, 20);
+  const row = (h, i) => '<tr><td>'+(i != null ? '<b style="color:var(--gold)">'+(i+1)+'</b>' : '')+'</td><td style="text-align:left">'+esc(h.title)+'</td><td>'+esc(G.teams[h.ti].abbr)+'</td><td class="sub">'+(h.w === 'PO' ? 'PO' : 'Wk '+h.w)+(h.live ? '' : ' · sim')+'</td><td><button class="btn tiny primary" onclick="hlOpen('+h.id+')">Watch</button></td></tr>';
+  return '<div class="md-hl"><div><div class="pc-h">League top 10'+(M.top ? ' · Week '+M.top.w : '')+(top.length ? ' <button class="btn tiny" onclick="hlReel(['+top.map(h => h.id).join(',')+'])">Play reel</button>' : '')+'</div><table class="tbl lt-tbl">'+(top.length ? top.map(row).join('') : '<tr><td class="sub">Top 10 posts after the week.</td></tr>')+'</table></div>' +
+    '<div><div class="pc-h">'+esc(meT().abbr)+' highlights</div><table class="tbl lt-tbl">'+(mine.length ? mine.map(h => row(h, null)).join('') : '<tr><td class="sub">No highlights yet.</td></tr>')+'</table><p class="sub" style="font-size:10px">Your live games save real plays. Simmed games get recreations. Making the top 10 grows followers.</p></div></div>';
+}
+function mediaFansHTML(){
+  const M = ensureMedia(), me = meT(), a = me.att && me.att.y === G.year ? me.att : null;
+  const rk = G.teams.slice().sort((x,y) => y.fol - x.fol), myRk = rk.findIndex(t => t.idx === G.userTeam) + 1;
+  const attRk = G.teams.filter(t => t.att && t.att.y === G.year && t.att.g).sort((x,y) => y.att.tot/y.att.g - x.att.tot/x.att.g);
+  const c1 = '<div class="pc-g"><div class="pc-h">'+(G.mode === 'player' ? 'Your following' : 'Followers')+'</div><div class="md-big">'+fmtFol(G.mode === 'player' ? M.pf : me.fol)+'</div>'+sparkSVG(G.mode === 'player' ? M.pfHist : M.hist, 200, 40) +
+    (G.mode !== 'player' ? '<div class="pk-kv"><span>League rank</span><b>#'+myRk+' of '+G.teams.length+'</b></div><div class="pk-kv"><span>Fan approval</span><b>'+(G.fanApproval==null?50:G.fanApproval)+'/100</b></div>' : '<div class="pk-kv"><span>Team followers</span><b>'+fmtFol(me.fol)+'</b></div>') +
+    (G.mode === 'player' ? '' : '<div class="pk-kv"><span>Owner media mood</span><b style="color:'+(M.heat>0?'#7fe0a1':M.heat<0?'#ff8a8a':'inherit')+'">'+(M.heat>0?'+':'')+(M.heat||0)+'</b></div>'+(M.heatWhy ? '<div class="sub" style="font-size:10px">'+esc(M.heatWhy)+'</div>' : ''))+'</div>';
+  const c2 = '<div class="pc-g"><div class="pc-h">Attendance</div>' + (a ? '<div class="md-big">'+Math.round(a.tot/a.g).toLocaleString()+'</div><div class="pk-kv"><span>Avg fill</span><b>'+Math.round(a.fill/a.g*100)+'%</b></div><div class="pk-kv"><span>Sellouts</span><b>'+a.sell+' of '+a.g+'</b></div><div class="pk-kv"><span>Capacity</span><b>'+(stadiumOf(G.userTeam).cap*1000).toLocaleString()+'</b></div><div class="pk-kv"><span>League rank</span><b>#'+(attRk.findIndex(t => t.idx === G.userTeam)+1)+'</b></div>' : '<p class="sub">No home games yet this season.</p>') +
+    '<div class="pc-h" style="margin-top:6px">Most followed</div>'+rk.slice(0, 6).map((t,i) => '<div class="pk-kv'+(t.idx===G.userTeam?' md-me':'')+'"><span>'+(i+1)+'. '+esc(t.city)+'</span><b>'+fmtFol(t.fol)+'</b></div>').join('')+'</div>';
+  const offers = M.offers.map(o => '<div class="md-offer"><b>'+esc(o.brand)+'</b> '+money(o.amt)+'/yr x '+o.yrs+' <small class="sub">unlocked at '+fmtFol(o.tier)+'</small><div><button class="btn tiny primary" onclick="mediaAccept('+o.id+')">Sign</button><button class="btn tiny" onclick="mediaDecline('+o.id+')">Pass</button></div></div>').join('');
+  const deals = M.deals.filter(d => !d.declined && G.year < d.end).map(d => '<div class="pk-kv"><span>'+esc(d.brand)+'</span><b>'+money(d.amt)+'/yr thru '+d.end+'</b></div>').join('');
+  const next = (G.mode === 'player' ? ENDORSE_TIERS : SPONSOR_TIERS).find(t => t > (G.mode === 'player' ? M.pf : me.fol));
+  const c3 = '<div class="pc-g"><div class="pc-h">'+(G.mode === 'player' ? 'Endorsements' : 'Sponsors')+'</div>'+(offers || '<p class="sub" style="font-size:11px">No open offers.'+(next ? ' Next brand calls at '+fmtFol(next)+' followers.' : '')+'</p>')+(deals ? '<div class="pc-h" style="margin-top:6px">Active deals</div>'+deals : '') +
+    (G.mode !== 'player' ? '<div class="sub" style="font-size:10px;margin-top:6px">Deals and content income pay weekly into team cash. Followers also lift merch and jersey sales.</div>' : '<div class="sub" style="font-size:10px;margin-top:6px">Endorsements pay into your earnings weekly.</div>')+'</div>';
+  return '<div class="md-fans">'+c1+c2+c3+'</div>';
+}
+
 /* ---------- how a player entered the league and joined his team ---------- */
 function entSet(p, how, x){ p.ent = Object.assign({y: G ? G.year : 0, how}, x || {}); }
-function joinSet(p, t, how, d, log){ if(!p || !t) return; p.jn = {t:t.idx, y:G.year, how, d:d||''}; if(log) logEv(p, 'move', joinText(p), 0); }
+function joinSet(p, t, how, d, log){ if(!p || !t) return; if(G && G.media) mediaMove(p, t, how); p.jn = {t:t.idx, y:G.year, how, d:d||''}; if(log) logEv(p, 'move', joinText(p), 0); }
 function entText(p){
   const e = p.ent; if(!e) return 'Created at league start';
   const tm = e.t != null && G.teams[e.t] ? G.teams[e.t] : null, col = e.col ? ' out of '+e.col : '';
@@ -4827,6 +5131,7 @@ function ownerGameDelta(res, won){
   if(won && diff >= 4){ d += 2; why.push('upset'); }
   if(!won && diff <= -4){ d -= 2; why.push('lost to weaker team'); }
   if(G.week >= 13 && me.w + (won ? 0 : 0) >= me.l - 1){ d += won ? 1 : -1; why.push('playoff race'); }
+  if(G.media && G.media.heat){ d += G.media.heat; why.push('media '+(G.media.heat > 0 ? '+' : '')+G.media.heat+(G.media.heatWhy ? ' ('+G.media.heatWhy+')' : '')); G.media.heat = 0; }
   G.ownerWhy = 'Owner '+(d >= 0 ? '+' : '')+d+': '+(won ? 'win' : 'loss')+(why.length ? ', '+why.join(', ') : '');
   return d;
 }
@@ -4868,6 +5173,7 @@ function finishWeek(userRes, liveBox){
     r.report = buildGameReport(r.a, r.b, r.as, r.bs, snap, myRisers, null);
     r.week = G.week; r.year = G.year; r.phase = 'reg';
     r.report.phase = 'reg'; r.report.week = G.week;
+    try { mediaGame(r, g, isUserGame && !!liveBox); } catch(e){ console.error('media game', e); }
     if(isUserGame) G.lastGameReport = r.report;
   });
   G.results.push(results);
@@ -4954,6 +5260,7 @@ function finishWeek(userRes, liveBox){
   if(G.lastGameReport){ G.lastGameReport.injury = G.lastInjury; try { G.lastGameReport.snaps = gpSnapReport(gpS); } catch(e){} }
   try { gmTradeTick(); } catch(e){ console.error('gm trades', e); }
   try { ensureFADepth(); proScoutGemWeek(); holdoutWeek(); } catch(e){ console.error('fa depth', e); }
+  try { mediaWeek(results); } catch(e){ console.error('media week', e); }
   G.week++;
   if(G.schedule && [4,8,12].includes(G.week-1)) accrueMonthlyFinance('Wk '+(G.week-4)+'-'+(G.week-1));
   if(G.week > 15) buildPlayoffs();
@@ -5316,11 +5623,11 @@ function accrueMonthlyFinance(monthLabel){
   const pr = G.pricing || (G.pricing = {tickets:1.0,parking:1.0,concessions:1.0,merch:1.0,suites:1.0,bundles:false});
   const stadiumMult = (STADIUM_TIERS[G.stadiumLevel||0]||STADIUM_TIERS[0]).gateMult * capacityGateMult();
   const bundleBoost = pr.bundles ? 1.08 : 1;
-  const tickets = market * (2.2 + (G.fanApproval/100)*2.4 + winPct*1.2) * stadiumMult * pr.tickets * bundleBoost;
+  const tickets = market * (2.2 + (G.fanApproval/100)*2.4 + winPct*1.2) * stadiumMult * pr.tickets * bundleBoost * (typeof attGateMult === 'function' ? attGateMult() : 1);
   const spm = spMods();
   const parking = market * 0.5 * pr.parking * bundleBoost * spm.park;
   const concessions = market * 0.4 * pr.concessions * bundleBoost;
-  const merch = market * 0.3 * (G.fanApproval/100) * pr.merch;
+  const merch = market * 0.3 * (G.fanApproval/100) * pr.merch * (1 + (meT().fol||0) / 3000);
   const suites = market * 0.6 * pr.suites * spm.suites;
   const gate = tickets + parking + concessions + suites;
   const sponsAndDeals = market * (0.6 + spm.ads + (G.fanApproval/100)*0.8) + dealRevenue();
@@ -6682,6 +6989,7 @@ function attributePlay(res, offIdx, dIdx, isTD){
   }
 }
 function applyPlay(res){
+  try { hlCapture(res); } catch(e){ console.error('hl cap', e); }
   try { gpPostPlay(); } catch(e){ console.error('gp post', e); }
   if(GM && GM.ot && res && res.type !== 'pen') otTrack();
   if(res.pen){
@@ -6885,6 +7193,7 @@ function otShouldEnd(){ if(!GM || !GM.ot) return false; if(GM.hs === GM.as) retu
 function finishGame(){
   if(GM.over) return;
   try { gpFinish(); } catch(e){ console.error('gp finish', e); }
+  try { hlFlushLive(); } catch(e){ console.error('hl flush', e); }
   GM.over = true;
   logQ('FINAL — ' + tName(GM.home) + ' ' + GM.hs + ', ' + tName(GM.away) + ' ' + GM.as + '.');
   updateGameUI();
@@ -9580,6 +9889,7 @@ function pageBodyHTML(v){
   if(v === 'coach') return ccPageHTML();
   if(v === 'league') return leagueHTML();
   if(v === 'prospects') return prospectsHTML();
+  if(v === 'media') return mediaHTML();
   return '';
 }
 function pageChromeHTML(v){
@@ -9595,6 +9905,7 @@ function openModal(v, arg){
   save(); render();
 }
 function closeModal(){
+  if(modalView === 'hlreplay') hlClose();
   if(modalView === 'staffprompt' && G){ G.staffPromptSeason = G.season; }
   if(modalView === 'jobnote' && G){ G.jobNote = null; save(); }
   if(modalView === 'dutysetup' && G){ G.dutiesSetupDone = true; save(); }
@@ -9761,7 +10072,7 @@ function postgameHTML(){
     return '<div class="pg-tm'+(right?' r':'')+'">'+(right ? s+nm+lg : lg+nm+s)+'</div>'; };
   let s = '<div class="pg">';
   s += '<div class="pg-top" style="--h:'+tM.c1+';--a:'+tO.c1+'">' + side(tM, ms, won, false) +
-    '<div class="pg-mid"><b style="color:'+(won?'var(--green)':tie?'var(--gold)':'var(--red)')+'">FINAL · '+(won?'WIN':tie?'TIE':'LOSS')+'</b><span>'+wkLbl+' · '+(home?'vs ':'@ ')+esc(tO.city)+' · '+rec+'</span></div>' +
+    '<div class="pg-mid"><b style="color:'+(won?'var(--green)':tie?'var(--gold)':'var(--red)')+'">FINAL · '+(won?'WIN':tie?'TIE':'LOSS')+'</b><span>'+wkLbl+' · '+(home?'vs ':'@ ')+esc(tO.city)+' · '+rec+'</span>'+(r.att ? '<span class="sub" style="font-size:10.5px">Attendance '+attLine(r.att)+'</span>' : '')+'</div>' +
     side(tO, os, !won && !tie, true) + '</div>';
   // column 1: team stats
   let c1 = '<div class="pg-box"><div class="pg-h">Team Stats<em>'+esc(tM.abbr)+' · '+esc(tO.abbr)+'</em></div>';
@@ -10384,7 +10695,7 @@ function relBarHTML(v){
 }
 function goToHub(){ if(G.mode === 'coachgm' && !G.officeOff) G.phaseDesk = null; G.activePage = null; modalView = null; modalArg = null; modalBack = null; save(); render(); }
 function navHTML(){
-  const items = [['roster','📋 Rosters'],['depth','🏈 Depth Chart'],['staff','🧢 Staff'],['front','🏛️ Front Office'],['gm', G.mode === 'player' ? '🏢 GM\'s Office' : '🔭 Scouting'],['league','🏆 League']];
+  const items = [['roster','📋 Rosters'],['depth','🏈 Depth Chart'],['staff','🧢 Staff'],['front','🏛️ Front Office'],['gm', G.mode === 'player' ? '🏢 GM\'s Office' : '🔭 Scouting'],['league','🏆 League'],['media','📰 Media']];
   if(G.mode === 'player') items.splice(0, 0, ['life','💰 Life']);
   if(G.mode === 'coachgm' && !G.unemployed) items.splice(0, 0, ['coach','🎓 Career']);
   const offNav = G.mode === 'coachgm' && !G.officeOff && !G.unemployed;
@@ -11566,6 +11877,7 @@ function rosterPopupHTML(){ return teamDetailHTML(G.userTeam); }
 function modalHTML(){
   if(!modalView) return '';
   const closeLabel = modalBack ? '← Back' : '✕ Close';
+  if(modalView === 'hlreplay') return hlReplayHTML();
   if(modalView === 'gameplan') return '<div class="modal-wrap pk-wrap" onclick="if(event.target===this)closeModal()"><div class="pcard plcard">'+gamePlanHTML()+'</div></div>';
   if(modalView === 'prplan') return '<div class="modal-wrap pk-wrap" onclick="if(event.target===this)closeModal()"><div class="pcard plcard">'+prPlanHTML()+'</div></div>';
   if(modalView === 'player') return '<div class="modal-wrap pk-wrap" onclick="if(event.target===this)closeModal()"><div class="pcard">'+profileHTML(modalArg, closeLabel)+'</div></div>';
@@ -17096,6 +17408,7 @@ function activityFeedHTML(){
   return s;
 }
 function heroNewsHTML(){
+  if(G.media && G.media.ledger && G.media.ledger.length){ const L = G.media.ledger[0]; return '<div class="dash-hero" onclick="openPage(\'media\')" style="cursor:pointer"><div class="kicker">The Gridiron Ledger · Week '+L.w+'</div><div class="title disp">'+esc(L.head)+'</div><div class="body">'+esc(L.sub || (L.items[0] && L.items[0].t) || '')+'</div><div class="icon">📰</div></div>'; }
   const all = [];
   G.teams.forEach(t => t.roster.forEach(p => { if(p.st && p.st.gp > 0) all.push({p, t}); }));
   if(!all.length && G.stadiumNews && G.stadiumNews.length){
@@ -17946,7 +18259,7 @@ function stadiumName(ti){
 }
 function stadiumTypeLabel(type){ return type === 'dome' ? 'Dome' : type === 'retractable' ? 'Retractable roof' : 'Open air'; }
 // Crowd factor ~1.0 for a 68k, tier-0 house. Drives home-field edge.
-function crowdFactor(ti, night){ const s = stadiumOf(ti); return (s.cap/68) * (1 + stadiumTier(ti)*.06) * (night ? 1.12 : 1) * (s.type !== 'open' ? 1.04 : 1); }
+function crowdFactor(ti, night){ const s = stadiumOf(ti); return (s.cap/68) * ((G.teams[ti].attLast || .92) / .92) * (1 + stadiumTier(ti)*.06) * (night ? 1.12 : 1) * (s.type !== 'open' ? 1.04 : 1); }
 // Gate multiplier contribution from capacity, used by owner finances.
 function capacityGateMult(){ const s = stadiumOf(G.userTeam); return s.cap / 68; }
 
@@ -18259,11 +18572,11 @@ function projectedNetThisPeriod(){
   const pr = G.pricing || {tickets:1,parking:1,concessions:1,merch:1,suites:1,bundles:false};
   const stadiumMult = (STADIUM_TIERS[G.stadiumLevel||0]||STADIUM_TIERS[0]).gateMult * capacityGateMult();
   const bundleBoost = pr.bundles ? 1.08 : 1;
-  const tickets = market * (2.2 + (G.fanApproval/100)*2.4 + winPct*1.2) * stadiumMult * pr.tickets * bundleBoost;
+  const tickets = market * (2.2 + (G.fanApproval/100)*2.4 + winPct*1.2) * stadiumMult * pr.tickets * bundleBoost * (typeof attGateMult === 'function' ? attGateMult() : 1);
   const spm = spMods();
   const parking = market * 0.5 * pr.parking * bundleBoost * spm.park;
   const concessions = market * 0.4 * pr.concessions * bundleBoost;
-  const merch = market * 0.3 * (G.fanApproval/100) * pr.merch;
+  const merch = market * 0.3 * (G.fanApproval/100) * pr.merch * (1 + (meT().fol||0) / 3000);
   const suites = market * 0.6 * pr.suites * spm.suites;
   const gate = tickets + parking + concessions + suites;
   const sponsorship = market * (0.6 + spm.ads + (G.fanApproval/100)*0.8) + merch + dealRevenue();
@@ -23184,7 +23497,7 @@ function camBtnSync(){
   const qa = G && GM && qbActive(), cur = qa ? camEff() : ISO_CAM;
   document.querySelectorAll('[data-camera]').forEach(b => b.classList.toggle('on', b.dataset.camera === cur));
 }
-function s3dOn(){ return !!(window.S3D && S3D.ok() && G && G.opt3d !== false); }
+function s3dOn(){ if(HL_REPLAY) return false; return !!(window.S3D && S3D.ok() && G && G.opt3d !== false); }
 function toggle3D(){ G.opt3d = !s3dOn(); if(G.opt3d && !(window.S3D && S3D.ok())){ G.opt3d = false; uiAlert('3D needs WebGL. Not available on this device.'); } save(); isoRebuildField(); document.querySelectorAll('[data-s3d]').forEach(b => b.classList.toggle('on', s3dOn())); }
 function gameCfg3d(){
   const ti = GM.home, H = G.teams[ti], A = G.teams[GM.away], wx = GM.wx || {}, parts = partsOf(ti), cons = consFor(ti);
