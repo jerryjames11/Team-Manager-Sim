@@ -2666,10 +2666,10 @@ function attCalc(hi, ai, slot, wx){
   if(slot === 'TNF' || slot === 'SNF' || slot === 'MNF') f += .04;
   if(G.week >= 14 && wpOf(H) >= .5) f += .02;
   if(wx && !wx.indoor && (wx.cond === 'Snow' || (wx.temp != null && wx.temp < 25))) f -= .04;
-  f = clamp(f + gauss() * .02, .5, 1); if(f > .985) f = 1;
+  f = clamp(f + gauss() * .02, .5, 1); if(G.phase === 'playoffs') f = Math.max(f, .965 + Math.random() * .04); if(f > .985) f = 1;
   return { n: Math.round(cap * f), cap, f: Math.round(f * 1000) / 1000 };
 }
-function attRecord(ti, a){ const t = G.teams[ti]; if(!t.att || t.att.y !== G.year) t.att = {y:G.year, g:0, tot:0, fill:0, sell:0}; t.att.g++; t.att.tot += a.n; t.att.fill += a.f; if(a.f >= 1) t.att.sell++; t.attLast = a.f; }
+function attRecord(ti, a, oi){ const t = G.teams[ti]; if(!t.att || t.att.y !== G.year) t.att = {y:G.year, g:0, tot:0, fill:0, sell:0}; t.att.g++; t.att.tot += a.n; t.att.fill += a.f; if(a.f >= 1) t.att.sell++; t.attLast = a.f; if(ti === G.userTeam){ t.att.log = t.att.log || []; t.att.log.push({w:G.week, po:G.phase === 'playoffs', n:a.n, f:a.f, o:oi}); } }
 function attGateMult(){ const t = meT(); return t.att && t.att.g ? clamp((t.att.fill / t.att.g) / .9, .7, 1.12) : 1; }
 function attLine(a){ return a ? a.n.toLocaleString()+' ('+Math.round(a.f*100)+'%'+(a.f >= 1 ? ', sellout' : '')+')' : ''; }
 /* ---------- highlights ---------- */
@@ -2703,12 +2703,12 @@ function hlCapture(res){
 }
 function hlFlushLive(){
   if(!GM || !GM.hlBuf || GM.preseason) return;
-  const w = GM.playoff ? 'PO' : G.week;
+  const w = G.week, po = !!GM.playoff;
   [GM.home, GM.away].forEach(ti => GM.hlBuf.filter(h => h.ti === ti).sort((a,b) => b.score - a.score).slice(0, 3).forEach(h => { const res = h._res; delete h._res;
     if(h.kind === 'run' && !res.carrier){ const lu = lineupFor(G.teams[h.ti], offFormOf(G.teams[h.ti]), offFormKeyOf(G.teams[h.ti])).find(x => x.p && x.p.pos === 'RB'); if(lu) res.carrier = lu.p; }
     h.res = hlSer(res); h.title = hlTitle(h.kind, res, h.yds, h.td); h.pids = ['target','carrier','pickBy','sackBy','passer'].map(k => res[k] && res[k].id).filter(x => x != null);
-    hlPush(Object.assign(h, {y:G.year, w})); }));
-  if(!GM.playoff) ensureMedia().liveKey = G.year+':'+G.week;
+    hlPush(Object.assign(h, {y:G.year, w, po})); }));
+  ensureMedia().liveKey = G.year+':'+G.week;
   GM.hlBuf = null;
 }
 function hlSynth(r, prime){
@@ -2727,7 +2727,7 @@ function hlSynth(r, prime){
       if(kind === 'pass'){ const tg = rcv.sort((a,b) => b.rating - a.rating)[Math.random() < .6 ? 0 : Math.min(rcv.length-1, RI(1,2))]; res = {type:'pass', oc: yds >= 40 ? 'dp' : pick(['pa','mp']), dc: pick(['c2','c3','c1']), yards:yds, airDepth: Math.min(yds, yds >= 40 ? RI(28,45) : RI(10,20)), target:tg, passer:qb, tgtKey: tg.pos === 'TE' ? 'te' : 'w1'}; off = ti; pre = {spot:100-yds, down:pick([1,2,3]), dist:RI(3,10), q: late ? 4 : RI(1,4), poss:ti}; }
       else if(kind === 'run'){ res = {type:'run', oc: pick(['ir','or','dr','pw']), dc: pick(['c3','ba','c2']), yards:yds, carrier:rb}; off = ti; pre = {spot:100-yds, down:pick([1,2]), dist:RI(4,10), q: late ? 4 : RI(1,4), poss:ti}; }
       else { const db = pick(dbs), oq = (lineupFor(o, offFormOf(o), offFormKeyOf(o)).find(x => x.p && x.p.pos === 'QB')||{}).p; const sp = clamp(100 - (100 - yds) , 15, 85); res = {type:'int', oc:pick(['mp','sp','dp']), dc:pick(['c2','c3']), yards:0, pickBy:db, retYds:yds, retTD:true, passer:oq}; off = oi; pre = {spot: clamp(100 - yds - RI(0,10), 15, 85), down:3, dist:RI(5,12), q: late ? 4 : RI(1,4), poss:oi}; }
-      hlPush({ y:G.year, w:G.week, ti, opp:oi, home:r.a, away:r.b, pre, res:hlSer(res), kind, td:true, yds, late, live:false, wx: r.wx ? {cond:r.wx.cond, tod:r.wx.tod, indoor:r.wx.indoor, surface:r.wx.surface} : null,
+      hlPush({ y:G.year, w:G.week, po: G.phase === 'playoffs', ti, opp:oi, home:r.a, away:r.b, pre, res:hlSer(res), kind, td:true, yds, late, live:false, wx: r.wx ? {cond:r.wx.cond, tod:r.wx.tod, indoor:r.wx.indoor, surface:r.wx.surface} : null,
         score: hlScore(kind, yds, true, late, prime), title: hlTitle(kind, res, yds, true), pids: ['target','carrier','pickBy','passer'].map(k => res[k] && res[k].id).filter(x => x != null) });
     }
   });
@@ -2757,7 +2757,7 @@ function hlListFor(){ const M = ensureMedia(); const top = M.top ? M.top.ids.map
 function hlReplayHTML(){
   const h = hlFind(modalArg); if(!h || !GM) return '';
   const T = G.teams[h.ti], O = G.teams[h.opp], M = ensureMedia(), rank = M.top ? M.top.ids.indexOf(h.id) : -1;
-  return '<div class="modal-wrap" onclick="if(event.target===this){hlClose();closeModal()}"><div class="modal hl-modal"><div class="hl-top"><span class="disp" style="font-size:15px;color:var(--gold)">'+(rank >= 0 ? '#'+(rank+1)+' TOP PLAY' : 'HIGHLIGHT')+'</span><b>'+esc(h.title)+'</b><span class="sub">'+esc(T.abbr)+' vs '+esc(O.abbr)+' · '+(h.w === 'PO' ? 'Playoffs' : 'Week '+h.w)+' · Q'+Math.min(4, h.pre.q)+(h.late ? ' · crunch time' : '')+(h.live ? '' : ' · sim recreation')+'</span><span style="margin-left:auto"></span>' +
+  return '<div class="modal-wrap" onclick="if(event.target===this){hlClose();closeModal()}"><div class="modal hl-modal"><div class="hl-top"><span class="disp" style="font-size:15px;color:var(--gold)">'+(rank >= 0 ? '#'+(rank+1)+' TOP PLAY' : 'HIGHLIGHT')+'</span><b>'+esc(h.title)+'</b><span class="sub">'+esc(T.abbr)+' vs '+esc(O.abbr)+' · '+(h.po ? 'Playoffs' : 'Week '+h.w)+' · Q'+Math.min(4, h.pre.q)+(h.late ? ' · crunch time' : '')+(h.live ? '' : ' · sim recreation')+'</span><span style="margin-left:auto"></span>' +
     '<button class="btn tiny" onclick="hlStep(-1)">Prev</button><button class="btn tiny" onclick="hlOpen('+h.id+')">Replay</button><button class="btn tiny" onclick="hlStep(1)">Next</button><button class="btn tiny" onclick="hlClose();closeModal()">Close</button></div>' +
     '<div class="hl-field"><div id="playbanner" class="playbanner"></div>'+fieldSVG()+'</div></div></div>';
 }
@@ -2765,7 +2765,7 @@ function hlReplayHTML(){
 function mediaGame(r, g, live){
   const M = ensureMedia(); if(!M) return;
   const slot = (g && g.slot) || r.slot, prime = slot === 'TNF' || slot === 'SNF' || slot === 'MNF';
-  const a = attCalc(r.a, r.b, slot, r.wx); attRecord(r.a, a); r.att = a; if(r.report) r.report.att = a;
+  const a = attCalc(r.a, r.b, slot, r.wx); attRecord(r.a, a, r.b); r.att = a; if(r.report) r.report.att = a;
   const userGameLive = live || (M.liveKey === G.year+':'+G.week && (r.a === G.userTeam || r.b === G.userTeam));
   if(!userGameLive) hlSynth(r, prime);
 }
@@ -2797,7 +2797,8 @@ function mediaWeek(results){
   G.teams.forEach(t => {
     const r = results.find(x => x.a === t.idx || x.b === t.idx); if(!r) return;
     const won = r.a === t.idx ? r.as > r.bs : r.bs > r.as;
-    let g = (won ? .6 : -.35) + (inTop[t.idx]||0) * .8 + (streakOf(t.idx) >= 3 ? .4 : streakOf(t.idx) <= -3 ? -.4 : 0) + .05 * (t.market||3);
+    const po = G.phase === 'playoffs';
+    let g = (won ? (po ? .9 : .6) : (po ? -.5 : -.35)) + (po && won && G.playoffs && G.playoffs.round === 3 ? 8 : 0) + (inTop[t.idx]||0) * .8 + (streakOf(t.idx) >= 3 ? .4 : streakOf(t.idx) <= -3 ? -.4 : 0) + .05 * (t.market||3);
     if(t.idx === ut){
       const st = M.style || 'hype';
       if(st === 'hype' && g > 0) g *= 1.1; if(st === 'trash'){ if(g > 0) g *= 1.35; else g -= .4; } if(st === 'humble' && g < 0) g *= .7;
@@ -2806,7 +2807,7 @@ function mediaWeek(results){
     t.fol = Math.max(50, Math.round(t.fol * (1 + g/100)));
   });
   const chg = before ? (me.fol - before) / before * 100 : 0;
-  M.hist.push({y:G.year, w:wk, v:me.fol}); if(M.hist.length > 60) M.hist.shift();
+  M.hist.push({y:G.year, w:wk, v:me.fol, po: G.phase === 'playoffs', viral: !!viral}); if(M.hist.length > 60) M.hist.shift();
   /* player mode: personal followers */
   if(G.mode === 'player'){ const p = mePlayer(); if(p){ const mine = weekHl.filter(h => h.pids && h.pids.includes(p.id)).length, onTop = M.top.ids.map(hlFind).filter(h => h && h.pids && h.pids.includes(p.id)).length;
     const gp = G.playerGamePlayed ? 1 : 0; const g2 = gp * 2.5 + mine * 4 + onTop * 6 + (ures && ((ures.a === ut) === (ures.as > ures.bs)) ? .4 : -.2) + (viral && weekHl[0].pids.includes(p.id) ? 6 : 0);
@@ -2845,7 +2846,9 @@ function mediaLedger(results, weekHl, ures){
   if(G.mode === 'coachgm' && G.confidence < 30) items.push({k:'Hot seat', t:'Sources say patience is thinning in '+me.city+'. Owner wants answers.'});
   if(M.buzzWhy && M.buzzWhy.length) items.push({k:'Front office', t: me.city+' '+M.buzzWhy.join(', ')+'.'});
   const att = G.teams.filter(t => t.att && t.att.y === G.year && t.att.g).sort((a,b) => b.att.tot/b.att.g - a.att.tot/a.att.g)[0]; if(att) items.push({k:'Gate', t: att.city+' leads the league at '+Math.round(att.att.tot/att.att.g).toLocaleString()+' a game.'});
-  M.ledger.unshift({y:G.year, w:G.week, head: head || 'WEEK '+G.week+' IN THE BOOKS', sub, items, pr: powerRank().slice(0, 10)});
+  const po = G.phase === 'playoffs', rn = po ? (['','Semifinals','Conference Finals','NGL Championship'][G.playoffs.round] || 'Playoffs') : '';
+  if(po){ const champ = G.playoffs.round === 3 ? results[0] : null; if(champ){ const wi = champ.as > champ.bs ? champ.a : champ.b; head = G.teams[wi].name.toUpperCase()+' ARE CHAMPIONS'; sub = G.teams[wi].city+' wins the NGL title '+Math.max(champ.as, champ.bs)+'-'+Math.min(champ.as, champ.bs)+'.'; } else if(head) head = rn.toUpperCase()+': '+head; else head = rn.toUpperCase()+' IN THE BOOKS'; }
+  M.ledger.unshift({y:G.year, w:G.week, po, rn, head: head || 'WEEK '+G.week+' IN THE BOOKS', sub, items, pr: po ? [] : powerRank().slice(0, 10), games: po ? results.map(r => ({a:r.a, b:r.b, as:r.as, bs:r.bs, att: r.att ? r.att.n : null})) : null});
   if(M.ledger.length > 14) M.ledger.length = 14;
   mediaIssue = 0;
 }
@@ -2896,6 +2899,18 @@ function setMediaTab(t){ mediaTab = t; render(); }
 function sparkSVG(pts, w, h){ if(pts.length < 2) return ''; const vs = pts.map(p => p.v), lo = Math.min(...vs), hi = Math.max(...vs), rg = (hi - lo) || 1;
   const d = vs.map((v,i) => (i ? 'L' : 'M') + (i/(vs.length-1)*w).toFixed(1) + ' ' + (h - (v-lo)/rg*h).toFixed(1)).join(' ');
   return '<svg width="100%" height="'+h+'" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><path d="'+d+'" fill="none" stroke="var(--gold)" stroke-width="2"/></svg>'; }
+function trendSVG(pts, fmt, opt){
+  opt = opt || {}; if(pts.length < 2) return '<p class="sub" style="font-size:10.5px">Trend shows after two '+(opt.unit||'weeks')+'.</p>';
+  const W = 300, H = 92, L = 34, R = 6, T = 8, B = 16, vs = pts.map(p => p.v);
+  let lo = opt.lo != null ? Math.min(opt.lo, ...vs) : Math.min(...vs), hi = opt.hi != null ? Math.max(opt.hi, ...vs) : Math.max(...vs); if(hi === lo){ hi += 1; lo -= 1; }
+  const X = i => L + i / (pts.length - 1) * (W - L - R), Y = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+  let g = '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(hi)+'" y2="'+Y(hi)+'" stroke="rgba(255,255,255,.08)"/><line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(lo)+'" y2="'+Y(lo)+'" stroke="rgba(255,255,255,.12)"/>' +
+    '<text x="'+(L-4)+'" y="'+(Y(hi)+3)+'" text-anchor="end" font-size="9" fill="#9fb3a6">'+fmt(hi)+'</text><text x="'+(L-4)+'" y="'+(Y(lo)+3)+'" text-anchor="end" font-size="9" fill="#9fb3a6">'+fmt(lo)+'</text>';
+  g += '<path d="'+pts.map((p,i) => (i?'L':'M')+X(i).toFixed(1)+' '+Y(p.v).toFixed(1)).join(' ')+'" fill="none" stroke="var(--gold)" stroke-width="2"/>';
+  const step = Math.max(1, Math.ceil(pts.length / 8));
+  pts.forEach((p,i) => { if(p.mark) g += '<circle cx="'+X(i)+'" cy="'+Y(p.v)+'" r="3.2" fill="'+(p.markCol||'#7fe0a1')+'"><title>'+esc(p.tip||'')+'</title></circle>'; if(i % step === 0 || i === pts.length - 1) g += '<text x="'+X(i)+'" y="'+(H-3)+'" text-anchor="middle" font-size="8.5" fill="#9fb3a6">'+esc(p.lbl)+'</text>'; });
+  return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="'+H+'">'+g+'</svg>';
+}
 function mediaHTML(){
   const M = ensureMedia(), me = meT();
   const tabs = '<div class="lt-tabs">'+[['ledger','Ledger'],['feed','Feed'],['hl','Highlights'],['fans','Fans and Followers']].map(x => '<button class="fbtn'+(mediaTab===x[0]?' on':'')+'" onclick="setMediaTab(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div>';
@@ -2908,10 +2923,11 @@ function mediaLedgerHTML(){
   const M = ensureMedia(); if(!M.ledger.length) return '<p class="sub" style="padding:16px">The Ledger prints after your first regular season game.</p>';
   const L = M.ledger[clamp(mediaIssue, 0, M.ledger.length-1)];
   const nav = '<span class="md-nav"><button class="btn tiny"'+(mediaIssue >= M.ledger.length-1 ? ' disabled' : '')+' onclick="mediaIssue++;render()">Older</button><button class="btn tiny"'+(mediaIssue <= 0 ? ' disabled' : '')+' onclick="mediaIssue--;render()">Newer</button></span>';
-  return '<div class="md-paper"><div class="md-mast"><span>THE GRIDIRON LEDGER</span><small>'+L.y+' · Week '+L.w+'</small>'+nav+'</div>' +
+  return '<div class="md-paper"><div class="md-mast"><span>THE GRIDIRON LEDGER</span><small>'+L.y+' · '+(L.po ? esc(L.rn)+' edition' : 'Week '+L.w)+'</small>'+nav+'</div>' +
     '<div class="md-cols"><div><div class="md-head">'+esc(L.head)+'</div><p class="md-sub">'+esc(L.sub||'')+'</p>' +
     L.items.map(it => '<div class="md-item"><b>'+esc(it.k)+'</b> '+esc(it.t)+(it.hl ? ' <a href="#" onclick="event.preventDefault();hlOpen('+it.hl+')">Watch</a>' : '')+'</div>').join('') + '</div>' +
-    '<div class="md-pr"><div class="md-prh">Power rankings</div>'+L.pr.map((ti,i) => { const t = G.teams[ti]; return '<div class="md-pri'+(ti===G.userTeam?' me':'')+'"><span>'+(i+1)+'</span>'+esc(t.city)+' <small>'+t.w+'-'+t.l+'</small></div>'; }).join('')+'</div></div></div>';
+    (L.po ? '<div class="md-pr"><div class="md-prh">Bracket results</div>'+(L.games||[]).map(g => { const wi = g.as > g.bs ? g.a : g.b, li = wi === g.a ? g.b : g.a; return '<div class="md-pri'+(g.a===G.userTeam||g.b===G.userTeam?' me':'')+'"><span></span>'+esc(G.teams[wi].abbr)+' '+Math.max(g.as,g.bs)+', '+esc(G.teams[li].abbr)+' '+Math.min(g.as,g.bs)+(g.att ? ' <small>'+g.att.toLocaleString()+'</small>' : '')+'</div>'; }).join('')+'</div>'
+     : '<div class="md-pr"><div class="md-prh">Power rankings</div>'+L.pr.map((ti,i) => { const t = G.teams[ti]; return '<div class="md-pri'+(ti===G.userTeam?' me':'')+'"><span>'+(i+1)+'</span>'+esc(t.city)+' <small>'+t.w+'-'+t.l+'</small></div>'; }).join('')+'</div>')+'</div></div>';
 }
 function mediaFeedHTML(){
   const M = ensureMedia();
@@ -2923,7 +2939,7 @@ function mediaFeedHTML(){
 }
 function mediaHlHTML(){
   const M = ensureMedia(), top = M.top ? M.top.ids.map(hlFind).filter(Boolean) : [], mine = M.hl.filter(h => h.ti === G.userTeam).slice().reverse().slice(0, 20);
-  const row = (h, i) => '<tr><td>'+(i != null ? '<b style="color:var(--gold)">'+(i+1)+'</b>' : '')+'</td><td style="text-align:left">'+esc(h.title)+'</td><td>'+esc(G.teams[h.ti].abbr)+'</td><td class="sub">'+(h.w === 'PO' ? 'PO' : 'Wk '+h.w)+(h.live ? '' : ' · sim')+'</td><td><button class="btn tiny primary" onclick="hlOpen('+h.id+')">Watch</button></td></tr>';
+  const row = (h, i) => '<tr><td>'+(i != null ? '<b style="color:var(--gold)">'+(i+1)+'</b>' : '')+'</td><td style="text-align:left">'+esc(h.title)+'</td><td>'+esc(G.teams[h.ti].abbr)+'</td><td class="sub">'+(h.po ? 'PO' : 'Wk '+h.w)+(h.live ? '' : ' · sim')+'</td><td><button class="btn tiny primary" onclick="hlOpen('+h.id+')">Watch</button></td></tr>';
   return '<div class="md-hl"><div><div class="pc-h">League top 10'+(M.top ? ' · Week '+M.top.w : '')+(top.length ? ' <button class="btn tiny" onclick="hlReel(['+top.map(h => h.id).join(',')+'])">Play reel</button>' : '')+'</div><table class="tbl lt-tbl">'+(top.length ? top.map(row).join('') : '<tr><td class="sub">Top 10 posts after the week.</td></tr>')+'</table></div>' +
     '<div><div class="pc-h">'+esc(meT().abbr)+' highlights</div><table class="tbl lt-tbl">'+(mine.length ? mine.map(h => row(h, null)).join('') : '<tr><td class="sub">No highlights yet.</td></tr>')+'</table><p class="sub" style="font-size:10px">Your live games save real plays. Simmed games get recreations. Making the top 10 grows followers.</p></div></div>';
 }
@@ -2931,10 +2947,10 @@ function mediaFansHTML(){
   const M = ensureMedia(), me = meT(), a = me.att && me.att.y === G.year ? me.att : null;
   const rk = G.teams.slice().sort((x,y) => y.fol - x.fol), myRk = rk.findIndex(t => t.idx === G.userTeam) + 1;
   const attRk = G.teams.filter(t => t.att && t.att.y === G.year && t.att.g).sort((x,y) => y.att.tot/y.att.g - x.att.tot/x.att.g);
-  const c1 = '<div class="pc-g"><div class="pc-h">'+(G.mode === 'player' ? 'Your following' : 'Followers')+'</div><div class="md-big">'+fmtFol(G.mode === 'player' ? M.pf : me.fol)+'</div>'+sparkSVG(G.mode === 'player' ? M.pfHist : M.hist, 200, 40) +
+  const c1 = '<div class="pc-g"><div class="pc-h">'+(G.mode === 'player' ? 'Your following' : 'Followers')+'</div><div class="md-big">'+fmtFol(G.mode === 'player' ? M.pf : me.fol)+'</div>'+trendSVG((G.mode === 'player' ? M.pfHist : M.hist).slice(-20).map(h => ({v:h.v, lbl:(h.po ? 'PO' : 'W'+h.w), mark:h.viral, markCol:'#F2A24A', tip:'Viral week'})), fmtFol) + (M.hist.some(h => h.viral) ? '<div class="sub" style="font-size:9.5px">Orange dot: viral week</div>' : '') +
     (G.mode !== 'player' ? '<div class="pk-kv"><span>League rank</span><b>#'+myRk+' of '+G.teams.length+'</b></div><div class="pk-kv"><span>Fan approval</span><b>'+(G.fanApproval==null?50:G.fanApproval)+'/100</b></div>' : '<div class="pk-kv"><span>Team followers</span><b>'+fmtFol(me.fol)+'</b></div>') +
     (G.mode === 'player' ? '' : '<div class="pk-kv"><span>Owner media mood</span><b style="color:'+(M.heat>0?'#7fe0a1':M.heat<0?'#ff8a8a':'inherit')+'">'+(M.heat>0?'+':'')+(M.heat||0)+'</b></div>'+(M.heatWhy ? '<div class="sub" style="font-size:10px">'+esc(M.heatWhy)+'</div>' : ''))+'</div>';
-  const c2 = '<div class="pc-g"><div class="pc-h">Attendance</div>' + (a ? '<div class="md-big">'+Math.round(a.tot/a.g).toLocaleString()+'</div><div class="pk-kv"><span>Avg fill</span><b>'+Math.round(a.fill/a.g*100)+'%</b></div><div class="pk-kv"><span>Sellouts</span><b>'+a.sell+' of '+a.g+'</b></div><div class="pk-kv"><span>Capacity</span><b>'+(stadiumOf(G.userTeam).cap*1000).toLocaleString()+'</b></div><div class="pk-kv"><span>League rank</span><b>#'+(attRk.findIndex(t => t.idx === G.userTeam)+1)+'</b></div>' : '<p class="sub">No home games yet this season.</p>') +
+  const c2 = '<div class="pc-g"><div class="pc-h">Attendance</div>' + (a ? '<div class="md-big">'+Math.round(a.tot/a.g).toLocaleString()+'</div><div class="pk-kv"><span>Avg fill</span><b>'+Math.round(a.fill/a.g*100)+'%</b></div><div class="pk-kv"><span>Sellouts</span><b>'+a.sell+' of '+a.g+'</b></div><div class="pk-kv"><span>Capacity</span><b>'+(stadiumOf(G.userTeam).cap*1000).toLocaleString()+'</b></div><div class="pk-kv"><span>League rank</span><b>#'+(attRk.findIndex(t => t.idx === G.userTeam)+1)+'</b></div>' + trendSVG((a.log||[]).map(x => ({v: Math.round(x.f*100), lbl:(x.po ? 'PO' : 'W'+x.w), mark: x.f >= 1, tip: x.n.toLocaleString()+' vs '+(G.teams[x.o] ? G.teams[x.o].abbr : '')})), v => v+'%', {lo:80, hi:100, unit:'home games'}) + '<div class="sub" style="font-size:9.5px">Fill % by home game. Green dot: sellout.</div>' : '<p class="sub">No home games yet this season.</p>') +
     '<div class="pc-h" style="margin-top:6px">Most followed</div>'+rk.slice(0, 6).map((t,i) => '<div class="pk-kv'+(t.idx===G.userTeam?' md-me':'')+'"><span>'+(i+1)+'. '+esc(t.city)+'</span><b>'+fmtFol(t.fol)+'</b></div>').join('')+'</div>';
   const offers = M.offers.map(o => '<div class="md-offer"><b>'+esc(o.brand)+'</b> '+money(o.amt)+'/yr x '+o.yrs+' <small class="sub">unlocked at '+fmtFol(o.tier)+'</small><div><button class="btn tiny primary" onclick="mediaAccept('+o.id+')">Sign</button><button class="btn tiny" onclick="mediaDecline('+o.id+')">Pass</button></div></div>').join('');
   const deals = M.deals.filter(d => !d.declined && G.year < d.end).map(d => '<div class="pk-kv"><span>'+esc(d.brand)+'</span><b>'+money(d.amt)+'/yr thru '+d.end+'</b></div>').join('');
@@ -4603,8 +4619,8 @@ function gpOffMode(ti){ const a = gpActive(ti); return a.hurry || a.pass ? 'pass
 function gpFinish(){
   if(!GM || !GM.snp || GM.preseason) return;
   const ut = G.userTeam, mine = GM.home === ut || GM.away === ut;
-  [GM.home, GM.away].forEach(ti => G.teams[ti].roster.forEach(p => { const n = GM.snp[p.id]; if(n && !GM.playoff) stOf(p).snp = (stOf(p).snp||0) + n; }));
-  if(!mine || GM.playoff) return;
+  [GM.home, GM.away].forEach(ti => G.teams[ti].roster.forEach(p => { const n = GM.snp[p.id]; if(!n) return; stOf(p).snp = (stOf(p).snp||0) + n; if(GM.playoff){ p.pst = p.pst || blankStats(); p.pst.snp = (p.pst.snp||0) + n; } }));
+  if(!mine) return;
   const out = {o: GM.uPl[ut+'o']||0, d: GM.uPl[ut+'d']||0, p:{}};
   meT().roster.forEach(p => { const n = GM.snp[p.id]||0; if(!n && !gpFor(ut).tgt[p.id]) return; const side = ['QB','RB','WR','TE','OL'].includes(p.pos) ? out.o : out.d;
     out.p[p.id] = {n, sh: side ? n / side : 0, f: Math.round(GM.fat[p.id]||0)}; });
@@ -4631,7 +4647,7 @@ function gpQuickSnaps(res){
       });
     });
   } finally { LINEUP = prevLU; }
-  Object.keys(out.p).forEach(id => { const f = findPlayer(+id); if(f && f.p) stOf(f.p).snp = (stOf(f.p).snp||0) + out.p[id].n; });
+  Object.keys(out.p).forEach(id => { const f = findPlayer(+id); if(f && f.p){ stOf(f.p).snp = (stOf(f.p).snp||0) + out.p[id].n; if(G.phase === 'playoffs'){ f.p.pst = f.p.pst || blankStats(); f.p.pst.snp = (f.p.pst.snp||0) + out.p[id].n; } } });
   G.lastGameSnaps = out;
 }
 /* weekly payoffs from the last game's snaps (user team, regular season) */
@@ -5130,15 +5146,17 @@ function ownerGameDelta(res, won){
   const diff = op ? ovr(op) - ovr(me) : 0;
   if(won && diff >= 4){ d += 2; why.push('upset'); }
   if(!won && diff <= -4){ d -= 2; why.push('lost to weaker team'); }
-  if(G.week >= 13 && me.w + (won ? 0 : 0) >= me.l - 1){ d += won ? 1 : -1; why.push('playoff race'); }
+  if(G.phase !== 'playoffs' && G.week >= 13 && me.w + (won ? 0 : 0) >= me.l - 1){ d += won ? 1 : -1; why.push('playoff race'); }
   if(G.media && G.media.heat){ d += G.media.heat; why.push('media '+(G.media.heat > 0 ? '+' : '')+G.media.heat+(G.media.heatWhy ? ' ('+G.media.heatWhy+')' : '')); G.media.heat = 0; }
-  G.ownerWhy = 'Owner '+(d >= 0 ? '+' : '')+d+': '+(won ? 'win' : 'loss')+(why.length ? ', '+why.join(', ') : '');
+  if(G.phase === 'playoffs' && G.playoffs){ const champ = G.playoffs.round === 3; d = Math.round(d * (champ ? 2 : 1.5)) + (won ? 3 : -1); why.unshift(champ ? 'title game x2' : 'playoffs x1.5'); }
+  G.ownerWhy = 'Owner '+(d >= 0 ? '+' : '')+d+': '+(G.phase === 'playoffs' ? 'playoff ' : '')+(won ? 'win' : 'loss')+(why.length ? ', '+why.join(', ') : '');
   return d;
 }
-function finishWeek(userRes, liveBox){
-  const gpS = G.lastGameSnaps; G.lastGameSnaps = null; if(gpS) G.gpLast = gpS; GP_CUR = gpS;
+/* ---------- weekly team effects shared by regular season and playoff weeks ---------- */
+function inGameWeek(){ return G.phase === 'hub' || (G.phase === 'playoffs' && !!playoffUserGame()); }
+function wkFormFx(gpS){
   try { pmCampWeekly(); } catch(e){ console.error(e); }
-  if(G.mode === 'coachgm' && G.phase === 'hub') try { prWeekEnd(meT()); } catch(e){ console.error('prWeekEnd', e); }
+  if(G.mode === 'coachgm' && (G.phase === 'hub' || G.phase === 'playoffs')) try { prWeekEnd(meT()); } catch(e){ console.error('prWeekEnd', e); }
   revertTempLineups();
   grantWeeklyScoutPoints();
   try { collegeWeek(); } catch(e){ console.error('college week', e); }
@@ -5158,6 +5176,83 @@ function finishWeek(userRes, liveBox){
   G.drillsUsedThisWeek = 0;
   G.practiceDay = 0;
   G.practiceScene = null;
+}
+function wkPmFx(){
+  if(G.mode === 'player' && G.playerId){
+    const myP = mePlayer();
+    if(myP){
+      if(myP.fatigue === undefined) myP.fatigue = 0;
+      const plan = G.playerWeekPlan || [null,null,null,null,null];
+      plan.forEach(day => { if(day === 'rest') myP.fatigue -= 8; else if(day === 'practice') myP.fatigue += 4; });
+      if(G.playerGamePlayed) myP.fatigue += 15;
+      myP.fatigue = clamp(myP.fatigue, 0, 100);
+      const practicesThisWeek = plan.filter(day => day === 'practice').length;
+      try { pmWeekBond(myP, practicesThisWeek); } catch(e){ console.error(e); }
+      G.practiceAccum = (G.practiceAccum || 0) + practicesThisWeek;
+      const earnedPts = Math.floor(G.practiceAccum / 2);
+      if(earnedPts > 0){
+        G.practiceAccum -= earnedPts * 2;
+        G.trainPts = (G.trainPts || 0) + earnedPts;
+        logEv(myP, 'dev', 'Earned '+earnedPts+' train pt'+(earnedPts!==1?'s':'')+' from practice reps', 0);
+      }
+    }
+    // deliberately NOT reset — last week's practice/rest plan carries forward as a standing schedule
+    // until the player changes it, rather than needing to be re-set every single week
+  }
+}
+function wkRelFx(won){
+  const me = meT();
+  me.roster.forEach(p => {
+    ensureBio(p);
+    if(p.ir) return;
+    bumpRel(p, 'coach', p.dressed !== false ? .3 : -.3); // usage
+    bumpRel(p, 'coach', won ? .2 : -.1); // winning vs losing
+    const pc = G.staff && G.staff.pos && G.staff.pos[p.pos];
+    if(pc) bumpRel(p, 'pos:'+p.pos, (pc.rating-70)/40);
+    ['OC','DC','STC'].forEach(role => {
+      const isOff = ['QB','RB','WR','TE','OL'].includes(p.pos), isDef = ['DL','LB','CB','S'].includes(p.pos);
+      if((role==='OC'&&isOff)||(role==='DC'&&isDef)||(role==='STC'&&SPEC[p.pos])){
+        const c = G.staff && G.staff[role];
+        if(c) bumpRel(p, role, (c.rating-70)/50);
+      }
+    });
+  });
+}
+function wkInjFx(gpS, wx){
+  // heal, then risk a new injury to a dressed player
+  G.teams.forEach(t => t.roster.forEach(p => { if(p.injWeeks > 0 && !p.ir) p.injWeeks--; }));
+  G.lastInjury = null;
+  const me = meT(), myFx = wxFx(wx);
+  try { gpWeekFx(gpS); } catch(e){ console.error('gp fx', e); }
+  if(myFx.fatigue) me.roster.forEach(p => { if(p.dressed !== false && p.injWeeks === 0) p.fatigue = clamp((p.fatigue||0) + Math.round(myFx.fatigue*prCondMult(p)), 0, 100); });
+  const dhAll = me.roster.filter(p => p.injWeeks === 0 && p.dressed !== false && !SPEC[p.pos]), avgFat = dhAll.length ? dhAll.reduce((a,p) => a + (p.fatigue||0), 0) / dhAll.length : 0;
+  if(Math.random() < .22*myFx.inj*(1 + Math.max(0, avgFat - 40) / 100)){
+    const dressedHealthy = dhAll;
+    if(dressedHealthy.length){
+      let pool = dressedHealthy;
+      if(G.mode === 'player' && G.playerId){
+        const myP = dressedHealthy.find(p => p.id === G.playerId);
+        if(myP && (myP.fatigue||0) >= 50){
+          const extra = (myP.fatigue||0) >= 75 ? 4 : 2;
+          pool = dressedHealthy.concat(Array(extra).fill(myP));
+        }
+      }
+      pool = pool.concat(...pool.filter(x => (x.injProne||1) > 1).map(x => Array((x.injProne||1)-1).fill(x)));
+      { const W = pool.map(x => ((x.fatigue||0) > 70 ? 1.6 : (x.fatigue||0) >= 40 ? 1.25 : 1) * gpInjW(x, gpS)), tot = W.reduce((a,b) => a+b, 0); let r = Math.random() * tot, k = 0; while(k < W.length - 1 && (r -= W[k]) > 0) k++; pool = [pool[k]]; }
+      let p = pick(pool);
+      if(p.ironMan && Math.random() < .25){ const alt = pool.filter(x => !x.ironMan); if(alt.length) p = pick(alt); }
+      p.injWeeks = rollInjuryWeeks(1,4);
+      if(p.id === G.playerId && G.mode === 'player' && G.pmCare && G.pmCare !== 'basic') p.injWeeks = Math.max(1, Math.round(p.injWeeks * (G.pmCare === 'elite' ? .8 : .9)));
+      G.lastInjury = p;
+      logEv(p, 'inj', 'Injured — out '+p.injWeeks+' wk'+(p.injWeeks>1?'s':''), 0);
+      if(Math.random() < .25*sncSetbackMult() && p.rating > 55){ p.rating--; logEv(p, 'inj', 'Injury setback — never quite the same', -1); }
+    }
+  }
+  if(G.lastGameReport){ G.lastGameReport.injury = G.lastInjury; try { G.lastGameReport.snaps = gpSnapReport(gpS); } catch(e){} }
+}
+function finishWeek(userRes, liveBox){
+  const gpS = G.lastGameSnaps; G.lastGameSnaps = null; if(gpS) G.gpLast = gpS; GP_CUR = gpS;
+  wkFormFx(gpS);
   const wk = G.schedule[G.week-1];
   const results = [];
   G.weekDevs = [];
@@ -5190,74 +5285,10 @@ function finishWeek(userRes, liveBox){
     // position isn't individually tracked in the sim (e.g. OL) — fall back to a smaller team-outcome nudge
     G.confidence = clamp(G.confidence + (won ? 2 : -2), 0, 100);
   }
-  if(G.mode === 'player' && G.playerId){
-    const myP = mePlayer();
-    if(myP){
-      if(myP.fatigue === undefined) myP.fatigue = 0;
-      const plan = G.playerWeekPlan || [null,null,null,null,null];
-      plan.forEach(day => { if(day === 'rest') myP.fatigue -= 8; else if(day === 'practice') myP.fatigue += 4; });
-      if(G.playerGamePlayed) myP.fatigue += 15;
-      myP.fatigue = clamp(myP.fatigue, 0, 100);
-      const practicesThisWeek = plan.filter(day => day === 'practice').length;
-      try { pmWeekBond(myP, practicesThisWeek); } catch(e){ console.error(e); }
-      G.practiceAccum = (G.practiceAccum || 0) + practicesThisWeek;
-      const earnedPts = Math.floor(G.practiceAccum / 2);
-      if(earnedPts > 0){
-        G.practiceAccum -= earnedPts * 2;
-        G.trainPts = (G.trainPts || 0) + earnedPts;
-        logEv(myP, 'dev', 'Earned '+earnedPts+' train pt'+(earnedPts!==1?'s':'')+' from practice reps', 0);
-      }
-    }
-    // deliberately NOT reset — last week's practice/rest plan carries forward as a standing schedule
-    // until the player changes it, rather than needing to be re-set every single week
-  }
+  wkPmFx();
   G.career[won ? 'w' : 'l']++;
-  me.roster.forEach(p => {
-    ensureBio(p);
-    if(p.ir) return;
-    bumpRel(p, 'coach', p.dressed !== false ? .3 : -.3); // usage
-    bumpRel(p, 'coach', won ? .2 : -.1); // winning vs losing
-    const pc = G.staff && G.staff.pos && G.staff.pos[p.pos];
-    if(pc) bumpRel(p, 'pos:'+p.pos, (pc.rating-70)/40);
-    ['OC','DC','STC'].forEach(role => {
-      const isOff = ['QB','RB','WR','TE','OL'].includes(p.pos), isDef = ['DL','LB','CB','S'].includes(p.pos);
-      if((role==='OC'&&isOff)||(role==='DC'&&isDef)||(role==='STC'&&SPEC[p.pos])){
-        const c = G.staff && G.staff[role];
-        if(c) bumpRel(p, role, (c.rating-70)/50);
-      }
-    });
-  });
-  // heal, then risk a new injury to a dressed player
-  G.teams.forEach(t => t.roster.forEach(p => { if(p.injWeeks > 0 && !p.ir) p.injWeeks--; }));
-  G.lastInjury = null;
-  const myWkGame = G.schedule && G.schedule[G.week-1] && G.schedule[G.week-1].find(x => x.a===G.userTeam || x.b===G.userTeam);
-  const myFx = wxFx(myWkGame && myWkGame.wx);
-  try { gpWeekFx(gpS); } catch(e){ console.error('gp fx', e); }
-  if(myFx.fatigue) me.roster.forEach(p => { if(p.dressed !== false && p.injWeeks === 0) p.fatigue = clamp((p.fatigue||0) + Math.round(myFx.fatigue*prCondMult(p)), 0, 100); });
-  const dhAll = me.roster.filter(p => p.injWeeks === 0 && p.dressed !== false && !SPEC[p.pos]), avgFat = dhAll.length ? dhAll.reduce((a,p) => a + (p.fatigue||0), 0) / dhAll.length : 0;
-  if(Math.random() < .22*myFx.inj*(1 + Math.max(0, avgFat - 40) / 100)){
-    const dressedHealthy = dhAll;
-    if(dressedHealthy.length){
-      let pool = dressedHealthy;
-      if(G.mode === 'player' && G.playerId){
-        const myP = dressedHealthy.find(p => p.id === G.playerId);
-        if(myP && (myP.fatigue||0) >= 50){
-          const extra = (myP.fatigue||0) >= 75 ? 4 : 2;
-          pool = dressedHealthy.concat(Array(extra).fill(myP));
-        }
-      }
-      pool = pool.concat(...pool.filter(x => (x.injProne||1) > 1).map(x => Array((x.injProne||1)-1).fill(x)));
-      { const W = pool.map(x => ((x.fatigue||0) > 70 ? 1.6 : (x.fatigue||0) >= 40 ? 1.25 : 1) * gpInjW(x, gpS)), tot = W.reduce((a,b) => a+b, 0); let r = Math.random() * tot, k = 0; while(k < W.length - 1 && (r -= W[k]) > 0) k++; pool = [pool[k]]; }
-      let p = pick(pool);
-      if(p.ironMan && Math.random() < .25){ const alt = pool.filter(x => !x.ironMan); if(alt.length) p = pick(alt); }
-      p.injWeeks = rollInjuryWeeks(1,4);
-      if(p.id === G.playerId && G.mode === 'player' && G.pmCare && G.pmCare !== 'basic') p.injWeeks = Math.max(1, Math.round(p.injWeeks * (G.pmCare === 'elite' ? .8 : .9)));
-      G.lastInjury = p;
-      logEv(p, 'inj', 'Injured — out '+p.injWeeks+' wk'+(p.injWeeks>1?'s':''), 0);
-      if(Math.random() < .25*sncSetbackMult() && p.rating > 55){ p.rating--; logEv(p, 'inj', 'Injury setback — never quite the same', -1); }
-    }
-  }
-  if(G.lastGameReport){ G.lastGameReport.injury = G.lastInjury; try { G.lastGameReport.snaps = gpSnapReport(gpS); } catch(e){} }
+  wkRelFx(won);
+  { const myWkGame = G.schedule && G.schedule[G.week-1] && G.schedule[G.week-1].find(x => x.a===G.userTeam || x.b===G.userTeam); wkInjFx(gpS, myWkGame && myWkGame.wx); }
   try { gmTradeTick(); } catch(e){ console.error('gm trades', e); }
   try { ensureFADepth(); proScoutGemWeek(); holdoutWeek(); } catch(e){ console.error('fa depth', e); }
   try { mediaWeek(results); } catch(e){ console.error('media week', e); }
@@ -5302,6 +5333,7 @@ function playoffUserGame(){
   return playoffGames().find(g => !g.done && (g.a === G.userTeam || g.b === G.userTeam));
 }
 function simPlayoffRound(){
+  const poRes = [];
   playoffGames().forEach(g => {
     if(g.done) return;
     const snap = snapshotStats([g.a, g.b]);
@@ -5315,12 +5347,31 @@ function simPlayoffRound(){
     g.report = buildGameReport(g.a, g.b, g.as, g.bs, snap, myRisers, null);
     g.round = G.playoffs.round; g.year = G.year; g.phase = 'playoffs';
     g.report.phase = 'playoffs'; g.report.round = G.playoffs.round;
+    r.report = g.report; g.wx = g.wx || r.wx; poRes.push({r, g, live:false});
   });
+  try { playoffWeekFx(poRes); } catch(e){ console.error('playoff week', e); }
   advancePlayoffRound();
+}
+/* a playoff round is a full week: practice payoffs, form, injuries, media */
+function playoffWeekFx(poRes){
+  const U = G._poUser; G._poUser = null;
+  const all = poRes.slice(); if(U) all.unshift({r:U.r, g:U.g, live:U.live});
+  const gpS = U ? U.gpS : null; G.lastGameSnaps = null; if(gpS) G.gpLast = gpS; GP_CUR = gpS;
+  const userIn = !!U;
+  if(userIn){
+    wkFormFx(gpS);
+    wkPmFx();
+    wkRelFx(U.won);
+    wkInjFx(gpS, U.g && U.g.wx);
+  } else { G.practiceDay = 0; G.practiceScene = null; }
+  all.forEach(x => { x.r.slot = 'PO'; try { mediaGame(x.r, x.g, x.live); } catch(e){ console.error('media po game', e); } if(x.g) x.g.att = x.r.att; if(x.g && x.g.report) x.g.report.att = x.r.att; });
+  try { mediaWeek(all.map(x => x.r)); } catch(e){ console.error('media po week', e); }
+  G.week++;
 }
 function recordPlayoffUserResult(res, liveBox){
   const g = playoffUserGame();
   const P = G.playoffs;
+  const gpS = G.lastGameSnaps; GP_CUR = gpS;
   g.as = (res.a === g.a) ? res.as : res.bs;
   g.bs = (res.a === g.a) ? res.bs : res.as;
   g.done = true; g.winner = g.as > g.bs ? g.a : g.b;
@@ -5328,21 +5379,25 @@ function recordPlayoffUserResult(res, liveBox){
   const ris = recordGameStats(g.a, g.b, g.as, g.bs, liveBox);
   const myRisers = ris.filter(p => meT().roster.includes(p)).map(p => ({id:p.id, name:p.name, pos:p.spot, ovr:p.rating}));
   g.report = buildGameReport(g.a, g.b, g.as, g.bs, snap, myRisers, null);
-  g.round = P.round; g.year = G.year; g.phase = 'playoffs';
+  g.round = P.round; g.year = G.year; g.phase = 'playoffs'; g.wx = g.wx || res.wx;
   g.report.phase = 'playoffs'; g.report.round = P.round;
   G.lastGameReport = g.report;
   const won = g.winner === G.userTeam;
   const isChamp = P.round === 3; // NGL Championship
   if(G.mode !== 'player'){
-    grantTrainPts(G.mode === 'player' ? (won ? (isChamp ? 7 : 5) : (isChamp ? 3 : 2)) : (won ? (isChamp ? 10 : 5) : (isChamp ? 4 : 2)));
-    G.confidence = clamp(G.confidence + (won ? 6 : -3), 0, 100);
-    G.ownerWhy = 'Owner '+(won ? '+6' : '-3')+': playoff '+(won ? 'win' : 'loss')+(isChamp ? ' in the title game' : '')+(won && G.confidence >= 100 ? ' (confidence already maxed at 100)' : ''); G.ownerDevWhy = null;
-    if(G.mode === 'coachgm' && !G.unemployed){ if(won && G.cc && !isStaffJob()) G.cc.poW = (G.cc.poW||0) + 1; try { ccWeekAfter(won, won ? 6 : -3); } catch(e){ console.error('ccWeek', e); } }
+    grantTrainPts(won ? (isChamp ? 10 : 5) : (isChamp ? 4 : 2));
+    try { studyTick(1); } catch(e){ console.error('study', e); }
+    let ownD = won ? 6 : -3; try { ownD = ownerGameDelta({a:g.a, b:g.b, as:g.as, bs:g.bs}, won); } catch(e){ console.error('ownerDelta', e); }
+    G.confidence = clamp(G.confidence + ownD, 0, 100);
+    if(won && G.confidence >= 100) G.ownerWhy += ' (confidence maxed at 100)';
+    G.ownerDevWhy = null;
+    if(G.mode === 'coachgm' && !G.unemployed){ if(won && G.cc && !isStaffJob()) G.cc.poW = (G.cc.poW||0) + 1; try { ccWeekAfter(won, ownD); } catch(e){ console.error('ccWeek', e); } }
   } else if(!G.playerGamePlayed){
     G.confidence = clamp(G.confidence + (won ? 3 : -3), 0, 100);
   }
   bumpFan(won ? 2 : -1);
   G.career[won ? 'w' : 'l']++;
+  G._poUser = { r: {a:g.a, b:g.b, as:g.as, bs:g.bs, wx: g.wx, report: g.report}, g, live: !!liveBox, won, gpS };
   simPlayoffRound();
 }
 function advancePlayoffRound(){
@@ -5364,7 +5419,7 @@ function advancePlayoffRound(){
       G.career.titles++;
       if(!G.franchiseHistory) G.franchiseHistory = { banners:[], ringOfHonor:[], ownershipLog:[] };
       G.franchiseHistory.banners.push({ year:G.year, season:G.season, owner: (G.mode === 'owner' && G.owner) ? G.owner.name : null });
-      if(G.mode !== 'player'){ G.confidence = clamp(G.confidence + 18, 0, 100); G.ownerWhy = 'Owner +24: won the championship'+(G.confidence >= 100 ? ' (confidence maxed at 100)' : ''); G.ownerDevWhy = null; }
+      if(G.mode !== 'player'){ G.confidence = clamp(G.confidence + 18, 0, 100); G.ownerWhy = (G.ownerWhy ? G.ownerWhy.replace(' (confidence maxed at 100)', '')+' · ' : '')+'+18 for the championship'+(G.confidence >= 100 ? ' (confidence maxed at 100)' : ''); G.ownerDevWhy = null; }
       bumpFan(15);
     }
     G.phase = 'offseason';
@@ -10138,7 +10193,7 @@ function gameReportHTML(){
     s += '<div class="hd disp" style="font-size:16px">'+(r.phase==='pre'?'Preseason':r.phase==='playoffs'?'Playoff Game':'Regular Season')+(r.week?' · Week '+r.week:'')+(r.round?' · Round '+r.round:'')+'</div>';
   }
   s += (r.teams ? '' : '<div class="finalscore mono" style="margin:6px 0">'+esc(tA.abbr)+' '+r.as+' — '+r.bs+' '+esc(tB.abbr)+'</div>') +
-    '<p class="sub">'+esc(tA.city+' '+tA.name)+' vs '+esc(tB.city+' '+tB.name)+'</p></div>';
+    '<p class="sub">'+esc(tA.city+' '+tA.name)+' vs '+esc(tB.city+' '+tB.name)+'</p>'+(r.att ? '<p class="sub" style="font-size:11px">Attendance '+attLine(r.att)+' at '+esc(stadiumName(r.a))+'</p>' : '')+'</div>';
 
   if(r.teams){
     // full box-score report (regular season / playoffs)
@@ -12251,7 +12306,7 @@ function drawRoom(t){
   }
   function weekState(){
     const gd = userGameDow(); const today = clamp(G.practiceDay||0,0,gd);
-    return {gd, today, canPractice: G.phase==='hub' && today<gd};
+    return {gd, today, canPractice: inGameWeek() && today<gd};
   }
   function snapshot(){
     const me=meT(), fh=G.franchiseHistory||{banners:[]};
@@ -12367,7 +12422,7 @@ function drawRoom(t){
     } else {
       const pg=playoffUserGame();
       b+='<span class="of-m" style="font-size:4.2em;color:var(--chalk)"><b style="color:var(--of-accent)">PLAYOFFS</b> · '+E(roundName())+(pg?' · '+(pg.a===G.userTeam?'vs ':'@ ')+E(G.teams[pg.a===G.userTeam?pg.b:pg.a].abbr):' · watching from home')+'</span><div class="of-acts">';
-      if(pg) b+='<button class="pri" onclick="playPlayoffGame()">▶ Coach Game</button><button onclick="simPlayoffUser()">Sim Game</button>';
+      if(pg){ const ws=weekState(); b+='</div><div class="of-wk">'+DAYS.map((d,i)=>'<div class="'+(i<ws.today?'past':'')+(i===ws.today&&i!==ws.gd?' today':'')+(i===ws.gd?' game':'')+'"><small>'+d+'</small><b>'+(i===ws.gd?'GAME':i<ws.today?'✓':'')+'</b></div>').join('')+'</div><div class="of-acts">'+prHudBtns()+(ws.canPractice?'<button onclick="enterPracticeScene()">🏃 Practice</button><button onclick="simToNextDay()">Sim Day →</button>':'')+'<button class="pri" onclick="playPlayoffGame()">▶ Coach Game</button><button onclick="simPlayoffUser()">Sim Game</button>'+(G.mode==='coachgm'&&!isStaffJob()?'<button onclick="openModal(\'gameplan\')">Game Plan</button>':''); }
       else b+='<button class="pri" onclick="simPlayoffRound()">Sim Round</button>';
       b+='</div>';
     }
@@ -17573,7 +17628,7 @@ function gameRowHTML(kind, idx, g, label, seasonView){
   const scoreHTML = played
     ? (clickable
         ? '<span class="pname" onclick="openGameReport(\''+kind+'\','+idx+','+g.a+','+g.b+','+sv+')" style="font-weight:700">'+g.as+' – '+g.bs+'</span>'
-        : '<b>'+g.as+' – '+g.bs+'</b>')
+        : '<b>'+g.as+' – '+g.bs+'</b>') + (g.att ? '<br><span class="sub" style="font-size:9.5px" title="Attendance">'+g.att.n.toLocaleString()+(g.att.f >= 1 ? ' · sellout' : '')+'</span>' : '')
     : '<span class="sub">—</span>';
   const meInGame = g.a === G.userTeam || g.b === G.userTeam;
   const slotTag = (!played && kind === 'reg' && g.slot && KICKOFF_SLOTS[g.slot]) ? '<br><span style="font-size:10px">'+KICKOFF_SLOTS[g.slot].label+'</span>' : '';
@@ -17884,9 +17939,11 @@ const RV_STATS = {
 };
 function rvStatLine(p){
   const b = blankStats(), add = o => { if(o) Object.keys(o).forEach(k => { if(typeof o[k] === 'number') b[k] = (b[k]||0) + o[k]; }); };
+  const sub = o => { if(o) Object.keys(o).forEach(k => { if(typeof o[k] === 'number' && k.slice(-2) !== 'lg') b[k] = Math.max(0, (b[k]||0) - o[k]); }); };
   if(rvStatMode === 'career'){ add(p.cst); add(p.st); return {s:b, lbl:'Career'}; }
-  if(p.st && (p.st.gp || p.st.snp)){ add(p.st); return {s:b, lbl:G.year}; }
-  const last = (p.seasonLog||[]).slice(-1)[0]; if(last){ add(last.st); return {s:b, lbl:last.year}; }
+  if(rvStatMode === 'playoffs'){ if(p.pst && (p.pst.gp || p.pst.snp)){ add(p.pst); return {s:b, lbl:G.year+' PO'}; } const lp = (p.seasonLog||[]).slice().reverse().find(l => l.post && (l.post.gp || l.post.snp)); if(lp){ add(lp.post); return {s:b, lbl:lp.year+' PO'}; } return {s:b, lbl:'-'}; }
+  if(p.st && (p.st.gp || p.st.snp)){ add(p.st); sub(p.pst); return {s:b, lbl:G.year}; }
+  const last = (p.seasonLog||[]).slice(-1)[0]; if(last){ add(last.st); sub(last.post); return {s:b, lbl:last.year}; }
   return {s:b, lbl:G.year};
 }
 function rvStatVal(s, k){
@@ -17906,7 +17963,7 @@ function rvStatsHTML(t){
     if(ret) cols.push(['kry','KR Yds'],['pry','PR Yds']);
     if(['QB','OL'].includes(g.pos)) cols.push(['snp','Snaps']);
     const val = (p, k) => k === 'ovr' ? p.rating : k === 'age' ? p.age : k === 'name' ? p.name.split(' ').pop() : rvStatVal(lines.get(p.id).s, k);
-    s += '<table class="tbl lt-tbl rv-tbl"><tr class="rv-gh"><th colspan="'+(4+cols.length)+'" style="text-align:left;color:'+(POS_COL[g.pos]||'var(--gold)')+'">'+g.pos+' <span class="sub">'+(rvStatMode==='career'?'career totals':'season')+'</span></th></tr><tr>'+rvTh('name','Player')+rvTh('age','Age')+rvTh('ovr','OVR')+cols.map(c => rvTh(c[0], c[1])).join('')+'<th class="sub">Yr</th></tr>';
+    s += '<table class="tbl lt-tbl rv-tbl"><tr class="rv-gh"><th colspan="'+(4+cols.length)+'" style="text-align:left;color:'+(POS_COL[g.pos]||'var(--gold)')+'">'+g.pos+' <span class="sub">'+(rvStatMode==='career'?'career totals':rvStatMode==='playoffs'?'playoffs':'regular season')+'</span></th></tr><tr>'+rvTh('name','Player')+rvTh('age','Age')+rvTh('ovr','OVR')+cols.map(c => rvTh(c[0], c[1])).join('')+'<th class="sub">Yr</th></tr>';
     rvSortList(g.ps, val).forEach(p => {
       const L = lines.get(p.id);
       s += '<tr>'+rvName(p)+'<td>'+p.age+'</td><td><b style="color:var(--gold)">'+p.rating+'</b></td>'+cols.map(c => { const v = rvStatVal(L.s, c[0]); return '<td'+(v?'':' class="sub"')+'>'+(typeof v === 'number' && v >= 1000 ? v.toLocaleString() : v)+'</td>'; }).join('')+'<td class="sub">'+L.lbl+'</td></tr>';
@@ -18057,7 +18114,7 @@ function rosterHTML(){
   const tabs = '<div class="lt-tabs">'+[['roster','Roster'],['attr','Attributes'],['stats','Stats'],['prog','Progression']].map(x => '<button class="fbtn'+(rosterTab===x[0]?' on':'')+'" onclick="setRosterTab(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div>';
   if(rosterTab === 'prog') return '<div class="lt-bar">'+tabs+'<div class="lt-info"></div><div class="lt-filt">'+teamSel+'</div></div>' + progressionTabHTML();
   if(rosterTab === 'attr' || rosterTab === 'stats'){
-    const seg = rosterTab === 'stats' ? '<span class="pl-seg">'+[['season','Season'],['career','Career']].map(x => '<button class="'+(rvStatMode===x[0]?'on':'')+'" onclick="rvStatMode=\''+x[0]+'\';render()">'+x[1]+'</button>').join('')+'</span>' : '<span class="sub" style="font-size:10.5px">Green best skill · red weakest</span>';
+    const seg = rosterTab === 'stats' ? '<span class="pl-seg">'+[['season','Season'],['playoffs','Playoffs'],['career','Career']].map(x => '<button class="'+(rvStatMode===x[0]?'on':'')+'" onclick="rvStatMode=\''+x[0]+'\';render()">'+x[1]+'</button>').join('')+'</span>' : '<span class="sub" style="font-size:10.5px">Green best skill · red weakest</span>';
     return '<div class="fit-page"><div class="lt-bar">'+tabs+'<div class="lt-info">'+seg+'</div><div class="lt-filt">'+posSel+teamSel+'</div></div><div class="lt-card"><div class="fit-box" style="--fit-off:178px">' + (rosterTab === 'attr' ? rvAttrHTML(me) : rvStatsHTML(me)) + '</div></div></div>';
   }
   const dc = dressedCount(me), limit = rosterLimit();
@@ -18968,7 +19025,7 @@ function prWeekEnd(me){
   return out;
 }
 function prRunRemaining(){
-  if(G.mode !== 'coachgm' || G.phase !== 'hub' || G.practiceScene) return 0;
+  if(G.mode !== 'coachgm' || !inGameWeek() || G.practiceScene) return 0;
   const gd = userGameDow(); let n = 0;
   while((G.practiceDay||0) < gd){ simPracticeDay(G.practiceDay||0); G.practiceDay = (G.practiceDay||0) + 1; n++; }
   prGameMorning();
@@ -19007,7 +19064,7 @@ function prPlanHTML(){
   let days = '<div class="pc-g pl-days"><span class="pc-h" style="margin:0">Week</span>'+PL_DN.map((d,i) => {
     if(i === gd) return '<div class="pl-day gm"><small>'+d+'</small><b>GAME</b></div>';
     if(i > gd) return '<div class="pl-day na"><small>'+d+'</small><b>-</b></div>';
-    const t = pl.days[i], done = G.phase === 'hub' && i < today, rep = done && G.prWeek && G.prWeek.k === G.year+':'+G.week && G.prWeek.days.find(x => x.dow === i);
+    const t = pl.days[i], done = inGameWeek() && i < today, rep = done && G.prWeek && G.prWeek.k === G.year+':'+G.week && G.prWeek.days.find(x => x.dow === i);
     return '<button class="pl-day '+t+(done?' done':'')+'" '+(done?'disabled title="Already done"':'onclick="plSetDay('+i+')"')+'><small>'+d+'</small><b>'+(done ? (rep ? (rep.type==='manual'?'Ran':PL_DAYT[rep.type]) : 'Done') : PL_DAYT[t])+'</b></button>'; }).join('')+'</div>';
   /* roster */
   let list = me.roster.filter(p => plFilter === 'ALL' || p.pos === plFilter || p.spot === plFilter);
@@ -19069,10 +19126,10 @@ function enterPracticeScene(){
 function simToNextDay(){
   if(G.mode !== 'coachgm') return;
   const gd = userGameDow(), d = G.practiceDay||0;
-  if(d < gd && G.phase === 'hub') simPracticeDay(d);
+  if(d < gd && inGameWeek()) simPracticeDay(d);
   G.practiceDay = Math.min(gd, d + 1);
   save();
-  if(prPlan().autoOpen && G.phase === 'hub') openModal('prreport'); else render();
+  if(prPlan().autoOpen && inGameWeek()) openModal('prreport'); else render();
 }
 function advanceToTeamPractice(){
   if(!G.practiceScene) return;
@@ -21513,11 +21570,13 @@ function playoffsHTML(){
   s += '</div></div>';
   return s;
 }
-function playPlayoffGame(){ startGame({game: playoffUserGame(), playoff:true}); if(GM && isPosCoach()) GM.spectate = true; }
+function playPlayoffGame(){ prRunRemaining(); startGame({game: playoffUserGame(), playoff:true}); if(GM && isPosCoach()) GM.spectate = true; }
 function simPlayoffUser(){
   const g = playoffUserGame();
+  prRunRemaining();
   pgSnap();
-  recordPlayoffUserResult(quickSim(g.a, g.b, g, currentDate()));
+  const qr = quickSim(g.a, g.b, g, currentDate()); try { gpQuickSnaps(qr); } catch(e){ console.error('gp quick po', e); }
+  recordPlayoffUserResult(qr);
   if(G.lastGameReport) G.lastGameReport.playoff = true;
   save();
   if(G.mode !== 'owner') openPostgame();
