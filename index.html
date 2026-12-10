@@ -14759,7 +14759,7 @@ function pickPlanHTML(cls){
       '<td class="sub" style="font-size:11px">'+(pick ? 'Plan takes <b style="color:var(--chalk)">'+esc(pick.name.split(' ').slice(-1)[0])+'</b> '+pick.spot : '')+'</td></tr>';
   });
   s += '<div class="sb-card"><div class="sb-h">Pick plan<em>priority per pick · odds he is still there · earlier planned picks already taken</em></div><div class="sb-scroll"><table class="sb-tbl pp-plan"><tr><th>Pick</th><th>Priority (in order)</th><th>Best at priority</th><th>Best available</th><th>Plan pick</th></tr>'+rows+'</table></div>' +
-    '<div class="sb-why">Plan pick = best at your first priority within 4 OVR of the best player available, else the next priority, else BPA. Sim to my pick and Sim rest follow this plan.</div></div>';
+    '<div class="sb-why">Plan pick = best at your first priority within 4 OVR of the best player available, else the next priority, else BPA. Sim rest and a GM-run draft follow this plan.</div></div>';
   return s;
 }
 function planAutoPick(t){
