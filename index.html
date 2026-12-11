@@ -2976,7 +2976,7 @@ function psSeasonEnd(){
   G.teams.forEach(t => {
     const list = psOf(t).slice(); t.ps = [];
     list.forEach(p => {
-      if(t.roster.length < LIMIT_OFF){ p.salary = minSalary(); p.years = 1; p.contract = null; p.contractYear = G.year; p.dressed = true; p.psInfo = null; t.roster.push(p); logEv(p, 'ct', 'Signed a reserve/future deal with '+t.city, 0); }
+      if(t.roster.length < LIMIT_OFF - 9){ p.salary = minSalary(); p.years = 1; p.contract = null; p.contractYear = G.year; p.dressed = true; p.psInfo = null; t.roster.push(p); logEv(p, 'ct', 'Signed a reserve/future deal with '+t.city, 0); }
       else { p.years = 0; p.psInfo = null; G.fa.push(p); }
     });
     if(t.idx === G.userTeam && list.length) logOwnerMove('Practice squad signed to future deals: '+list.length+' players.');
@@ -6806,7 +6806,7 @@ function setSnapPlan(g, v){ campState().plan[g] = v; save(); render(); }
 function runCampWeek(){
   try { pmHoldWeek(); } catch(e){ console.error(e); }
   try { studyTick(2); } catch(e){ console.error('study', e); }
-  try { if(campState().wk === 1){ rkAutoOptions(true); gmHandleDemands(); holdoutsAtCamp(); } } catch(e){ console.error('holdouts', e); }
+  try { if(campState().wk === 1){ rkAutoOptions(true); gmHandleDemands(); holdoutsAtCamp(); } holdoutTick('camp'); } catch(e){ console.error('holdouts', e); }
   const C = campState(), me = meT(), I = CAMP_INT[C.int] || CAMP_INT.normal;
   me.roster.forEach(p => {
     if(p.holdout || p.injWeeks > 0) return;
@@ -8575,7 +8575,7 @@ function contractDemandsOffseason(){
     if(Math.random() < chance){ p.demand = { ask: mkt, year: G.year, stage:'demand' }; logEv(p, 'ct', 'Wants a new deal · camp asking '+money(mkt)+'/yr', 0); if(t.idx === G.userTeam) G.demandsShow = G.year; }
   }));
   // AI clubs mostly pay up; the rest dig in
-  G.teams.forEach(t => { if(t.idx === G.userTeam) return; t.roster.forEach(p => { if(!p.demand) return; if(Math.random() < .7 && capRoom(t) > p.demand.ask - p.salary){ resolveDemandPaid(p, t); } else if(Math.random() < .5){ p.holdout = true; p.demand.stage = 'holdout'; } }); });
+  G.teams.forEach(t => { if(t.idx === G.userTeam) return; t.roster.forEach(p => { if(!p.demand) return; if(Math.random() < .7 && capRoom(t) > p.demand.ask - p.salary){ resolveDemandPaid(p, t); } else if(Math.random() < .5 && !rkLocked(p)){ p.holdout = true; hoStart(p); p.demand.stage = 'holdout'; } }); });
 }
 /* GM consults the coach before any extension: demands plus his own targets (final-year core players) */
 function gmExtAsks(){
@@ -8624,14 +8624,67 @@ function demandRefuse(pid){
 }
 // camp opens: unhappy players without a promise stay home
 function holdoutsAtCamp(){
+  holdoutGuard();
   G.teams.forEach(t => t.roster.forEach(p => {
-    if(!p.demand || p.demand.promised) return;
+    if(!p.demand || p.demand.promised || rkLocked(p)) return;
     const odds = t.idx === G.userTeam ? (p.demand.refused ? .75 : p.demand.burned ? .85 : .55) : (p.holdout ? 1 : 0);
-    if(Math.random() < odds){ p.holdout = true; p.demand.stage = 'holdout'; p.form = Math.min(p.form==null?60:p.form, 40); logEv(p, 'ct', 'Holding out of training camp', 0); if(t.idx === G.userTeam) G.holdoutNews = (G.holdoutNews||[]).concat([p.name]); }
+    if(Math.random() < odds){ p.holdout = true; hoStart(p); p.demand.stage = 'holdout'; p.form = Math.min(p.form==null?60:p.form, 40); logEv(p, 'ct', 'Holding out of training camp', 0); if(t.idx === G.userTeam) G.holdoutNews = (G.holdoutNews||[]).concat([p.name]); }
   }));
 }
 // each week a holdout may cave and report
-function holdoutWeek(){
+/* rookie-locked players can't demand or hold out */
+function holdoutGuard(){
+  if(!G || !G.teams) return;
+  G.teams.forEach(t => t.roster.forEach(p => {
+    if(!rkLocked(p) || !(p.demand || p.holdout)) return;
+    p.demand = null; p.holdout = false; p.holdoutWeeks = 0;
+  }));
+}
+function hoFineWk(){ return Math.round(capNow()*.0014*100)/100; }
+function hoGameCheck(p){ const n = (G.schedule && G.schedule.length) || 17; return Math.round(p.salary/n*100)/100; }
+function hoStart(p){ p.hoLost = 0; p.hoFine = 0; p.hoWaive = false; p.holdoutWeeks = 0; }
+function hoReportOdds(p){
+  const lost = (p.hoLost||0) + (p.hoWaive ? 0 : (p.hoFine||0)), sal = Math.max(.5, p.salary);
+  const ask = p.demand ? p.demand.ask : sal, gap = clamp((ask - sal)/Math.max(1, ask), 0, 1);
+  let o = .06 + Math.min(.5, lost/sal*1.6) + (p.holdoutWeeks||0)*.03 - gap*.1;
+  if(p.demand && p.demand.promised) o += .15;
+  if(p.hoWaive) o -= .04;
+  if((p.holdoutWeeks||0) >= 6) o += .4;
+  return clamp(o, .03, .95);
+}
+/* one week of holdout: camp weeks cost fines, season weeks cost a game check */
+function holdoutTick(kind){
+  holdoutGuard();
+  G.teams.forEach(t => t.roster.forEach(p => {
+    if(!p.holdout) return;
+    if(p.hoLost == null) hoStart(p);
+    const user = t.idx === G.userTeam && G.mode !== 'player';
+    if(kind === 'season'){
+      const chk = hoGameCheck(p); p.hoLost = Math.round(((p.hoLost||0) + chk)*100)/100;
+      G.capRoll = G.capRoll || {}; G.capRoll[t.idx] = Math.round(((G.capRoll[t.idx]||0) + chk)*100)/100;
+      if(user) G.cash = Math.round(((G.cash||0) + chk)*100)/100;
+    } else if(!p.hoWaive){
+      const f = hoFineWk(); p.hoFine = Math.round(((p.hoFine||0) + f)*100)/100;
+      if(user) G.cash = Math.round(((G.cash||0) + f)*100)/100;
+    }
+    p.holdoutWeeks = (p.holdoutWeeks||0) + 1;
+    if(Math.random() < hoReportOdds(p)){
+      p.holdout = false; if(p.demand) p.demand.stage = 'reported'; bumpRel(p, 'coach', -6);
+      const cost = (p.hoLost||0) + (p.hoWaive ? 0 : (p.hoFine||0));
+      logEv(p, 'ct', 'Ends holdout after '+p.holdoutWeeks+' week'+(p.holdoutWeeks!==1?'s':'')+(cost>0?' · cost him '+money(cost):'')+' · still wants a deal', 0);
+      if(user && typeof gmFeed === 'function') gmFeed(p.name+' reported after a '+p.holdoutWeeks+'-week holdout'+(cost>0?' ('+money(cost)+' lost)':'')+'.');
+    }
+  }));
+}
+function demandWaive(pid){
+  const p = meT().roster.find(x => x.id === pid); if(!p || !p.holdout || p.hoWaive) return;
+  const back = p.hoFine || 0; p.hoWaive = true; p.hoFine = 0;
+  if(back > 0) G.cash = Math.round(((G.cash||0) - back)*100)/100;
+  bumpRel(p, 'coach', 6); logEv(p, 'ct', 'Team waived his holdout fines', 0);
+  save(); render();
+}
+function holdoutWeek(){ holdoutTick('season'); }
+function holdoutWeekOld(){
   G.teams.forEach(t => t.roster.forEach(p => {
     if(!p.holdout) return;
     p.holdoutWeeks = (p.holdoutWeeks||0) + 1;
@@ -8656,8 +8709,9 @@ function demandsHTML(){
     const d = p.demand;
     s += '<div class="panel" style="margin-top:8px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><div><b>'+pn(p)+'</b> <span class="sub">'+p.spot+' · '+p.rating+' OVR · '+p.age+'</span>' +
       '<div class="sub">Makes '+money(p.salary)+' · '+p.years+' yr'+(p.years!==1?'s':'')+' left · asking <b style="color:var(--gold)">'+money(d.ask)+'/yr</b></div>' +
-      '<div class="sub">Status: <b style="color:'+(p.holdout?'var(--red)':d.promised?'var(--gold)':'var(--chalk)')+'">'+(p.holdout?'HOLDING OUT'+(p.holdoutWeeks?' · '+p.holdoutWeeks+' wk':''):d.promised?'Promised next year':d.refused?'Refused':'Demanding')+'</b>'+(d.burned?' · <span style="color:var(--red)">broken promise</span>':'')+'</div></div>' +
-      '<div style="display:flex;gap:6px;flex-wrap:wrap">'+(iRun('contracts') ? '<button class="btn primary" onclick="openContract(\'extend\','+p.id+')">Negotiate</button>'+(!d.promised&&!p.holdout?'<button class="btn" onclick="demandPromise('+p.id+')">Promise next year</button>':'')+(!d.refused&&!p.holdout?'<button class="btn danger" onclick="demandRefuse('+p.id+')">Refuse</button>':'') : '<span class="sub">'+esc(whoName(dutyBy('contracts')))+' handles contracts</span>')+'</div></div></div>';
+      '<div class="sub">Status: <b style="color:'+(p.holdout?'var(--red)':d.promised?'var(--gold)':'var(--chalk)')+'">'+(p.holdout?'HOLDING OUT'+(p.holdoutWeeks?' · '+p.holdoutWeeks+' wk':''):d.promised?'Promised next year':d.refused?'Refused':'Demanding')+'</b>'+(d.burned?' · <span style="color:var(--red)">broken promise</span>':'')+'</div>' +
+      (p.holdout ? '<div class="sub">Game checks lost <b style="color:var(--green)">'+money(p.hoLost||0)+'</b> (cap freed) · Fines '+(p.hoWaive ? '<b>waived</b>' : '<b style="color:var(--green)">'+money(p.hoFine||0)+'</b> to team')+' · Report odds next week <b>'+Math.round(hoReportOdds(p)*100)+'%</b></div>' : '') + '</div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap">'+(p.holdout && !p.hoWaive && G.mode !== 'player' ? '<button class="btn" title="Refunds fines. He likes it, but loses less money, so he may sit longer." onclick="demandWaive('+p.id+')">Waive fines</button>' : '')+(iRun('contracts') ? '<button class="btn primary" onclick="openContract(\'extend\','+p.id+')">Negotiate</button>'+(!d.promised&&!p.holdout?'<button class="btn" onclick="demandPromise('+p.id+')">Promise next year</button>':'')+(!d.refused&&!p.holdout?'<button class="btn danger" onclick="demandRefuse('+p.id+')">Refuse</button>':'') : '<span class="sub">'+esc(whoName(dutyBy('contracts')))+' handles contracts</span>')+'</div></div></div>';
   });
   return s;
 }
@@ -13583,7 +13637,7 @@ function ovrInts(){
   } catch(e){}
 }
 function render(){
-  try { if(G && G.teams && !G.rkV2){ rkMigrate(); save(); } if(G && G.rkNotice && !G.rkNoticeSeen && !modalView && G.userTeam != null){ modalView = 'rknotice'; } else if(G && G.phase === 'offseason' && !G.activePage) rkMaybeAsk(); } catch(e){ console.error('rookie', e); }
+  try { if(G && G.teams && !G.rkV2){ rkMigrate(); save(); } if(G && G.teams && !G.hoGuardV1){ G.hoGuardV1 = 1; holdoutGuard(); } if(G && G.rkNotice && !G.rkNoticeSeen && !modalView && G.userTeam != null){ modalView = 'rknotice'; } else if(G && G.phase === 'offseason' && !G.activePage) rkMaybeAsk(); } catch(e){ console.error('rookie', e); }
   renderCore(); try { whRestore(); } catch(e){ console.error(e); } try { roLock(); } catch(e){} }
 function renderCore(){
   migrateSpots();
@@ -13855,8 +13909,9 @@ function schemeCell(p){
   return '<span class="tag '+(p.scheme==='any'?'up':'w')+'">'+SCHEME_TAG[p.scheme]+'</span>';
 }
 function playerRow(p, actions, isOpponent){
-  const status = p.ir ? ' <span class="tag inj">IR</span>' : p.injWeeks > 0 ? ' <span class="tag inj">OUT '+p.injWeeks+'wk</span>'
-    : (G.phase==='hub' && p.dressed === false ? ' <span class="tag l">SCRATCH</span>' : '');
+  const status = (p.holdout ? ' <span class="tag inj">HOLDOUT'+(p.holdoutWeeks?' '+p.holdoutWeeks+'W':'')+'</span>' : p.demand ? (p.demand.promised ? ' <span class="tag l">PROMISED</span>' : ' <span class="tag w" style="color:var(--gold)">WANTS DEAL</span>') : '') +
+    (p.ir ? ' <span class="tag inj">IR</span>' : p.injWeeks > 0 ? ' <span class="tag inj">OUT '+p.injWeeks+'wk</span>'
+    : (G.phase==='hub' && p.dressed === false && !p.holdout ? ' <span class="tag l">SCRATCH</span>' : ''));
   const sch = (p.pos==='DL' || p.pos==='LB') ? ' <span class="tag '+(p.scheme==='any'?'up':'w')+'" style="font-size:8.5px">'+SCHEME_TAG[p.scheme]+'</span>' : '';
   const ratingCell = isOpponent ? scoutRangeHTML(p, 10) + (p.proScoutLo===p.proScoutHi ? '' : ' <button class="btn tiny" onclick="scoutPlayer('+p.id+')" title="Costs '+proScoutCost(p)+' scouting pts">🔍</button>') : '<span style="color:var(--gold);font-weight:700">'+p.rating+'</span>';
   return '<tr'+(p.dressed===false && G.phase==='hub' ? ' class="dim"':'')+'><td>'+pn(p)+(p.trained?' <span class="tag up">+'+p.trained+'</span>':'')+(p.rk && rkLocked(p) ? ' '+rkTag(p) : '')+studyTag(p)+status+'</td>' +
