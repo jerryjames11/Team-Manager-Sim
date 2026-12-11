@@ -1061,6 +1061,7 @@ table.tbl.lt-tbl td,table.tbl.lt-tbl th{padding:3px 4px}
 .mp-nh{font-size:9.5px!important;color:var(--muted,#9ab);text-transform:uppercase;letter-spacing:.05em}.mp-need{display:grid;grid-template-columns:30px 36px 86px 66px 1fr;gap:4px;align-items:center;font-size:11.5px;padding:3px 0;border-bottom:1px solid var(--line)}.mp-up{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:2px 7px;margin:0 4px 4px 0;font-size:11px}.mp-up.on{border-color:var(--gold);color:var(--gold)}
 .wl-grid{display:grid;grid-template-columns:1fr 260px;gap:8px}.wl-side{padding:8px 10px;overflow:auto;max-height:calc(100vh - 190px)}.wl-al{font-size:11px;padding:3px 0;border-bottom:1px solid var(--line)}
 .pp-plan td{vertical-align:top;padding:4px 5px}.pp-plan .pl-sel{max-width:62px;margin-right:2px}.pp-opt{display:flex;align-items:center;gap:4px;font-size:11.5px;padding:1px 0}.pp-opt a{color:var(--chalk);font-weight:600}.pp-clock{background:rgba(255,200,60,.08);outline:1px solid var(--gold)}.pp-pk{white-space:nowrap}
+.cap-ban{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:60;background:#3a1212;border:1px solid var(--red);color:#ffb3b3;padding:4px 10px;border-radius:8px;font-size:12px;display:flex;gap:10px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.5)}.ps-wrap{display:flex;flex-direction:column;height:100%;min-height:0}.ps-scroll{flex:1;min-height:0;overflow:auto}
 .pp-modal{width:min(96vw,1080px);max-width:none;background:#0d1f16;border:1px solid var(--gold);border-radius:12px;padding:10px 12px}.pp-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}.pp-scroll{max-height:62vh;overflow:auto}.pp-tbl td{vertical-align:middle}.pp-tag{font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:6px;white-space:nowrap}.pp-tag.r{background:rgba(192,57,43,.25);color:#ff8a8a}.pp-tag.y{background:rgba(242,162,74,.2);color:#F2A24A}.pp-tag.g{background:rgba(76,208,125,.18);color:#7fe0a1}.pp-tag.n{background:rgba(255,255,255,.07);color:#aab}.at-grid{display:grid;grid-template-columns:1fr 1fr 2fr;gap:6px;flex:1;min-height:0}.at-grid .at-wide2{grid-column:span 2}.at-row{display:flex;align-items:center;gap:6px;font-size:11.5px;padding:2px 0;border-bottom:1px solid var(--line)}.at-row b{width:28px;color:var(--gold)}.at-row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.at-row .pl-sel{max-width:84px}.at-top5{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;overflow:auto;max-height:100%}.at-ph{color:var(--gold);font-weight:800;font-size:11px}.at-t{display:flex;flex-direction:column;font-size:11px;padding:1px 0;border-bottom:1px solid var(--line)}.th-card{border:1px solid var(--line);border-radius:8px;padding:5px 7px;margin-bottom:5px;font-size:12px}
 .gm-run{font-size:10.5px;border:1px solid var(--line);border-radius:6px;padding:3px 6px;margin-bottom:4px;max-height:64px;overflow:auto}.btn.gm-on{background:#2f7a4a;color:#fff;border-color:#2f7a4a}.btn.gm-off{background:#8a2a1a;color:#fff;border-color:#8a2a1a}
 .gp-body{grid-template-columns:1.45fr .8fr 1.15fr}.gp-rule{display:flex;align-items:center;gap:3px;padding:3px 0;border-bottom:1px solid var(--line)}.gp-rule.off{opacity:.5}.gp-rule .pl-sel{max-width:64px!important}.gp-rule .pl-sel.w{max-width:132px!important}
@@ -2624,7 +2625,7 @@ function logEv(p, kind, text, delta){
   if(p.history.length > cap) p.history = p.history.slice(-cap);
 }
 function findPlayer(pid){
-  for(const t of G.teams){ const p = t.roster.find(x => x.id === pid); if(p) return {p, t}; }
+  for(const t of G.teams){ const p = t.roster.find(x => x.id === pid) || (t.ps && t.ps.find(x => x.id === pid)); if(p) return {p, t}; }
   const fp = G.fa.find(x => x.id === pid); if(fp) return {p: fp, t: null};
   const rp = (G.recentRetirees||[]).find(x => x.id === pid); if(rp) return {p: rp, t: null};
   return null;
@@ -2647,6 +2648,367 @@ function makePlayer(pos, rating, age, years, spot){
   ensureBio(p);
   if(G && G.entV1) p.ent = {y:G.year, how:'fa'};
   return p;
+}
+/* ================= CAP DEADLINE + PRACTICE SQUAD ================= */
+const CAP_OVER_MAX = 10, PS_MAX = 16, PS_VET = 6;
+function tradeCapOK(t, after){ const r = tradeRoomAfter(t, after); return r >= -CAP_OVER_MAX || r >= capRoom(t) - .05; }
+function capDueLabel(){ return (G.phase === 'hub' || G.phase === 'playoffs') ? 'your next game' : 'cutdown day'; }
+function capPenRound(over){ return over <= 3 ? 6 : over <= 7 ? 5 : 3; }
+function capRdName(r){ return r+(r===1?'st':r===2?'nd':r===3?'rd':'th'); }
+function capFine(over){ return Math.max(1, Math.round(over*.5*10)/10); }
+function capOwnerHit(over){ return Math.min(15, 3 + Math.round(over)); }
+function capCutSave(p){ return Math.round((p.salary - deadCapCharge(p))*10)/10; }
+function capCutPlan(t, over){
+  const ids = [], cnt = {}; let saved = 0;
+  POS_ORDER.forEach(pos => cnt[pos] = posCount(t, pos));
+  const pool = t.roster.filter(p => !p.psElev && !(G.mode === 'player' && p.id === G.playerId) && capCutSave(p) > .05)
+    .sort((a,b) => (a.rating/Math.max(.1,capCutSave(a))) - (b.rating/Math.max(.1,capCutSave(b))));
+  for(const pass of [0,1]){
+    for(const p of pool){
+      if(saved >= over - .001) break;
+      if(ids.includes(p.id)) continue;
+      if(pass === 0 && cnt[p.pos] - (p.ir?0:1) < (MIN53[p.pos]||0)) continue;
+      ids.push(p.id); saved += capCutSave(p); if(!p.ir) cnt[p.pos]--;
+    }
+  }
+  return ids;
+}
+function capTakePick(t, round){
+  const post = ['draft','ota','camp','preseason','cutdown','hub','playoffs'].includes(G.phase), mine = G.draftPicks.filter(pk => pk.team === t.idx && (post ? pk.year > G.year : pk.year >= G.year)).sort((a,b) => (a.year - b.year) || (a.round - b.round));
+  return mine.find(pk => pk.round === round) || mine.find(pk => pk.round > round) || null;
+}
+function capApplyFix(t, ids, over){
+  const user = t.idx === G.userTeam, cut = [];
+  ids.forEach(id => { const i = t.roster.findIndex(p => p.id === id); if(i < 0) return; const p = t.roster[i]; t.roster.splice(i,1); chargeRelease(t, p, false); p.years = 0; if(user) p.psPri = {t:t.idx, y:G.year}; G.fa.push(p); cut.push(p);
+    if(user) logEv(p, 'ct', 'Released at the cap deadline', 0); });
+  G.fa.sort((a,b) => b.rating - a.rating);
+  let rsd = 0, carry = 0;
+  if(capRoom(t) < 0){ const r0 = capRoom(t); enforceCapCompliance(t, {noCut:true, restructure:true}); rsd = Math.round((capRoom(t) - r0)*10)/10; }
+  if(capRoom(t) < 0){ carry = Math.round((-capRoom(t) + .05)*10)/10;
+    G.capRoll = G.capRoll || {}; G.capRoll[t.idx] = Math.round(((G.capRoll[t.idx]||0) + carry)*10)/10;
+    G.deadCapNext = G.deadCapNext || {}; G.deadCapNext[t.idx] = Math.round(((G.deadCapNext[t.idx]||0) + carry)*10)/10; }
+  const rd = capPenRound(over), pk = capTakePick(t, rd), fine = capFine(over);
+  if(pk) G.draftPicks = G.draftPicks.filter(x => x.id !== pk.id);
+  const pkTxt = pk ? pk.year+' '+capRdName(pk.round)+' round pick' : 'no pick left to take';
+  if(user){
+    if(G.mode !== 'player'){
+      G.cash = Math.round(((G.cash||0) - fine)*10)/10; if(G.financeLog) G.financeLog.push({y:G.year, label:'Cap fine', amt:-fine});
+      G.confidence = clamp(G.confidence - capOwnerHit(over), 0, 100);
+      G.ownerWhy = 'Owner -'+capOwnerHit(over)+': missed the cap deadline ('+money(over)+' over)';
+    }
+    logOwnerMove('Missed the cap deadline by '+money(over)+'. Cut '+(cut.map(p=>p.name).join(', ')||'nobody')+'.'+(rsd>0?' GM restructured deals for '+money(rsd)+'.':'')+(carry>0?' '+money(carry)+' pushed onto next year\'s cap.':'')+' Fined '+money(fine)+'. Lost '+pkTxt+'.');
+  }
+  G.capLog = G.capLog || []; G.capLog.unshift({y:G.year, w:G.week, t:t.idx, over:Math.round(over*10)/10, cut:cut.map(p=>p.name), rs:rsd, carry, pick:pk ? {y:pk.year, r:pk.round} : null, fine});
+  if(G.capLog.length > 40) G.capLog.length = 40;
+  try { if(G.media && G.media.feed) G.media.feed.unshift({who:'League Office', txt:t.city+' missed the cap deadline. '+cut.length+' cut, '+pkTxt+' forfeited.', y:G.year, w:G.week, likes:0}); } catch(e){}
+  return {cut, pk, fine, rsd, carry};
+}
+function capAiDeadline(t){
+  if(capRoom(t) >= 0) return;
+  enforceCapCompliance(t, {noCut:true, restructure:true});
+  if(capRoom(t) >= 0) return;
+  const over = -capRoom(t);
+  capApplyFix(t, capCutPlan(t, over), over);
+}
+function capAutoUser(){ return G.mode === 'owner' || G.mode === 'player' || G.__capAuto || (typeof window !== 'undefined' && window.__noRender); }
+/* returns true when the action must wait for the cap fix screen */
+function capGate(cont){
+  if(!G || G.userTeam == null || G.unemployed) return false;
+  const me = meT(); if(capRoom(me) >= 0) return false;
+  if(capAutoUser()){ capAiDeadline(me); return false; }
+  G.capFix = {ids: capCutPlan(me, -capRoom(me)), cont, due:true};
+  openModal('capfix'); return true;
+}
+function capFixOpen(){ const me = meT(); G.capFix = {ids: capCutPlan(me, Math.max(0,-capRoom(me))), cont:null, due:false}; openModal('capfix'); }
+function capFixToggle(pid){ const F = G.capFix; if(!F) return; F.ids = F.ids.includes(pid) ? F.ids.filter(x => x !== pid) : F.ids.concat([pid]); render(); }
+function capFixReset(){ const me = meT(); if(G.capFix) G.capFix.ids = capCutPlan(me, Math.max(0,-capRoom(me))); render(); }
+function capFixAccept(){
+  const F = G.capFix, me = meT(); if(!F) return;
+  const over = -capRoom(me), sel = me.roster.filter(p => F.ids.includes(p.id)), saves = sel.reduce((s,p) => s + capCutSave(p), 0);
+  if(over <= 0){ closeModal(); return; }
+  capApplyFix(me, F.ids, over);
+  const cont = F.cont; G.capFix = null; closeModal(); save();
+  if(cont === 'cutdown') confirmCutdown();
+  else if(cont === 'sim') simWeek();
+  else if(cont === 'play') playWeek();
+  else render();
+}
+function capFixRestructure(){ closeModal(); foRestructureToCap(); }
+function capFixHTML(){
+  const me = meT(), F = G.capFix || {ids:[]}, over = Math.max(0, -capRoom(me));
+  if(over <= 0) return '<div class="modal-wrap" onclick="if(event.target===this)closeModal()"><div class="modal pp-modal"><div class="pp-top"><span class="disp" style="font-size:16px;color:var(--green)">UNDER THE CAP</span><span style="margin-left:auto"></span><button class="btn tiny" onclick="closeModal()">Close</button></div><p class="sub">Cap room '+money(capRoom(me))+'. Nothing to fix.</p></div></div>';
+  const sel = me.roster.filter(p => F.ids.includes(p.id)), saves = Math.round(sel.reduce((s,p) => s + capCutSave(p), 0)*10)/10, ok = saves >= over - .05, left = Math.round(Math.max(0, over - saves)*10)/10, inS = inSeasonPhase();
+  const rd = capPenRound(over), pk = capTakePick(me, rd), gm = G.gm ? esc(G.gm.name) : 'Your GM';
+  const list = me.roster.filter(p => !p.psElev).slice().sort((a,b) => (F.ids.includes(b.id) - F.ids.includes(a.id)) || (a.rating/Math.max(.1,capCutSave(a))) - (b.rating/Math.max(.1,capCutSave(b))));
+  const rows = list.map(p => { const on = F.ids.includes(p.id), sv = capCutSave(p), low = posCount(me, p.pos) - (on?1:0) < (MIN53[p.pos]||0);
+    return '<tr'+(on?' style="background:rgba(192,57,43,.14)"':'')+'><td><input type="checkbox" '+(on?'checked':'')+' onchange="capFixToggle('+p.id+')"></td><td>'+pn(p)+'</td><td>'+p.spot+'</td><td><b style="color:var(--gold)">'+p.rating+'</b></td><td>'+p.age+'</td><td>'+money(p.salary)+'</td><td>'+money(deadCapCharge(p))+'</td><td style="color:'+(sv>0?'var(--green)':'var(--muted)')+'">'+money(sv)+'</td><td class="sub" style="font-size:10.5px">'+(on && low ? '<span style="color:var(--red)">below '+p.pos+' minimum</span>' : '')+'</td></tr>'; }).join('');
+  const pen = 'Fine <b>'+money(capFine(over))+'</b> team cash · Owner <b>-'+capOwnerHit(over)+'</b> · Lose <b>'+(pk ? pk.year+' '+capRdName(pk.round)+' round pick' : 'no pick left')+'</b>';
+  return '<div class="modal-wrap" onclick="if(event.target===this)closeModal()"><div class="modal pp-modal"><div class="pp-top"><span class="disp" style="font-size:16px;color:var(--red)">'+(F.due ? 'CAP DEADLINE' : 'OVER THE CAP')+'</span>' +
+    '<span class="sub">Over by <b style="color:var(--red)">'+money(over)+'</b> · '+(F.due ? 'deadline is now' : 'fix by '+capDueLabel())+'</span><span style="margin-left:auto"></span><button class="btn tiny" onclick="closeModal()">'+(F.due ? 'Go back and fix it' : 'Close')+'</button></div>' +
+    '<div class="sub" style="margin-bottom:6px">'+gm+'\'s cut list is checked. Swap players in or out.'+(inS?' In season a cut still owes his full salary this year, so cuts free almost nothing.':'')+' Whatever the cuts don\'t cover, he restructures deals, and anything still left moves onto next year\'s cap. Fixing it yourself first (restructure, cut, trade) avoids the penalty.</div>' +
+    '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><span class="fz-pill">Cuts save <b style="color:'+(ok?'var(--green)':'var(--red)')+'">'+money(saves)+'</b> of '+money(over)+(left>0?' · <b style="color:#F2A24A">'+money(left)+'</b> to restructure or push to next year':'')+'</span><span class="fz-pill" style="color:#ffb3b3">Penalty: '+pen+'</span>' +
+    '<span style="margin-left:auto"></span><button class="btn tiny" onclick="capFixReset()">GM list</button><button class="btn tiny" onclick="capFixRestructure()">Restructure to cap</button><button class="btn tiny danger" onclick="capFixAccept()">Accept GM fix + penalty</button></div>' +
+    '<div class="pp-scroll"><table class="tbl lt-tbl pp-tbl"><tr><th></th><th>Player</th><th>Pos</th><th>OVR</th><th>Age</th><th>Cap hit</th><th>Dead</th><th>Saves</th><th></th></tr>'+rows+'</table></div></div></div>';
+}
+function capBannerHTML(){
+  if(!G || G.userTeam == null || G.unemployed || G.mode === 'player' || ['game','pregame','fired','jobs','retired'].includes(G.phase) || modalView === 'capfix') return '';
+  const me = meT(), r = capRoom(me); if(r >= 0) return '';
+  return '<div class="cap-ban"><b>Over the cap '+money(-r)+'</b><span>Fix by '+capDueLabel()+' · FA signings locked</span><button class="btn tiny danger" onclick="capFixOpen()">Fix</button></div>';
+}
+/* ---------- practice squad ---------- */
+function psOf(t){ if(!t.ps) t.ps = []; return t.ps; }
+function psYoung(p){ const e = p.ent; if(p.draftInfo) return G.year - p.draftInfo.year <= 2; if(e && e.y != null && (e.how === 'draft' || e.how === 'udfa')) return G.year - e.y <= 2; return p.age <= 24; }
+function psSalary(){ return Math.max(.1, Math.round(minSalary()*.25*10)/10); }
+function psPay(t){ return (t.ps||[]).reduce((s,p) => s + (p.salary||0), 0); }
+function psOpen(){ return ['cutdown','hub','playoffs'].includes(G.phase); }
+function psVets(t){ return psOf(t).filter(p => !psYoung(p)).length; }
+function psWhyNot(t, p){
+  if(psOf(t).length >= PS_MAX) return 'Practice squad is full ('+PS_MAX+').';
+  if(!psYoung(p) && psVets(t) >= PS_VET) return 'Veteran spots are full ('+PS_VET+').';
+  if(p.injWeeks > 0) return 'He is hurt.';
+  return '';
+}
+function psAdd(t, p, how){
+  p.salary = psSalary(); p.years = 1; p.contract = null; p.dressed = false; p.psElev = false;
+  p.psInfo = {y:G.year, up:(p.psInfo && p.psInfo.y === G.year) ? p.psInfo.up : 0, how:how||'', r0:p.rating};
+  if(!p.jn || p.jn.t !== t.idx) joinSet(p, t, 'fa', 'practice squad');
+  psOf(t).push(p);
+}
+function psUser(){ return meT(); }
+function psToPS(pid){
+  const me = meT(), p = me.roster.find(x => x.id === pid); if(!p) return;
+  if(!psOpen()){ alert('The practice squad opens at cutdown.'); return; }
+  if(rosterFrozen()){ alert('Roster moves are frozen during the playoffs.'); return; }
+  const w = psWhyNot(me, p); if(w){ alert(w); return; }
+  me.roster = me.roster.filter(x => x.id !== pid); chargeRelease(me, p, false);
+  psAdd(me, p, 'cut'); logEv(p, 'ct', 'Moved to the practice squad', 0); logOwnerMove('Moved '+p.name+' ('+p.spot+') to the practice squad.');
+  save(); render();
+}
+function psSignFA(pid){
+  const me = meT(), i = G.fa.findIndex(x => x.id === pid); if(i < 0) return;
+  if(!psOpen()){ alert('The practice squad opens at cutdown.'); return; }
+  if(capRoom(me) < 0){ alert('You are over the cap. Signings are locked until you get under.'); return; }
+  const p = G.fa[i], w = psWhyNot(me, p); if(w){ alert(w); return; }
+  if(capRoom(me) < psSalary()){ alert('Not enough cap room.'); return; }
+  G.fa.splice(i,1); psAdd(me, p, 'fa'); logEv(p, 'ct', 'Signed to the '+me.city+' practice squad', 0); logOwnerMove('Signed '+p.name+' ('+p.spot+') to the practice squad.');
+  save(); render();
+}
+function psRelease(pid){
+  const me = meT(), p = psOf(me).find(x => x.id === pid); if(!p) return;
+  me.ps = me.ps.filter(x => x.id !== pid); p.years = 0; G.fa.push(p); G.fa.sort((a,b) => b.rating - a.rating);
+  logOwnerMove('Released '+p.name+' from the practice squad.'); save(); render();
+}
+function psTo53(t, p, quiet){
+  t.ps = psOf(t).filter(x => x.id !== p.id); p.psElev = false;
+  p.salary = minSalary(); p.years = Math.max(1, p.years||1); p.contract = null; p.contractYear = G.year; p.dressed = true;
+  t.roster.push(p);
+  if(!quiet) logEv(p, 'ct', 'Signed to the '+t.city+' 53-man roster', 0);
+}
+function psSign53(pid){
+  const me = meT(), p = psOf(me).find(x => x.id === pid); if(!p) return;
+  if(activeCount(me) >= rosterLimit()){ alert('Roster is full ('+rosterLimit()+'). Cut someone first.'); return; }
+  if(capRoom(me) < minSalary() - p.salary){ alert('Not enough cap room for a '+money(minSalary())+' deal.'); return; }
+  psTo53(me, p); logOwnerMove('Signed '+p.name+' ('+p.spot+') off the practice squad.'); save(); render();
+}
+function psElevCount(t){ return t.roster.filter(p => p.psElev).length; }
+function psCanElev(t, p){ return (p.psInfo ? p.psInfo.up : 0) < 3 && psElevCount(t) < 2 && !p.injWeeks; }
+function psElevate(t, p){
+  if(!psCanElev(t, p)) return false;
+  t.ps = psOf(t).filter(x => x.id !== p.id); p.psElev = true; p.dressed = true; p.psInfo = p.psInfo || {y:G.year, up:0}; p.psInfo.up++;
+  t.roster.push(p); if(t.idx === G.userTeam) logEv(p, 'ct', 'Promoted for game day ('+p.psInfo.up+' of 3)', 0);
+  return true;
+}
+function psPromote(pid){
+  const me = meT(), p = psOf(me).find(x => x.id === pid); if(!p) return;
+  if(!['hub','playoffs'].includes(G.phase)){ alert('Game-day promotions start Week 1.'); return; }
+  if((p.psInfo ? p.psInfo.up : 0) >= 3){ alert(p.name+' has used all 3 promotions. Sign him to the 53 to use him again.'); return; }
+  if(psElevCount(me) >= 2){ alert('Only 2 practice squad promotions per game.'); return; }
+  if(p.injWeeks){ alert('He is hurt.'); return; }
+  psElevate(me, p); save(); render();
+}
+function psUnpromote(pid){
+  const me = meT(), p = me.roster.find(x => x.id === pid && x.psElev); if(!p) return;
+  me.roster = me.roster.filter(x => x.id !== pid); p.psElev = false; p.psInfo.up = Math.max(0, p.psInfo.up - 1); psOf(me).push(p); save(); render();
+}
+function psRevertAll(){ G.teams.forEach(t => { const el = t.roster.filter(p => p.psElev); if(!el.length) return; t.roster = t.roster.filter(p => !p.psElev); el.forEach(p => { p.psElev = false; p.dressed = false; psOf(t).push(p); }); }); }
+function psAheadOut(t, p){
+  // user: elevate a PS player set in a depth string when someone ahead of him can't go
+  if(!G.depthStr) return false;
+  const ok = id => { const x = t.roster.find(q => q.id === id); return x && !x.injWeeks && !x.ir && !x.holdout; };
+  for(const fk of Object.keys(G.depthStr)){ const D = G.depthStr[fk] || {};
+    for(const i of Object.keys(D)){ const arr = D[i] || [], q = arr.indexOf(p.id); if(q < 0) continue;
+      const st = G.lineupOverride && G.lineupOverride[fk] ? G.lineupOverride[fk][i] : null;
+      const ahead = [st].concat(arr.slice(0, q)).filter(x => x != null);
+      if(ahead.some(id => !ok(id))) return true; } }
+  return false;
+}
+function psGameDay(){
+  if(!G || !G.teams) return;
+  G.teams.forEach(t => {
+    const user = t.idx === G.userTeam && G.mode === 'coachgm';
+    psOf(t).slice().forEach(p => {
+      if(psElevCount(t) >= 2 || !psCanElev(t, p)) return;
+      const healthy = t.roster.filter(x => x.pos === p.pos && !x.injWeeks && !x.ir).length;
+      if(user ? psAheadOut(t, p) : healthy < (MIN53[p.pos]||0)) psElevate(t, p);
+    });
+    if(!user && t.idx !== G.userTeam && psElevCount(t) === 0 && Math.random() < .15){ const c = psOf(t).filter(p => psCanElev(t, p) && psYoung(p)).sort((a,b) => b.rating - a.rating)[0]; if(c) psElevate(t, c); }
+  });
+}
+function psGuess(p, t){
+  const di = p.draftInfo, yrs = di ? Math.max(0, G.year - di.year) : (p.ent && p.ent.y != null ? Math.max(0, G.year - p.ent.y) : 1);
+  let g;
+  if(!psYoung(p) && p.psInfo && p.psInfo.r0) g = p.psInfo.r0 - 1; // vets: last known tape
+  else if(di) g = (di.media != null ? di.media : [0,77,71,67,64,62,60][di.round] || 60) + Math.min(6, yrs*2);
+  else g = 58 + Math.min(4, yrs*2);
+  const s = p.st || {}; if(s.gp) g += Math.min(4, (s.snp||0)/40 + ((s.ptd||0)+(s.rtd||0)+(s.ctd||0)+(s.sk||0)+(s.int||0))*1.2);
+  const h = ((p.id*7919 + t.idx*104729) % 13) - 6;
+  return Math.round(g + h);
+}
+function psPublicLine(p){
+  const di = p.draftInfo, b = [];
+  b.push(di ? 'Rd '+di.round+' #'+di.pick+' '+di.year : (p.ent && p.ent.how === 'udfa') ? 'Undrafted' : 'No draft file');
+  if(di && di.lo != null && di.hi != null) b.push('scouted '+di.lo+'-'+di.hi);
+  if(isWatched(p.id) && p.proScoutLo != null) b.push('watch '+p.proScoutLo+'-'+p.proScoutHi);
+  return b.join(' · ');
+}
+function psPoachExec(from, to, p){
+  from.ps = psOf(from).filter(x => x.id !== p.id); p.psElev = false;
+  if(activeCount(to) >= (LIMIT_REG||53)){
+    const w = to.roster.filter(x => x.pos === p.pos && !x.ir && !x.psElev).sort((a,b) => a.rating - b.rating)[0] || to.roster.filter(x => !x.ir && !x.psElev).sort((a,b) => a.rating - b.rating)[0];
+    if(w){ to.roster = to.roster.filter(x => x.id !== w.id); chargeRelease(to, w, false); w.years = 0; G.fa.push(w); if(to.idx === G.userTeam) logOwnerMove('Released '+w.name+' to make room.'); }
+  }
+  p.salary = minSalary(); p.years = 2; p.contract = null; p.contractYear = G.year; p.dressed = true;
+  joinSet(p, to, 'fa', 'off the '+from.abbr+' practice squad'); to.roster.push(p);
+  logEv(p, 'move', 'Signed off the '+from.city+' practice squad by '+to.city, 0);
+  try { if(G.media && G.media.feed) G.media.feed.unshift({who:'Transactions', txt:to.abbr+' signs '+p.name+' ('+p.spot+') off the '+from.abbr+' practice squad.', y:G.year, w:G.week, likes:0}); } catch(e){}
+}
+function psAiFill(t, respectPri){
+  const ps = psOf(t); let guard = 20;
+  while(ps.length < PS_MAX && guard-- > 0){
+    const c = G.fa.filter(p => !p.injWeeks && p.age <= 31 && !(respectPri && p.psPri && p.psPri.t === G.userTeam && p.psPri.y === G.year) && (psYoung(p) || psVets(t) < PS_VET))
+      .sort((a,b) => (b.rating + (psYoung(b)?3:0) + (MIN53[b.pos] && t.roster.filter(x=>x.pos===b.pos).length < MIN53[b.pos]*1.4 ? 2 : 0)) - (a.rating + (psYoung(a)?3:0) + (MIN53[a.pos] && t.roster.filter(x=>x.pos===a.pos).length < MIN53[a.pos]*1.4 ? 2 : 0)))[0];
+    if(!c || (c.rating < 56 && psVets(t) >= PS_VET) || (!psYoung(c) && ps.length >= PS_MAX - 2)){
+      // street rookie: undrafted kid off a tryout
+      let pos = pickPosW(), tries = 6; while(['K','P','LS','QB'].includes(pos) && tries-- > 0) pos = pickPosW(); const y = makePlayer(pos, R(52,63), RI(22,23), 1);
+      y.ent = {y:G.year, how:'udfa'}; y.ceiling = Math.min(80, y.rating + RI(3,12));
+      psAdd(t, y, 'udfa'); continue;
+    }
+    G.fa.splice(G.fa.indexOf(c), 1); psAdd(t, c, 'fa');
+  }
+}
+function psAutoUser(){ return G.mode === 'owner' || G.mode === 'player'; }
+function psCutdownFill(){ G.teams.forEach(t => { if(t.idx !== G.userTeam || psAutoUser()) psAiFill(t, t.idx !== G.userTeam); }); }
+function psWeek(){
+  if(!G || !G.teams) return;
+  psRevertAll();
+  // unanswered poach calls expire: he signs elsewhere
+  (G.psPoach||[]).forEach(o => { const from = meT(), to = G.teams[o.to], p = psOf(from).find(x => x.id === o.pid); if(p && to) psPoachExec(from, to, p); });
+  G.psPoach = [];
+  G.teams.forEach(t => psOf(t).forEach(p => {
+    if(p.injWeeks > 0) p.injWeeks--;
+    if(psYoung(p) && p.rating < (p.ceiling || p.rating + 4) && Math.random() < .14){ p.rating++; if(t.idx === G.userTeam) logEv(p, 'dev', 'Practice squad reps paid off', 1); }
+  }));
+  G.teams.forEach(t => { if((t.idx !== G.userTeam || psAutoUser()) && psOf(t).length < PS_MAX && Math.random() < .35) psAiFill(t, false); });
+  if(Math.random() < .8) psPoachTick();
+}
+function psPoachTick(){
+  const buyers = G.teams.filter(t => t.idx !== G.userTeam).sort(() => Math.random() - .5).slice(0, 6);
+  for(const t of buyers){
+    if(capRoom(t) < minSalary() * .5) continue;
+    let best = null;
+    G.teams.forEach(o => { if(o === t) return; psOf(o).forEach(p => {
+      const g = psGuess(p, t), worst = t.roster.filter(x => x.pos === p.pos && !x.ir).sort((a,b) => a.rating - b.rating)[0];
+      const gap = g - (worst ? worst.rating : 50);
+      if(gap >= 1 && g >= 60 && (!best || gap > best.gap)) best = {p, o, gap};
+    }); });
+    if(!best) continue;
+    if(best.o.idx === G.userTeam){
+      if(psAutoUser()){ const keep = psGuess(best.p, best.o) + 4 >= 66 && activeCount(best.o) < rosterLimit(); if(keep) psTo53(best.o, best.p); else psPoachExec(best.o, t, best.p); }
+      else { G.psPoach = G.psPoach || []; if(!G.psPoach.some(x => x.pid === best.p.id)) G.psPoach.push({pid:best.p.id, to:t.idx}); }
+    } else {
+      // owner team knows him better than outsiders, still not exact
+      const own = psGuess(best.p, best.o) + 3, worstOwn = best.o.roster.filter(x => x.pos === best.p.pos && !x.ir).sort((a,b) => a.rating - b.rating)[0];
+      if(worstOwn && own > worstOwn.rating + 2 && Math.random() < .5){
+        best.o.roster = best.o.roster.filter(x => x.id !== worstOwn.id); chargeRelease(best.o, worstOwn, false); worstOwn.years = 0; G.fa.push(worstOwn); psTo53(best.o, best.p, true);
+      } else psPoachExec(best.o, t, best.p);
+    }
+    return;
+  }
+}
+function psPoachKeep(pid, cutId){
+  const me = meT(), p = psOf(me).find(x => x.id === pid); if(!p) return;
+  if(cutId){ const w = me.roster.find(x => x.id === cutId); if(w){ me.roster = me.roster.filter(x => x.id !== cutId); chargeRelease(me, w, false); w.years = 0; G.fa.push(w); logOwnerMove('Released '+w.name+' to keep '+p.name+'.'); } }
+  if(activeCount(me) >= rosterLimit()){ alert('Roster is full. Pick someone to cut.'); return; }
+  psTo53(me, p); logOwnerMove('Kept '+p.name+' by signing him to the 53.');
+  G.psPoach = (G.psPoach||[]).filter(x => x.pid !== pid); save(); render();
+}
+function psPoachLet(pid){
+  const me = meT(), o = (G.psPoach||[]).find(x => x.pid === pid), p = psOf(me).find(x => x.id === pid);
+  if(o && p) psPoachExec(me, G.teams[o.to], p);
+  G.psPoach = (G.psPoach||[]).filter(x => x.pid !== pid); save(); render();
+}
+function psPoachHTML(){
+  const me = meT(), o = (G.psPoach||[])[0]; if(!o) return '';
+  const p = psOf(me).find(x => x.id === o.pid), to = G.teams[o.to];
+  if(!p || !to){ G.psPoach.shift(); return ''; }
+  const full = activeCount(me) >= rosterLimit();
+  const cuts = full ? me.roster.filter(x => !x.ir && !x.psElev).sort((a,b) => (a.pos === p.pos ? -1 : 0) - (b.pos === p.pos ? -1 : 0) || a.rating - b.rating).slice(0, 6) : [];
+  return '<div class="modal-wrap"><div class="modal pp-modal" style="width:min(92vw,720px)"><div class="pp-top"><span class="disp" style="font-size:16px;color:var(--gold)">PRACTICE SQUAD CALL</span></div>' +
+    '<p style="margin:4px 0 8px">'+teamLogo(to,18)+' <b>'+esc(to.city)+'</b> wants to sign '+pn(p)+' <span class="sub">'+p.spot+' · '+p.age+' · <b style="color:var(--gold)">'+p.rating+'</b></span> to their 53-man roster.</p>' +
+    '<p class="sub">Keep him by signing him to your 53 at '+money(minSalary())+'. Otherwise he leaves.</p>' +
+    (full ? '<div class="sub" style="margin:6px 0 4px">Roster full. Cut one to keep him:</div><div style="display:flex;gap:6px;flex-wrap:wrap">'+cuts.map(c => '<button class="btn tiny" onclick="psPoachKeep('+p.id+','+c.id+')">Cut '+esc(shortName(c.name))+' '+c.spot+' '+c.rating+'</button>').join('')+'</div>'
+      : '<button class="btn primary" style="margin-top:6px" onclick="psPoachKeep('+p.id+')">Keep him (sign to 53)</button>') +
+    ' <button class="btn" style="margin-top:6px" onclick="psPoachLet('+p.id+')">Let him go</button></div></div>';
+}
+function psPoachUser(pid){
+  const me = meT(); let from = null, p = null;
+  G.teams.forEach(t => { if(t === me) return; const x = psOf(t).find(q => q.id === pid); if(x){ from = t; p = x; } });
+  if(!p) return;
+  if(rosterFrozen()){ alert('Roster moves are frozen during the playoffs.'); return; }
+  if(capRoom(me) < 0){ alert('You are over the cap. Signings are locked until you get under.'); return; }
+  if(activeCount(me) >= rosterLimit()){ alert('Roster is full ('+rosterLimit()+'). Cut someone first.'); return; }
+  if(capRoom(me) < minSalary()){ alert('Not enough cap room for '+money(minSalary())+'.'); return; }
+  if(!uiConfirm('Sign '+p.name+' off the '+from.abbr+' practice squad? 2 years at '+money(minSalary())+'. You only know his draft grade and stats.', () => psPoachUser(pid))) return;
+  psPoachExec(from, me, p); logOwnerMove('Signed '+p.name+' ('+p.spot+') off the '+from.abbr+' practice squad.'); save(); render();
+}
+function psSeasonEnd(){
+  psRevertAll();
+  G.teams.forEach(t => {
+    const list = psOf(t).slice(); t.ps = [];
+    list.forEach(p => {
+      if(t.roster.length < LIMIT_OFF){ p.salary = minSalary(); p.years = 1; p.contract = null; p.contractYear = G.year; p.dressed = true; p.psInfo = null; t.roster.push(p); logEv(p, 'ct', 'Signed a reserve/future deal with '+t.city, 0); }
+      else { p.years = 0; p.psInfo = null; G.fa.push(p); }
+    });
+    if(t.idx === G.userTeam && list.length) logOwnerMove('Practice squad signed to future deals: '+list.length+' players.');
+  });
+}
+let psView = 'mine', psPos = '';
+function psTabHTML(t){
+  const mine = t.idx === G.userTeam && G.mode !== 'player', ps = psOf(t), open = psOpen();
+  const posBtns = '<span class="pl-seg">'+[''].concat(POS_ORDER).map(x => '<button class="'+(psPos===x?'on':'')+'" onclick="psPos=\''+x+'\';render()">'+(x||'All')+'</button>').join('')+'</span>';
+  const viewBtns = '<span class="pl-seg">'+[['mine',mine?'My squad':esc(t.abbr)+' squad'],['sign','Sign'],['league','League squads']].filter(x => mine || x[0] !== 'sign').map(x => '<button class="'+(psView===x[0]?'on':'')+'" onclick="psView=\''+x[0]+'\';render()">'+x[1]+'</button>').join('')+'</span>';
+  const head = '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">'+viewBtns+'<span class="fz-pill">Squad <b>'+ps.length+'</b>/'+PS_MAX+' · Vets <b>'+psVets(t)+'</b>/'+PS_VET+' · Pay <b>'+money(psPay(t))+'</b></span>'+(open?'':'<span class="sub">Opens at cutdown.</span>')+'<span style="margin-left:auto"></span>'+posBtns+'</div>';
+  const elev = t.roster.filter(p => p.psElev);
+  const fl = l => l.filter(p => !psPos || p.pos === psPos);
+  let body = '';
+  if(psView === 'sign' && mine){
+    const pri = p => (p.psPri && p.psPri.t === G.userTeam && p.psPri.y === G.year && (G.phase === 'cutdown' || G.week <= 1)) ? 1 : 0;
+    const pool = fl(G.fa.filter(p => p.age <= 31)).sort((a,b) => pri(b) - pri(a) || b.rating - a.rating).slice(0, 80);
+    body = '<table class="tbl lt-tbl"><tr><th>Player</th><th>Pos</th><th>OVR</th><th>Age</th><th>Type</th><th></th></tr>'+pool.map(p => { const w = psWhyNot(t, p), mineCut = pri(p);
+      return '<tr><td>'+pn(p)+(mineCut?' <span class="tag up">YOUR CUT</span>':'')+'</td><td>'+p.spot+'</td><td><b style="color:var(--gold)">'+p.rating+'</b></td><td>'+p.age+'</td><td class="sub">'+(psYoung(p)?'Young':'Vet')+'</td><td><button class="btn tiny primary" '+(open&&!w?'':'disabled title="'+esc(w||'Opens at cutdown')+'"')+' onclick="psSignFA('+p.id+')">Sign to PS</button></td></tr>'; }).join('')+'</table>';
+  } else if(psView === 'league'){
+    const rows = []; G.teams.forEach(o => { if(o === t && mine) return; fl(psOf(o)).forEach(p => rows.push({p, o})); });
+    rows.sort((a,b) => POS_ORDER.indexOf(a.p.pos) - POS_ORDER.indexOf(b.p.pos) || (b.p.draftInfo ? 7 - b.p.draftInfo.round : 0) - (a.p.draftInfo ? 7 - a.p.draftInfo.round : 0));
+    body = '<div class="sub" style="margin-bottom:4px">Other teams\' squads. No OVR shown: you only know draft grade, your old scouting, stats and watchlist reads.</div><table class="tbl lt-tbl"><tr><th>Player</th><th>Team</th><th>Pos</th><th>Age</th><th>Size</th><th>Draft / scouting</th><th>Stats</th><th></th></tr>'+rows.map(x => { const p = x.p;
+      return '<tr><td><b>'+esc(p.name)+'</b></td><td>'+teamLogo(x.o,16)+' '+esc(x.o.abbr)+'</td><td>'+p.spot+'</td><td>'+p.age+'</td><td class="sub">'+(p.hgt?Math.floor(p.hgt/12)+'\''+(p.hgt%12)+'"':'')+(p.wgt?' '+p.wgt:'')+'</td><td class="sub">'+psPublicLine(p)+'</td><td class="sub">'+wlStatLine(p)+'</td><td>'+(mine?'<button class="btn tiny" onclick="toggleProWatch('+p.id+')">'+(isWatched(p.id)?'Watching':'Watch')+'</button><button class="btn tiny primary" '+(open && !rosterFrozen()?'':'disabled')+' onclick="psPoachUser('+p.id+')">Sign to 53</button>':'')+'</td></tr>'; }).join('')+'</table>' + (rows.length?'':'<p class="sub">No practice squads yet.</p>');
+  } else {
+    const all = fl(ps.concat(elev));
+    body = '<table class="tbl lt-tbl"><tr><th>Player</th><th>Pos</th><th>OVR</th><th>Age</th><th>Type</th><th>Promotions</th><th>Pay</th><th></th></tr>'+all.map(p => { const up = p.psInfo ? p.psInfo.up : 0;
+      const act = !mine ? '' : p.psElev ? '<span class="tag up">PROMOTED</span> <button class="btn tiny" onclick="psUnpromote('+p.id+')">Undo</button>' :
+        '<button class="btn tiny" '+(up<3&&['hub','playoffs'].includes(G.phase)?'':'disabled')+' onclick="psPromote('+p.id+')">Promote for game</button><button class="btn tiny primary" onclick="psSign53('+p.id+')">Sign to 53</button><button class="btn tiny danger" onclick="psRelease('+p.id+')">Release</button>';
+      return '<tr><td>'+pn(p)+' <span class="tag">PS</span>'+(p.injWeeks?' <span class="sub" style="color:var(--red)">inj '+p.injWeeks+'w</span>':'')+'</td><td>'+p.spot+'</td><td><b style="color:var(--gold)">'+p.rating+'</b></td><td>'+p.age+'</td><td class="sub">'+(psYoung(p)?'Young':'Vet')+'</td><td>'+up+'/3</td><td>'+money(p.salary)+'</td><td>'+act+'</td></tr>'; }).join('')+'</table>' + (all.length ? '' : '<p class="sub">Empty. '+(mine?'Use Sign, or the "To PS" button on the roster at cutdown.':'')+'</p>');
+  }
+  return '<div class="ps-wrap">'+head+'<div class="ps-scroll">'+body+'</div><div class="sub" style="font-size:10px;margin-top:4px">16 spots, 6 veterans. Young = 2 or fewer seasons in the league. Promote up to 2 per game, 3 times per player each season. Other teams can sign your squad players to their 53. Squad pay counts on the cap.</div></div>';
 }
 /* ================= PRO WATCHLIST ================= */
 function wl(){ if(!G.watch) G.watch = {ids:[], meta:{}, alerts:[], auto:true, seen:0}; return G.watch; }
@@ -4078,6 +4440,7 @@ function enforceCapCompliance(t, opt){
     if(saved <= 0) break;
   }
   if(playerCandidateBlocked) return;
+  if(opt.noCut) return;
   // then: release lowest value-per-dollar players (respecting minimums where possible) if still over
   let guard = 30;
   while(capRoom(t) < 0 && guard-- > 0){
@@ -4138,12 +4501,12 @@ function contractVerdict(offeredTotal, marketTotal, bonusPct, rating){
   if(ratio >= 0.88) return {tier:'counter', ratio, effectiveMarket, gap: Math.round((effectiveMarket-offeredTotal)*10)/10};
   return {tier:'reject', ratio, effectiveMarket};
 }
-function payroll(t){ return t.roster.reduce((s,p) => s + p.salary, 0) + deadCapFor(t) + incCapFor(t); }
+function payroll(t){ return t.roster.reduce((s,p) => s + p.salary, 0) + (t.ps ? t.ps.reduce((s,p) => s + (p.salary||0), 0) : 0) + deadCapFor(t) + incCapFor(t); }
 function capRoom(t){ return capNow() + capRollFor(t) - payroll(t); }
 function capRollFor(t){ return (G.capRoll && G.capRoll[t.idx]) || 0; }
 function incCapFor(t){ return (G.incCap && G.incCap[t.idx]) || 0; }
 function posCount(t, pos){ return t.roster.filter(p => p.pos === pos && !p.ir).length; }
-function activeCount(t){ return t.roster.filter(p => !p.ir).length; }
+function activeCount(t){ return t.roster.filter(p => !p.ir && !p.psElev).length; }
 /* team overall: 75% depth-chart starters (weighted by position value) + 25% top backups */
 const TOVR_W = {QB:3, LT:1.3, RT:1.1, LE:1.3, RE:1.3, CB:1.2, K:.5, P:.4};
 const TOVR_DEPTH = {QB:1, RB:1, WR:2, TE:1, OL:2, DL:2, LB:2, CB:2, S:1};
@@ -4220,6 +4583,7 @@ function submitFAOffer(pid, salary, years){
   const p = G.fa[i], me = meT();
   if(rosterFrozen()) return { kind:'blocked', msg:'Roster moves are frozen during the playoffs.' };
   if(activeCount(me) >= rosterLimit()) return { kind:'blocked', msg:'Roster is full ('+rosterLimit()+' max right now) — cut someone first.' };
+  if(capRoom(me) < 0) return { kind:'blocked', msg:'You are over the cap by '+money(-capRoom(me))+'. Signings are locked until you get under.' };
   salary = clamp(Math.round(salary*10)/10, 0.5, 40);
   years = clamp(Math.round(years), 1, 5);
   const needed = neededValueFor(p, me);
@@ -4253,6 +4617,7 @@ function signFA(pid){
   const p = G.fa[i], me = meT();
   if(rosterFrozen()){ alert('Roster moves are frozen during the playoffs.'); return; }
   if(activeCount(me) >= rosterLimit()){ alert('Roster is full ('+rosterLimit()+' max right now).'); return; }
+  if(capRoom(me) < 0){ alert('You are over the cap by '+money(-capRoom(me))+'. Signings are locked until you get under.'); return; }
   p.salary = userPrice(p);
   p.years = p.askYears || RI(1,3);
   p.injWeeks = 0; p.dressed = true; p.contractYear = G.year;
@@ -4285,6 +4650,7 @@ function cutPlayer(pid){
   bumpFan(p.rating >= 85 ? -5 : p.rating >= 75 ? -2 : 0);
   logOwnerMove('Released '+p.name+' ('+p.spot+')'+(dead>0?' — '+money(dead)+' dead cap':'')+'.');
   p.years = 0;
+  if(G.phase === 'cutdown') p.psPri = {t:G.userTeam, y:G.year};
   G.fa.push(p);
   G.fa.sort((a,b) => b.rating - a.rating);
   save(); render();
@@ -5025,9 +5391,10 @@ function aiCutdowns(){
       p.years = 0;
       G.fa.push(p);
     });
-    enforceCapCompliance(t);
+    capAiDeadline(t);
   });
   G.fa.sort((a,b) => b.rating - a.rating);
+  try { psCutdownFill(); } catch(e){ console.error('ps fill', e); }
   if(G.fa.length > 150) G.fa.length = 150;
   ensureFADepth();
 }
@@ -5468,6 +5835,7 @@ function wkInjFx(gpS, wx){
 }
 function finishWeek(userRes, liveBox){
   const gpS = G.lastGameSnaps; G.lastGameSnaps = null; if(gpS) G.gpLast = gpS; GP_CUR = gpS;
+  try { G.teams.forEach(t => { if(t.idx !== G.userTeam) capAiDeadline(t); }); } catch(e){ console.error('cap deadline', e); }
   wkFormFx(gpS);
   const wk = G.schedule[G.week-1];
   const results = [];
@@ -5506,6 +5874,7 @@ function finishWeek(userRes, liveBox){
   wkRelFx(won);
   { const myWkGame = G.schedule && G.schedule[G.week-1] && G.schedule[G.week-1].find(x => x.a===G.userTeam || x.b===G.userTeam); wkInjFx(gpS, myWkGame && myWkGame.wx); }
   try { gmTradeTick(); } catch(e){ console.error('gm trades', e); }
+  try { psWeek(); } catch(e){ console.error('ps week', e); }
   try { ensureFADepth(); proScoutGemWeek(); holdoutWeek(); } catch(e){ console.error('fa depth', e); }
   try { mediaWeek(results); } catch(e){ console.error('media week', e); }
   G.week++;
@@ -5582,6 +5951,7 @@ function playoffWeekFx(poRes){
   } else { G.practiceDay = 0; G.practiceScene = null; }
   all.forEach(x => { x.r.slot = 'PO'; try { mediaGame(x.r, x.g, x.live); } catch(e){ console.error('media po game', e); } if(x.g) x.g.att = x.r.att; if(x.g && x.g.report) x.g.report.att = x.r.att; });
   try { mediaWeek(all.map(x => x.r)); } catch(e){ console.error('media po week', e); }
+  try { psRevertAll(); } catch(e){ console.error('ps revert', e); }
   G.week++;
 }
 function recordPlayoffUserResult(res, liveBox){
@@ -5640,6 +6010,7 @@ function advancePlayoffRound(){
     }
     G.phase = 'offseason';
     try { seasonEndPlans(); } catch(e){ console.error('plans', e); }
+    try { psSeasonEnd(); } catch(e){ console.error('ps season end', e); }
     if(G.mode === 'player'){ try { pmGoalsSettle(); } catch(e){ console.error(e); } try { pmSeasonPot(); } catch(e){ console.error(e); } }
     if(G.mode === 'player'){
       const myP = mePlayer();
@@ -6745,10 +7116,11 @@ function confirmCutdown(force){
   if(!force){
     if(me.roster.length > LIMIT_REG){ alert('Still over the limit — you must get to '+LIMIT_REG+'.'); return; }
     if(!meetsMinimums(me)){ alert('Roster doesn\'t meet positional minimums (QB2 RB3 WR5 TE3 OL8 DL6 LB5 CB4 S3 K1 P1 LS1).'); return; }
-    if(capRoom(me) < 0){ alert('You\'re over the salary cap by '+money(-capRoom(me))+'. Restructure or release players to get to $0 or better before the season can open.'); return; }
+    if(capRoom(me) < 0 && capGate('cutdown')) return;
   } else if(me.roster.length > LIMIT_REG){
     doAutoCut(); // automated flow — no human to click through this, just make the roster legal in size no matter what
   }
+  if(force && capRoom(me) < 0) capAiDeadline(me);
   aiCutdowns();
   G.schedule = makeSchedule();
   G.week = 1;
@@ -6763,7 +7135,7 @@ function doAutoCut(){
   const keep = autoCutList(me);
   const cuts = me.roster.filter(p => !keep.has(p.id));
   me.roster = me.roster.filter(p => keep.has(p.id));
-  cuts.forEach(p => { p.years = 0; G.fa.push(p); });
+  cuts.forEach(p => { p.years = 0; if(G.phase === 'cutdown') p.psPri = {t:G.userTeam, y:G.year}; G.fa.push(p); });
   G.fa.sort((a,b) => b.rating - a.rating);
   save(); render();
 }
@@ -8937,7 +9309,7 @@ function gmTradeTick(){
     const getP = me.roster.filter(p => off.theirAsk.includes(p.id)), getPk = G.draftPicks.filter(pk => off.theirAskPicks.includes(pk.id) && pk.team===me.idx);
     const inV = giveP.reduce((s,p)=>s+tradeValue(p),0) + givePk.reduce((s,pk)=>s+pickValue(pk),0), outV = getP.reduce((s,p)=>s+tradeValue(p),0) + getPk.reduce((s,pk)=>s+pickValue(pk),0);
     const giveSal = giveP.reduce((s,p)=>s+p.salary,0), getSal = getP.reduce((s,p)=>s+p.salary,0);
-    const capOK = payroll(them) - giveSal + getSal <= capNow() && payroll(me) - getSal + giveSal <= capNow();
+    const ca = tradeCapAfter(me, them, getP, giveP, {give:[],get:[],xfer:[],absorb:[]}), capOK = tradeRoomAfter(them, ca.theirs) >= 0 && tradeRoomAfter(me, ca.mine) >= 0;
     if(capOK && (giveP.length||givePk.length) && inV >= outV * (1.08 - G.gm.aggression/300)){
       executeTrade(me, them, getP, getPk, giveP, givePk);
       gmFeed('Traded '+getP.map(p=>p.name).join(', ')+(getPk.length?' + picks':'')+' to '+them.city+' for '+(giveP.map(p=>p.name).join(', ')||'picks')+(givePk.length&&giveP.length?' + picks':'')+'.');
@@ -10832,6 +11204,7 @@ function pcBar(k, v, col, txt){ v = clamp(Math.round(v), 0, 100); return '<div c
 function pcBox(title, em, body, cls){ return '<div class="pc-g'+(cls?' '+cls:'')+'"><div class="pc-h">'+title+(em?'<em>'+em+'</em>':'')+'</div>'+body+'</div>'; }
 function depthRoleOf(p, t){
   if(!t) return 'Free agent';
+  if(t.ps && t.ps.includes(p)) return 'Practice squad';
   try {
     const side = ['QB','RB','WR','TE','OL'].includes(p.pos) ? 'o' : ['DL','LB','CB','S'].includes(p.pos) ? 'd' : 's';
     if(side !== 's'){ const f = side === 'o' ? offFormOf(t) : defFormOf(t), k = side === 'o' ? offFormKeyOf(t) : defFormKeyOf(t);
@@ -12030,7 +12403,7 @@ function interimStepRaw(){
       if(me.roster.length > LIMIT_REG) doAutoCut();
       confirmCutdown(true); break;
     case 'cutdown': confirmCutdown(true); break;
-    case 'hub': G.incomingOffers = []; simWeek(); break;
+    case 'hub': G.incomingOffers = []; G.__capAuto = true; try { simWeek(); } finally { G.__capAuto = false; } break;
     case 'playoffs': if(G.playoffs.champion != null){ G.phase = 'offseason'; break; } if(playoffUserGame()) simPlayoffUser(); else simPlayoffRound(); break;
     case 'offseason': advanceToTag(); break;
   }
@@ -12212,6 +12585,8 @@ function modalHTML(){
   const closeLabel = modalBack ? '← Back' : '✕ Close';
   if(modalView === 'hlreplay') return hlReplayHTML();
   if(modalView === 'plans') return plansHTML();
+  if(modalView === 'capfix') return capFixHTML();
+  if(modalView === 'pspoach') return psPoachHTML();
   if(modalView === 'retnotice') return retireNoticeHTML();
   if(modalView === 'gameplan') return '<div class="modal-wrap pk-wrap" onclick="if(event.target===this)closeModal()"><div class="pcard plcard">'+gamePlanHTML()+'</div></div>';
   if(modalView === 'prplan') return '<div class="modal-wrap pk-wrap" onclick="if(event.target===this)closeModal()"><div class="pcard plcard">'+prPlanHTML()+'</div></div>';
@@ -13269,6 +13644,8 @@ function renderCore(){
   if(!modalView && G.jobNote && G.mode==='coachgm'){ modalView = 'jobnote'; modalArg = null; modalBack = null; }
   if(!modalView && !G.activePage && G.mode!=='player' && G.userTeam!=null && !G.unemployed && G.dutiesSetupDone===undefined && G.season===1 && G.phase==='tag'){ modalView = 'dutysetup'; modalArg = null; modalBack = null; }
   if(!modalView && G.awardsShow && G.phase === 'offseason' && G.awardsSeen !== G.awardsShow && G.userTeam != null){ modalView = 'awards'; modalArg = null; modalBack = null; }
+  if(!modalView && G.psPoach && G.psPoach.length && G.mode === 'coachgm' && G.userTeam != null && G.phase !== 'game' && G.phase !== 'pregame'){ modalView = 'pspoach'; modalArg = null; modalBack = null; }
+  if(modalView === 'pspoach' && !(G.psPoach && G.psPoach.length)) modalView = null;
   if(!modalView && G.retireNotice && G.userTeam != null){ modalView = 'retnotice'; modalArg = null; modalBack = null; }
   if(!modalView && G.phase === 'offseason' && G.plansYear === G.year && !G.plansSeen && (!G.awardsShow || G.awardsSeen === G.awardsShow) && G.userTeam != null){ G.plansSeen = true; modalView = 'plans'; modalArg = null; modalBack = null; }
   if(!modalView && G.demandsShow && G.demandsSeen !== G.demandsShow && G.mode !== 'player' && G.userTeam != null && G.phase === 'tag'){ modalView = 'demands'; modalArg = null; modalBack = null; }
@@ -13277,11 +13654,11 @@ function renderCore(){
   if(!modalView && !G.activePage && pressNeeded()){ modalView = 'press'; modalArg = null; modalBack = null; }
   if(!modalView && !G.activePage && staffPromptNeeded()){ modalView = 'staffprompt'; modalArg = null; modalBack = null; }
   if(G && G.mode==='coachgm' && G.userTeam!=null && G.practiceScene && G.phase==='hub' && !G.activePage && !G.unemployed){
-    try { app.innerHTML = PRACTICE.html() + modalHTML() + posPopupHTML(); PRACTICE.mount(); return; }
+    try { app.innerHTML = PRACTICE.html() + modalHTML() + posPopupHTML() + capBannerHTML(); PRACTICE.mount(); return; }
     catch(err){ console.error('Practice field render failed, falling back to classic practice:', err); }
   }
   if(officeActive()){
-    try { app.innerHTML = OFFICE.html() + modalHTML() + posPopupHTML(); OFFICE.mount(); return; }
+    try { app.innerHTML = OFFICE.html() + modalHTML() + posPopupHTML() + capBannerHTML(); OFFICE.mount(); return; }
     catch(err){ console.error('Office render failed, falling back to classic hub:', err); }
   }
   let body = '';
@@ -13325,7 +13702,7 @@ function renderCore(){
       '<p class="sub">No progress was lost — your last save is intact. Try a different page from the nav above, or use Quit to Menu in Front Office.</p></div>';
   }
   const nav = (G.phase === 'game' || G.phase === 'pregame' || G.phase === 'jobs' || G.unemployed || G.practiceScene || G.userTeam == null) ? '' : navHTML();
-  app.innerHTML = headerHTML() + nav + body + modalHTML() + posPopupHTML();
+  app.innerHTML = headerHTML() + nav + body + modalHTML() + posPopupHTML() + capBannerHTML();
   if(G.phase==='game'){ drawFormation(); renderLog(); updateGameUI(); }
 }
 
@@ -15584,7 +15961,7 @@ function cutListHTML(me){
   list.forEach(p => { const sv = cutSaves(p), f = p.form==null?80:Math.round(p.form);
     s += '<tr'+(bub.has(p.id)?' class="bub"':'')+'><td>'+pn(p)+(p.injWeeks>0?' <span class="tag l">INJ</span>':'')+(bub.has(p.id)?' <span title="Bubble: bottom 2 at his position" style="color:#F2A24A">●</span>':'')+'</td><td>'+PL(p)+'</td><td>'+p.age+'</td><td style="color:var(--gold);font-weight:800">'+p.rating+'</td>' +
       '<td style="color:'+fcol(f)+'">'+f+'</td><td>'+money(p.salary)+'</td><td>'+p.years+'</td><td style="color:'+(sv>=0?'var(--green)':'var(--red)')+'">'+(sv>=0?'':'−')+money(Math.abs(sv))+'</td>' +
-      '<td><button class="btn tiny danger" onclick="cutPlayer('+p.id+')">Cut</button></td></tr>'; });
+      '<td>'+(!psWhyNot(me, p) ? '<button class="btn tiny" onclick="psToPS('+p.id+')" title="Move to practice squad">To PS</button>' : '')+'<button class="btn tiny danger" onclick="cutPlayer('+p.id+')">Cut</button></td></tr>'; });
   if(!list.length) s += '<tr><td colspan="9" class="sub" style="text-align:center;padding:12px">Nobody matches.</td></tr>';
   return s + '</table>';
 }
@@ -15603,6 +15980,7 @@ function cutdownHTML(){
   let s = '<div class="fit-bar"><span class="cp-t" style="font:700 13px Oswald,Arial,sans-serif;letter-spacing:.1em;color:var(--gold)">CUTDOWN DAY · '+fmtDate(cutdownDate(G.year)).toUpperCase()+'</span>' +
     '<span class="fz-pill">Roster <b style="color:'+(over>0?'var(--red)':'var(--green)')+'">'+me.roster.length+'</b> / '+LIMIT_REG+'</span>' +
     '<span class="fz-pill">Cap room <b style="color:'+(capRoom(me)>=0?'var(--green)':'var(--red)')+'">'+money(capRoom(me))+'</b></span>' +
+    '<span class="fz-pill" style="cursor:pointer" onclick="G.activePage=\'roster\';rosterTab=\'ps\';psView=\'mine\';render()">Practice squad <b>'+psOf(me).length+'</b>/'+PS_MAX+'</span>' +
     '<button class="btn tiny" onclick="doAutoCut()">Auto-cut to best 53</button>' +
     (!ok ? '<button class="btn tiny" onclick="fillMinimums()">Sign street FAs for minimums</button>' : '') +
     '<button class="btn tiny primary ml" '+(over>0||!ok?'disabled':'')+' onclick="confirmCutdown()">Set Final 53 · Kick Off →</button></div>';
@@ -18490,7 +18868,8 @@ function rosterHTML(){
     ts.forEach(t => teamOpts += '<button class="dd-opt'+(t.idx===me.idx?' on':'')+'" style="--c:'+t.c2+'" onclick="ddPick(this);setRosterTeam('+t.idx+')">'+teamLogo(t,22)+'<span class="dd-txt"><b>'+esc(t.city+' '+t.name)+'</b>'+(t.idx===G.userTeam?' <span class="sub">(you)</span>':'')+' <span class="sub">'+t.w+'-'+t.l+'</span></span></button>');
   }); });
   const teamSel = '<div class="dd dd-right"><button class="dd-btn" style="--c:'+me.c2+'" onclick="ddToggle(this)">'+teamLogo(me,20)+'<span class="dd-txt"><b>'+esc(me.abbr||me.city)+'</b></span><span class="dd-car">▾</span></button><div class="dd-pop">'+teamOpts+'</div></div>';
-  const tabs = '<div class="lt-tabs">'+[['roster','Roster'],['attr','Attributes'],['stats','Stats'],['prog','Progression']].map(x => '<button class="fbtn'+(rosterTab===x[0]?' on':'')+'" onclick="setRosterTab(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div>';
+  const tabs = '<div class="lt-tabs">'+[['roster','Roster'],['attr','Attributes'],['stats','Stats'],['prog','Progression'],['ps','Practice Squad']].map(x => '<button class="fbtn'+(rosterTab===x[0]?' on':'')+'" onclick="setRosterTab(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div>';
+  if(rosterTab === 'ps') return '<div class="fit-page"><div class="lt-bar">'+tabs+'<div class="lt-info">'+capPillHTML(me)+'</div><div class="lt-filt">'+teamSel+'</div></div><div class="lt-card"><div class="fit-box" style="--fit-off:178px">'+psTabHTML(me)+'</div></div></div>';
   if(rosterTab === 'prog') return '<div class="lt-bar">'+tabs+'<div class="lt-info"></div><div class="lt-filt">'+teamSel+'</div></div>' + progressionTabHTML();
   if(rosterTab === 'attr' || rosterTab === 'stats'){
     const seg = rosterTab === 'stats' ? '<span class="pl-seg">'+[['season','Season'],['playoffs','Playoffs'],['career','Career']].map(x => '<button class="'+(rvStatMode===x[0]?'on':'')+'" onclick="rvStatMode=\''+x[0]+'\';render()">'+x[1]+'</button>').join('')+'</span>' : '<span class="sub" style="font-size:10.5px">Green best skill · red weakest</span>';
@@ -18516,6 +18895,7 @@ function rosterHTML(){
       a += '<button class="btn tiny" onclick="openModal(\'reposition\','+p.id+')">Position</button>';
       const rsWhy = typeof rsEligible === 'function' ? rsEligible(p) : 'n/a';
       a += '<button class="btn tiny" '+(rsWhy?'disabled title="'+esc(rsWhy)+'"':'')+' onclick="openRestructure('+p.id+')">Restructure</button>';
+      if(psOpen() && !rosterFrozen() && !p.psElev && !psWhyNot(me, p)) a += '<button class="btn tiny" onclick="psToPS('+p.id+')" title="Move to practice squad">To PS</button>';
       a += '<button class="btn tiny danger" onclick="cutPlayer('+p.id+')">Cut</button>';
       return a;
     }, true, rGrouped).replace('<table class="tbl">','<table class="tbl lt-tbl">') + '</div></div></div>';
@@ -18594,7 +18974,7 @@ function depthStrings(t, form, formKey, lu){
   const starters = new Set(lu.filter(x => x.p).map(x => x.p.id)), D = (G.depthStr && G.depthStr[formKey]) || {}, pool = poolOf(t);
   const useCnt = {}; Object.keys(D).forEach(k => (D[k]||[]).forEach(id => useCnt[id] = (useCnt[id]||0) + 1));
   return lu.map((sl, i) => {
-    const grp = SPOT_GROUP[sl.spot], set = (D[i] || []).map(id => pool.find(p => p.id === id && p.pos === grp)).filter(p => p && !starters.has(p.id));
+    const grp = SPOT_GROUP[sl.spot], set = (D[i] || []).map(id => pool.find(p => p.id === id && p.pos === grp) || (t.ps || []).find(p => p.id === id && p.pos === grp)).filter(p => p && !starters.has(p.id));
     const auto = pool.filter(p => p.pos === grp && !starters.has(p.id) && !set.includes(p)).map(p => ({p, e: effRating(p, sl.spot, form.scheme)})).sort((a,b) => (useCnt[a.p.id]||0) - (useCnt[b.p.id]||0) || b.e - a.e).map(x => x.p);
     const out = []; for(let k = 0; k < 2; k++){ const m = (D[i] || [])[k]; const mp = m != null ? set.find(p => p.id === m) : null; if(mp) out.push({p:mp, manual:true}); else { const a = auto.shift(); if(a) useCnt[a.id] = (useCnt[a.id]||0) + 1; out.push(a ? {p:a, manual:false} : null); } }
     return out;
@@ -18621,7 +19001,7 @@ function depthTableHTML(t, form, lu, side){
       .filter(x => !starters.has(x.p.id))
       .slice(0,2);
     const nmL = q => '<span class="pname" onclick="event.stopPropagation();openModal(\'player\','+q.id+')">'+esc(q.name.split(' ').pop())+'</span>';
-    const cell = (x, k) => (x ? nmL(x.p)+' <b style="color:var(--gold)">'+Math.ceil(x.e)+'</b>'+(x.m ? ' <span class="tag up">SET</span>' : '')+effTagHTML(x.p, sl.spot, form.scheme) : '<span class="sub">—</span>') + (side && k ? ' <button class="btn tiny ds-b" onclick="openModal(\'assign\',{side:\''+side+'\',i:'+i+',k:'+k+'})">Set</button>' : '');
+    const cell = (x, k) => (x ? nmL(x.p)+' <b style="color:var(--gold)">'+Math.ceil(x.e)+'</b>'+(x.m ? ' <span class="tag up">SET</span>' : '')+((t.ps||[]).includes(x.p) || x.p.psElev ? ' <span class="tag">PS</span>' : '')+effTagHTML(x.p, sl.spot, form.scheme) : '<span class="sub">—</span>') + (side && k ? ' <button class="btn tiny ds-b" onclick="openModal(\'assign\',{side:\''+side+'\',i:'+i+',k:'+k+'})">Set</button>' : '');
     const manualTag = sl.manual ? ' <span class="tag up" title="manually assigned">SET</span>' : '';
     const sCell = sl.p ? nmL(sl.p)+' <b style="color:var(--gold)">'+Math.ceil(sl.eff)+'</b>'+manualTag+effTagHTML(sl.p, sl.spot, form.scheme) : '<span class="oop">EMPTY</span>';
     const assignBtn = '';
@@ -18631,7 +19011,9 @@ function depthTableHTML(t, form, lu, side){
   s += '</table>';
   if(strs){ const placed = new Set([...starters]); strs.forEach(r => r.forEach(x => x && placed.add(x.p.id))); const grps = [...new Set(form.slots.map(sp => SPOT_GROUP[sp]))];
     const res = poolOf(t).filter(p => grps.includes(p.pos) && !placed.has(p.id)).sort((a,b) => POS_ORDER.indexOf(a.pos) - POS_ORDER.indexOf(b.pos) || b.rating - a.rating);
-    s += '<div class="ds-res"><b>Reserves</b> '+(res.length ? res.map(p => '<span class="pname" onclick="openModal(\'player\','+p.id+')">'+esc(p.name.split(' ').pop())+'</span> <small class="sub">'+p.spot+' '+p.rating+'</small>').join(' · ') : '<span class="sub">none</span>')+'</div>'; }
+    s += '<div class="ds-res"><b>Reserves</b> '+(res.length ? res.map(p => '<span class="pname" onclick="openModal(\'player\','+p.id+')">'+esc(p.name.split(' ').pop())+'</span> <small class="sub">'+p.spot+' '+p.rating+'</small>').join(' · ') : '<span class="sub">none</span>')+'</div>';
+    const psl = (t.ps || []).filter(p => grps.includes(p.pos) && !placed.has(p.id));
+    if(psl.length) s += '<div class="ds-res"><b>Practice squad</b> '+psl.map(p => '<span class="pname" onclick="openModal(\'player\','+p.id+')">'+esc(p.name.split(' ').pop())+'</span> <small class="sub">'+p.spot+' '+p.rating+'</small>').join(' · ')+' <span class="sub">Set one as a 2nd or 3rd string and he gets promoted on game day when someone ahead of him is out.</span></div>'; }
   return s;
 }
 function staffBarHTML(){
@@ -19718,10 +20100,10 @@ function assignStringHTML(arg){
   const me = meT(), side = arg.side, i = arg.i, k = arg.k, form = side === 'off' ? offFormOf(me) : defFormOf(me), fk = side === 'off' ? offFormKeyOf(me) : defFormKeyOf(me), lu = lineupFor(me, form, fk), spot = form.slots[i];
   const strs = depthStrings(me, form, fk, lu), starters = new Set(lu.filter(x => x.p).map(x => x.p.id)), cur = strs[i][k-1] && strs[i][k-1].p;
   const where = id => { for(let j = 0; j < strs.length; j++){ for(let q = 0; q < 2; q++){ const x = strs[j][q]; if(x && x.p.id === id && !(j === i)) return form.slots[j]+' '+(q ? '3rd' : '2nd'); } } return ''; };
-  const c = poolOf(me).filter(p => p.pos === SPOT_GROUP[spot] && !starters.has(p.id)).map(p => ({p, e:effRating(p, spot, form.scheme)})).sort((a,b) => b.e - a.e);
+  const c = poolOf(me).concat(psOf(me).filter(p => !p.injWeeks)).filter(p => p.pos === SPOT_GROUP[spot] && !starters.has(p.id)).map(p => ({p, e:effRating(p, spot, form.scheme)})).sort((a,b) => b.e - a.e);
   let s = '<div class="panel" style="margin-bottom:12px"><div class="hd disp">'+form.name+' · '+spot+' · '+(k === 1 ? '2nd' : '3rd')+' string</div><p class="sub">Who comes in when the starter sits, tires or gets hurt. Starters elsewhere in this formation can\'t be picked.</p></div>';
   s += '<div class="panel"><table class="tbl"><tr><th>Player</th><th>Natural</th><th>OVR here</th><th>Now</th><th></th></tr>' + (c.length ? c.map(x => { const isC = cur && cur.id === x.p.id, w = where(x.p.id);
-    return '<tr'+(isC?' style="background:rgba(255,212,71,.08)"':'')+'><td>'+pn(x.p)+'</td><td>'+x.p.spot+'</td><td style="color:var(--gold);font-weight:700">'+Math.ceil(x.e)+'</td><td class="sub">'+(isC ? 'Here' : w)+'</td><td><button class="btn tiny primary" '+(isC?'disabled':'')+' onclick="setString(\''+side+'\','+i+','+k+','+x.p.id+')">Set '+(k === 1 ? '2nd' : '3rd')+'</button></td></tr>'; }).join('') : '<tr><td colspan="5" class="sub">No backups at this position.</td></tr>') + '</table></div>';
+    return '<tr'+(isC?' style="background:rgba(255,212,71,.08)"':'')+'><td>'+pn(x.p)+(psOf(me).includes(x.p)?' <span class="tag">PS</span>':'')+'</td><td>'+x.p.spot+'</td><td style="color:var(--gold);font-weight:700">'+Math.ceil(x.e)+'</td><td class="sub">'+(isC ? 'Here' : psOf(me).includes(x.p) ? 'Practice squad' : w)+'</td><td><button class="btn tiny primary" '+(isC?'disabled':'')+' onclick="setString(\''+side+'\','+i+','+k+','+x.p.id+')">Set '+(k === 1 ? '2nd' : '3rd')+'</button></td></tr>'; }).join('') : '<tr><td colspan="5" class="sub">No backups at this position.</td></tr>') + '</table></div>';
   return s;
 }
 /* ---------- injured reserve ---------- */
@@ -20046,8 +20428,8 @@ function proposeTrade(){
   if(trPatience(them.idx) <= 0){ uiAlert(trGMName(them.idx)+' isn\'t taking your calls this week.'); return; }
   cartClauses(cart);
   const capAfter = tradeCapAfter(me, them, giveP, getP, cart);
-  if(tradeRoomAfter(me,capAfter.mine) < 0 && tradeRoomAfter(me,capAfter.mine) < capRoom(me) - .05){ alert('That swap puts you over the cap'+(giveP.some(p=>tradeDeadCharge(p)>0 && !cart.xfer.includes(p.id))?' (dead money included). Try sending a bonus with the player.':'.')); return; }
-  if(tradeRoomAfter(them,capAfter.theirs) < 0 && tradeRoomAfter(them,capAfter.theirs) < capRoom(them) - .05){ alert(esc(them.city)+' can\'t fit that under their cap'+(cart.xfer.length?'. Try leaving the bonus behind.':'.')); return; }
+  if(!tradeCapOK(me, capAfter.mine)){ alert('That puts you '+money(-tradeRoomAfter(me,capAfter.mine))+' over the cap. The limit is '+money(CAP_OVER_MAX)+' over'+(giveP.some(p=>tradeDeadCharge(p)>0 && !cart.xfer.includes(p.id))?' (dead money included). Try sending a bonus with the player.':'.')); return; }
+  if(!tradeCapOK(them, capAfter.theirs)){ alert('That puts '+esc(them.city)+' '+money(-tradeRoomAfter(them,capAfter.theirs))+' over the cap. The limit is '+money(CAP_OVER_MAX)+' over'+(cart.xfer.length?'. Try leaving the bonus behind.':'.')); return; }
   const sv = tradeSideValue(giveP, givePk, getP, getPk);
   const giveVal = sv.giveVal + clauseAdj(cart, giveP, getP).pts, getVal = sv.getVal;
   const need = teamNeed(them);
@@ -20057,8 +20439,10 @@ function proposeTrade(){
   trMsg(tI, 'me', 'Offer: '+trAssetsText(giveP, givePk)+' for '+trAssetsText(getP, getPk)+'.');
   trView = 'phone'; trPhoneSel = 't'+tI;
   if(verdict.tier === 'accept'){
-    const tradeDead = giveP.filter(p => !cart.xfer.includes(p.id)).reduce((s,p) => s + tradeDeadCharge(p), 0);
-    if(tradeDead > 0 && !uiConfirm('Trading away '+giveP.filter(p => !cart.xfer.includes(p.id)).map(p=>p.name).join(', ')+' will charge '+money(tradeDead)+' to your cap as dead money. Continue?', () => proposeTrade())) return;
+    const tradeDead = giveP.filter(p => !cart.xfer.includes(p.id)).reduce((s,p) => s + tradeDeadCharge(p), 0), roomAft = tradeRoomAfter(me, capAfter.mine);
+    const warn = (tradeDead > 0 ? 'Trading away '+giveP.filter(p => !cart.xfer.includes(p.id)).map(p=>p.name).join(', ')+' will charge '+money(tradeDead)+' to your cap as dead money. ' : '') +
+      (roomAft < 0 ? 'This puts you '+money(-roomAft)+' over the cap. Get under by '+capDueLabel()+' or your GM cuts players, the league fines you and takes a pick. ' : '');
+    if(warn && !uiConfirm(warn+'Continue?', () => proposeTrade())) return;
     executeTrade(me, them, giveP, givePk, getP, getPk, cart.xfer.slice(), cart.absorb.slice());
     const bestGet = getP.reduce((m,p) => Math.max(m, p.rating), 0);
     const totalAssets = giveP.length + givePk.length + getP.length + getPk.length;
@@ -20204,9 +20588,9 @@ function resolveIncomingOffer(offerId, action){
     const getP = me.roster.filter(p => off.theirAsk.includes(p.id));
     const getPk = G.draftPicks.filter(pk => off.theirAskPicks.includes(pk.id) && pk.team === me.idx);
     if(!giveP.length && !givePk.length){ G.incomingOffers = G.incomingOffers.filter(o=>o.id!==offerId); save(); render(); return; }
-    const giveSal = giveP.reduce((s,p)=>s+p.salary,0), getSal = getP.reduce((s,p)=>s+p.salary,0);
-    if(payroll(them) - giveSal + getSal > capNow() || payroll(me) - getSal + giveSal > capNow()){
-      alert('That trade no longer fits under the cap — declining it for you.');
+    const ca = tradeCapAfter(me, them, getP, giveP, {give:[],get:[],xfer:[],absorb:[]});
+    if(!tradeCapOK(them, ca.theirs) || !tradeCapOK(me, ca.mine)){
+      alert('That trade puts a team more than '+money(CAP_OVER_MAX)+' over the cap. Declining it for you.');
       G.incomingOffers = G.incomingOffers.filter(o => o.id!==offerId);
       save(); render(); return;
     }
@@ -20701,9 +21085,11 @@ function financesSummaryHTML(){
     '<div class="sub" style="font-size:10px;margin-top:auto">'+(pr.bundles?'Bundles: +8% gate revenue, small fan drag.':'Above market earns more per fan. Push too far, fans notice.')+'</div></div>';
   return s + '</div></div>';
 }
-function playWeek(){ prRunRemaining(); startGame({game: userGame()}); if(GM && isPosCoach()) GM.spectate = true; }
+function playWeek(){ if(capGate('play')) return; try { psGameDay(); } catch(e){ console.error(e); } prRunRemaining(); startGame({game: userGame()}); if(GM && isPosCoach()) GM.spectate = true; }
 function simWeek(){ const __ccRev = (typeof isPosCoach === 'function' && isPosCoach()) ? ccApplySimRules() : null; try { return simWeekCore.apply(this, arguments); } finally { if(__ccRev && G) G.lineupOverride = __ccRev; } }
 function simWeekCore(){
+  if(capGate('sim')) return;
+  try { psGameDay(); } catch(e){ console.error('ps gameday', e); }
   const g = userGame();
   prRunRemaining();
   pgSnap();
@@ -21989,8 +22375,9 @@ function playoffsHTML(){
   s += '</div></div>';
   return s;
 }
-function playPlayoffGame(){ prRunRemaining(); startGame({game: playoffUserGame(), playoff:true}); if(GM && isPosCoach()) GM.spectate = true; }
+function playPlayoffGame(){ try { psGameDay(); } catch(e){ console.error(e); } prRunRemaining(); startGame({game: playoffUserGame(), playoff:true}); if(GM && isPosCoach()) GM.spectate = true; }
 function simPlayoffUser(){
+  try { psGameDay(); } catch(e){ console.error(e); }
   const g = playoffUserGame();
   prRunRemaining();
   pgSnap();
@@ -24080,7 +24467,7 @@ function trPackages(ti, pid){
     if(!givePk) return;
     const sv = tradeSideValue(giveP, givePk, [tgt], []), nb = trNeedBonus(them, giveP);
     const capAfter = tradeCapAfter(me, them, giveP, [tgt], {give:[],get:[],xfer:[],absorb:[]});
-    if(tradeRoomAfter(me,capAfter.mine) < 0 || tradeRoomAfter(them,capAfter.theirs) < 0) return;
+    if(!tradeCapOK(me, capAfter.mine) || !tradeCapOK(them, capAfter.theirs)) return;
     out.push({ name, giveP, givePk, note, give: sv.giveVal, odds: trOdds(sv.giveVal, sv.getVal, nb) });
   };
   mk('Pick heavy', [], trFillPicks(getVal*1.02 + 5), 'Keeps your roster whole.');
@@ -24189,7 +24576,7 @@ function trDealHTML(){
   const face = verdict.tier === 'accept' ? (ratio > 1.3 ? '🤑' : '🙂') : verdict.tier === 'soft' ? '🤔' : verdict.tier === 'reject' ? '😒' : '😐';
   const mood = { accept:'Interested', soft:'Thinking', reject:'Not interested', empty:'Listening' }[verdict.tier];
   const pat = trPatience(tradeTeam);
-  let L = '<div class="tr-col"><div class="tr-hd">'+trLogo(me,24)+'<span class="disp">You give</span><span class="sub" style="margin-left:auto;font-size:10.5px;text-align:right">Room after <b style="color:'+(tradeRoomAfter(me,capAfter.mine)>=0?'var(--green)':'var(--red)')+'">'+money(tradeRoomAfter(me,capAfter.mine))+'</b>'+(tradeDeadSum(giveP,cart.xfer)>0?'<br>incl. '+money(tradeDeadSum(giveP,cart.xfer))+' dead bonus':'')+'</span></div><div class="tr-scroll">';
+  let L = '<div class="tr-col"><div class="tr-hd">'+trLogo(me,24)+'<span class="disp">You give</span><span class="sub" style="margin-left:auto;font-size:10.5px;text-align:right">Room after <b style="color:'+(tradeRoomAfter(me,capAfter.mine)>=0?'var(--green)':'var(--red)')+'">'+money(tradeRoomAfter(me,capAfter.mine))+'</b>'+(tradeDeadSum(giveP,cart.xfer)>0?'<br>incl. '+money(tradeDeadSum(giveP,cart.xfer))+' dead bonus':'')+(!tradeCapOK(me,capAfter.mine)?'<br><b style="color:var(--red)">Blocked: over '+money(CAP_OVER_MAX)+' limit</b>':tradeRoomAfter(me,capAfter.mine)<0?'<br><span style="color:var(--red)">Over cap. Fix by '+capDueLabel()+'</span>':'')+'</span></div><div class="tr-scroll">';
   giveP.forEach(p => L += trAssetHTML(p, 'give', cart)); givePk.forEach(pk => L += trPickHTML(pk, false));
   L += '<div class="tr-add" onclick="trBrowse=\'mine\';render()">'+(giveP.length||givePk.length?'+ Add more':'Tap your players or picks on the right')+'</div></div>' +
     '<div class="tr-tot">Total'+(nb?' <span>need bonus <b style="color:var(--green)">+'+Math.round(nb)+'</b></span>':'')+(cl.pts?' <span>clauses <b style="color:'+(cl.pts>=0?'var(--green)':'var(--red)')+'">'+(cl.pts>=0?'+':'')+Math.round(cl.pts)+'</b></span>':'')+'<b class="v" style="color:var(--gold)">'+Math.round((giveVal+nb))+'</b></div></div>';
@@ -24206,7 +24593,7 @@ function trDealHTML(){
   M += '<div style="flex:1"></div><div class="tr-pat" title="Their patience">'+[1,2,3,4,5].map(i => '<i class="'+(i<=pat?'':'e')+'"></i>').join('')+'</div>' +
     '<button class="btn primary" style="width:100%" '+((giveP.length||givePk.length)&&(getP.length||getPk.length)&&pat>0?'':'disabled')+' onclick="proposeTrade()">'+(pat>0?'Propose':'Not taking calls')+'</button>' +
     '<button class="btn" style="width:100%" onclick="suggestTrade()">✨ Make it work</button><button class="btn ghost" style="width:100%" onclick="resetTradeCart();render()">Clear</button></div>';
-  let Rr = '<div class="tr-col"><div class="tr-hd">'+trLogo(them,24)+'<span class="disp">You get</span><span class="sub" style="margin-left:auto;font-size:10.5px;text-align:right">Their room after <b>'+money(tradeRoomAfter(them,capAfter.theirs))+'</b>'+(tradeDeadSum(getP,cart.absorb)>0?'<br>incl. '+money(tradeDeadSum(getP,cart.absorb))+' dead bonus':'')+'</span></div><div class="tr-scroll">';
+  let Rr = '<div class="tr-col"><div class="tr-hd">'+trLogo(them,24)+'<span class="disp">You get</span><span class="sub" style="margin-left:auto;font-size:10.5px;text-align:right">Their room after <b>'+money(tradeRoomAfter(them,capAfter.theirs))+'</b>'+(tradeDeadSum(getP,cart.absorb)>0?'<br>incl. '+money(tradeDeadSum(getP,cart.absorb))+' dead bonus':'')+(!tradeCapOK(them,capAfter.theirs)?'<br><b style="color:var(--red)">Blocked: over '+money(CAP_OVER_MAX)+' limit</b>':tradeRoomAfter(them,capAfter.theirs)<0?'<br><span style="color:var(--red)">They go over the cap</span>':'')+'</span></div><div class="tr-scroll">';
   getP.forEach(p => Rr += trAssetHTML(p, 'get', cart)); getPk.forEach(pk => Rr += trPickHTML(pk, true));
   Rr += '<div class="tr-add" onclick="trBrowse=\'theirs\';render()">'+(getP.length||getPk.length?'+ Add more':'Tap their players or picks on the right')+'</div></div><div class="tr-tot">Total <b class="v" style="color:#7FA8E0">'+Math.round(getVal)+'</b></div></div>';
   // browser
