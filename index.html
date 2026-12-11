@@ -19911,6 +19911,8 @@ function clauseAdj(cart, giveP, getP){
   return { pts: (inn - out) * CLAUSE_PTS_PER_M, out, inn };
 }
 /* cap hit each side carries after the deal (current year) */
+function tradeRoomAfter(t, after){ return Math.round((capRoom(t) + payroll(t) - after)*10)/10; }
+function tradeDeadSum(ps, keepIds){ return Math.round(ps.reduce((s,p)=>s+(keepIds.includes(p.id)?0:tradeDeadCharge(p)),0)*10)/10; }
 function tradeCapAfter(me, them, giveP, getP, cart){
   cartClauses(cart);
   const moveHit = (p, keep) => keep ? p.salary : Math.round(((contractOf(p).base[0]) || p.salary)*10)/10;
@@ -20044,8 +20046,8 @@ function proposeTrade(){
   if(trPatience(them.idx) <= 0){ uiAlert(trGMName(them.idx)+' isn\'t taking your calls this week.'); return; }
   cartClauses(cart);
   const capAfter = tradeCapAfter(me, them, giveP, getP, cart);
-  if(capAfter.mine > capNow() && capAfter.mine > capNow() - capRoom(me) + .05){ alert('That swap puts you over the cap'+(giveP.some(p=>tradeDeadCharge(p)>0 && !cart.xfer.includes(p.id))?' (dead money included). Try sending a bonus with the player.':'.')); return; }
-  if(capAfter.theirs > capNow() && capAfter.theirs > capNow() - capRoom(them) + .05){ alert(esc(them.city)+' can\'t fit that under their cap'+(cart.xfer.length?'. Try leaving the bonus behind.':'.')); return; }
+  if(tradeRoomAfter(me,capAfter.mine) < 0 && tradeRoomAfter(me,capAfter.mine) < capRoom(me) - .05){ alert('That swap puts you over the cap'+(giveP.some(p=>tradeDeadCharge(p)>0 && !cart.xfer.includes(p.id))?' (dead money included). Try sending a bonus with the player.':'.')); return; }
+  if(tradeRoomAfter(them,capAfter.theirs) < 0 && tradeRoomAfter(them,capAfter.theirs) < capRoom(them) - .05){ alert(esc(them.city)+' can\'t fit that under their cap'+(cart.xfer.length?'. Try leaving the bonus behind.':'.')); return; }
   const sv = tradeSideValue(giveP, givePk, getP, getPk);
   const giveVal = sv.giveVal + clauseAdj(cart, giveP, getP).pts, getVal = sv.getVal;
   const need = teamNeed(them);
@@ -20350,7 +20352,7 @@ function tradeHTMLLegacy(){
     '<div class="valuelabels"><span style="color:var(--gold)">You give: '+Math.round(giveVal)+'</span><span style="color:#7FA8E0">You get: '+Math.round(getVal)+'</span></div>' +
     '<p class="sub" style="margin-top:4px;color:'+verdict.color+'">'+verdict.text+'</p>' +
     (cl.out||cl.inn ? '<p class="sub" style="margin-top:2px">Bonus clauses: <b style="color:'+(cl.pts>=0?'var(--green)':'var(--red)')+'">'+(cl.pts>=0?'+':'')+Math.round(cl.pts)+' pts</b> to your offer</p>' : '') +
-    ((giveP.length||getP.length) ? '<p class="sub" style="margin-top:2px">Cap after deal: you '+money(capNow()-capAfter.mine)+' room · them '+money(capNow()-capAfter.theirs)+' room</p>' : '') + '</div>';
+    ((giveP.length||getP.length) ? '<p class="sub" style="margin-top:2px">Cap after deal: you '+money(tradeRoomAfter(me,capAfter.mine))+' room · them '+money(tradeRoomAfter(them,capAfter.theirs))+' room</p>' : '') + '</div>';
 
   s += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">';
   s += '<div><div class="sub" style="margin-bottom:4px;font-weight:700">You Give</div>';
@@ -24078,7 +24080,7 @@ function trPackages(ti, pid){
     if(!givePk) return;
     const sv = tradeSideValue(giveP, givePk, [tgt], []), nb = trNeedBonus(them, giveP);
     const capAfter = tradeCapAfter(me, them, giveP, [tgt], {give:[],get:[],xfer:[],absorb:[]});
-    if(capAfter.mine > capNow() || capAfter.theirs > capNow()) return;
+    if(tradeRoomAfter(me,capAfter.mine) < 0 || tradeRoomAfter(them,capAfter.theirs) < 0) return;
     out.push({ name, giveP, givePk, note, give: sv.giveVal, odds: trOdds(sv.giveVal, sv.getVal, nb) });
   };
   mk('Pick heavy', [], trFillPicks(getVal*1.02 + 5), 'Keeps your roster whole.');
@@ -24187,7 +24189,7 @@ function trDealHTML(){
   const face = verdict.tier === 'accept' ? (ratio > 1.3 ? '🤑' : '🙂') : verdict.tier === 'soft' ? '🤔' : verdict.tier === 'reject' ? '😒' : '😐';
   const mood = { accept:'Interested', soft:'Thinking', reject:'Not interested', empty:'Listening' }[verdict.tier];
   const pat = trPatience(tradeTeam);
-  let L = '<div class="tr-col"><div class="tr-hd">'+trLogo(me,24)+'<span class="disp">You give</span><span class="sub" style="margin-left:auto;font-size:10.5px">Room after '+money(capNow()-capAfter.mine)+'</span></div><div class="tr-scroll">';
+  let L = '<div class="tr-col"><div class="tr-hd">'+trLogo(me,24)+'<span class="disp">You give</span><span class="sub" style="margin-left:auto;font-size:10.5px;text-align:right">Room after <b style="color:'+(tradeRoomAfter(me,capAfter.mine)>=0?'var(--green)':'var(--red)')+'">'+money(tradeRoomAfter(me,capAfter.mine))+'</b>'+(tradeDeadSum(giveP,cart.xfer)>0?'<br>incl. '+money(tradeDeadSum(giveP,cart.xfer))+' dead bonus':'')+'</span></div><div class="tr-scroll">';
   giveP.forEach(p => L += trAssetHTML(p, 'give', cart)); givePk.forEach(pk => L += trPickHTML(pk, false));
   L += '<div class="tr-add" onclick="trBrowse=\'mine\';render()">'+(giveP.length||givePk.length?'+ Add more':'Tap your players or picks on the right')+'</div></div>' +
     '<div class="tr-tot">Total'+(nb?' <span>need bonus <b style="color:var(--green)">+'+Math.round(nb)+'</b></span>':'')+(cl.pts?' <span>clauses <b style="color:'+(cl.pts>=0?'var(--green)':'var(--red)')+'">'+(cl.pts>=0?'+':'')+Math.round(cl.pts)+'</b></span>':'')+'<b class="v" style="color:var(--gold)">'+Math.round((giveVal+nb))+'</b></div></div>';
@@ -24204,7 +24206,7 @@ function trDealHTML(){
   M += '<div style="flex:1"></div><div class="tr-pat" title="Their patience">'+[1,2,3,4,5].map(i => '<i class="'+(i<=pat?'':'e')+'"></i>').join('')+'</div>' +
     '<button class="btn primary" style="width:100%" '+((giveP.length||givePk.length)&&(getP.length||getPk.length)&&pat>0?'':'disabled')+' onclick="proposeTrade()">'+(pat>0?'Propose':'Not taking calls')+'</button>' +
     '<button class="btn" style="width:100%" onclick="suggestTrade()">✨ Make it work</button><button class="btn ghost" style="width:100%" onclick="resetTradeCart();render()">Clear</button></div>';
-  let Rr = '<div class="tr-col"><div class="tr-hd">'+trLogo(them,24)+'<span class="disp">You get</span><span class="sub" style="margin-left:auto;font-size:10.5px">Room after '+money(capNow()-capAfter.theirs)+'</span></div><div class="tr-scroll">';
+  let Rr = '<div class="tr-col"><div class="tr-hd">'+trLogo(them,24)+'<span class="disp">You get</span><span class="sub" style="margin-left:auto;font-size:10.5px;text-align:right">Their room after <b>'+money(tradeRoomAfter(them,capAfter.theirs))+'</b>'+(tradeDeadSum(getP,cart.absorb)>0?'<br>incl. '+money(tradeDeadSum(getP,cart.absorb))+' dead bonus':'')+'</span></div><div class="tr-scroll">';
   getP.forEach(p => Rr += trAssetHTML(p, 'get', cart)); getPk.forEach(pk => Rr += trPickHTML(pk, true));
   Rr += '<div class="tr-add" onclick="trBrowse=\'theirs\';render()">'+(getP.length||getPk.length?'+ Add more':'Tap their players or picks on the right')+'</div></div><div class="tr-tot">Total <b class="v" style="color:#7FA8E0">'+Math.round(getVal)+'</b></div></div>';
   // browser
