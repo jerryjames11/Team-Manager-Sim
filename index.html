@@ -778,7 +778,7 @@ table.tbl.cp-tbl td,table.tbl.cp-tbl th{padding:2px 4px}
 .stdc-units{display:flex;flex-direction:column;gap:5px}.stdc-units .btn{text-align:left;width:100%}.stdc-units .btn small{display:block;font-weight:500;font-size:.8em;opacity:.8}
 .stdc-svg{width:100%;height:auto;display:block;border-radius:8px}
 .stdc-pick{display:flex;flex-direction:column;gap:6px;min-width:0}
-.stdc-cands{display:flex;flex-direction:column;gap:4px;max-height:420px;overflow-y:auto}
+.stdc-cands{display:flex;flex-direction:column;gap:4px;max-height:420px;overflow-y:auto}.stdc-cand.out{opacity:.45;cursor:not-allowed}.stdc-pos{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}.stdc-pos button{font-size:10.5px;padding:2px 6px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--chalk);cursor:pointer}.stdc-pos button.on{background:var(--gold);color:#14100A;border-color:var(--gold)}
 .stdc-cand{display:grid;grid-template-columns:34px 1fr auto;gap:6px;align-items:center;padding:5px 7px;border:1px solid var(--line);border-radius:8px;background:var(--panel2,rgba(255,255,255,.03));cursor:pointer;font-size:13px}
 .stdc-cand.cur{border-color:var(--gold);background:rgba(232,184,74,.12)}
 .stdc-r{font-weight:900;color:var(--gold);font-size:1.1em}
@@ -9535,19 +9535,30 @@ function stAutoFill(t, uk, keep){
 function stUnit(t, uk){
   if(!t.stDC) t.stDC = {};
   const saved = t.stDC[uk] || {}, pool = poolOf(t), keep = {}, used = new Set();
-  if(t.idx === G.userTeam) Object.keys(saved).forEach(id => { const p = pool.find(x => x.id === saved[id]); const slot = ST_UNITS[uk].slots.find(s => s[0]===id); if(p && slot && stEligible(p, slot[1]) && !used.has(p.id)){ keep[id] = p; used.add(p.id); } });
+  const SS = (t.stSet && t.stSet[uk]) || {};
+  if(t.idx === G.userTeam) Object.keys(saved).forEach(id => { const p = pool.find(x => x.id === saved[id]); const slot = ST_UNITS[uk].slots.find(s => s[0]===id); if(p && slot && (SS[id] || stEligible(p, slot[1])) && !used.has(p.id)){ keep[id] = p; used.add(p.id); } });
   const A = stAutoFill(t, uk, keep);
-  if(t.idx === G.userTeam){ const o = {}; Object.keys(A).forEach(id => { if(A[id]) o[id] = A[id].id; }); t.stDC[uk] = o; }
+  if(t.idx === G.userTeam){ const o = {}; Object.keys(A).forEach(id => { if(A[id]) o[id] = A[id].id; });
+    // a hurt or scratched SET player keeps his spot for when he's back
+    Object.keys(SS).forEach(id => { if(saved[id] != null && !keep[id] && t.roster.some(x => x.id === saved[id])) o[id] = saved[id]; else if(!t.roster.some(x => x.id === saved[id])) delete SS[id]; });
+    t.stDC[uk] = o; }
   return A;
 }
 function stSetSlot(uk, slot, pid){
   const t = meT(); const A = stUnit(t, uk), p = t.roster.find(x => x.id === pid); if(!p) return;
   const other = Object.keys(A).find(k => A[k] && A[k].id === pid);
   const o = {}; Object.keys(A).forEach(k => { if(A[k]) o[k] = A[k].id; });
-  if(other) { if(A[slot]) o[other] = A[slot].id; else delete o[other]; }
-  o[slot] = pid; t.stDC[uk] = o; save(); render();
+  if(!t.stSet) t.stSet = {}; if(!t.stSet[uk]) t.stSet[uk] = {};
+  if(other) { if(A[slot]) o[other] = A[slot].id; else delete o[other]; delete t.stSet[uk][other]; }
+  o[slot] = pid; t.stSet[uk][slot] = true; t.stDC[uk] = o; save(); render();
 }
-function stAutoUnit(uk){ const t = meT(); if(!t.stDC) t.stDC = {}; t.stDC[uk] = {}; stUnit(t, uk); save(); render(); }
+function stClearSlot(uk, slot){ const t = meT(); if(t.stSet && t.stSet[uk]) delete t.stSet[uk][slot]; if(t.stDC && t.stDC[uk]) delete t.stDC[uk][slot]; save(); render(); }
+function stAutoUnit(uk){ const t = meT(); if(!t.stDC) t.stDC = {}; t.stDC[uk] = {}; if(t.stSet) t.stSet[uk] = {}; stUnit(t, uk); save(); render(); }
+/* special teams snaps wear players down for scrimmage downs */
+function stTire(units){
+  if(typeof GM === 'undefined' || !GM || !GM.fat) return;
+  units.forEach(U => Object.keys(U||{}).forEach(k => { const p = U[k]; if(!p || SPEC[p.pos]) return; GM.fat[p.id] = Math.min(100, (GM.fat[p.id] || 0) + 2.5); }));
+}
 function stcOf(t){ if(t.idx === G.userTeam){ const c = G.staff && G.staff.STC; return c ? c.rating : 60; } if(t.stcR == null) t.stcR = RI(62, 82); return t.stcR; }
 function unitsOfPlayer(t, p){ if(!t.stDC) return []; return Object.keys(ST_UNITS).filter(u => Object.values(t.stDC[u]||{}).includes(p.id)); }
 function jerseyOf(p){ if(p.num == null){ const jr = JERSEY_RANGES[p.pos] || [1,99]; p.num = jr[0] + (p.id % (jr[1]-jr[0]+1)); } return p.num; }
@@ -9582,6 +9593,7 @@ function stYdLbl(x, KT, RT){ const own = Math.round(110-x); if(own===50) return 
 // B = world x of the kick spot (45 = own 35). Kicking team runs toward +x. Receiver's yard line = 110 - x.
 function simKickoff(kIdx, rIdx, B, kCall, rCall){
   const KT = G.teams[kIdx], RT = G.teams[rIdx], ku = stUnit(KT,'KO'), ru = stUnit(RT,'KR'), log = [];
+  stTire([ku, ru]);
   const covers=[], blockers=[], all=[]; let K=null, KR1=null;
   ST_UNITS.KO.slots.forEach(([id,role,dx,y]) => { const p = ku[id]; if(!p) return; const a = stActor(p,KT,B+dx,y,1,role,id); if(id==='K') K=a; else covers.push(a); all.push(a); });
   ST_UNITS.KR.slots.forEach(([id,role,dx,y]) => { const p = ru[id]; if(!p) return; const a = stActor(p,RT,B+dx,y,-1,role,id); a.x0=a.x; a.y0=y; if(id==='KR1') KR1=a; else blockers.push(a); all.push(a); });
@@ -9654,6 +9666,7 @@ function simKickoff(kIdx, rIdx, B, kCall, rCall){
 // L = world x of the line of scrimmage. Punting team faces +x.
 function simPunt(kIdx, rIdx, L, togo, pCall, prCall){
   const KT = G.teams[kIdx], RT = G.teams[rIdx], pu = stUnit(KT,'PUNT'), ru = stUnit(RT,'PR'), log = [];
+  stTire([pu, ru]);
   const all=[], S={}, Rr={}; const stcK=(stcOf(KT)-70)*.25+(kIdx===G.userTeam?stcBoost():0), stcR=(stcOf(RT)-70)*.25+(rIdx===G.userTeam?stcBoost():0);
   const pDepth = Math.min(14, Math.max(4, L-1.5));
   ST_UNITS.PUNT.slots.forEach(([id,role,dx,y]) => { const p = pu[id]; if(!p) return; let x = L+dx; if(id==='P') x = L-pDepth; if(id==='PP') x = L-Math.min(5,pDepth*.36); const a = stActor(p,KT,x,y,1,role,id); S[id]=a; all.push(a); });
@@ -9971,7 +9984,7 @@ function stSimSeasonLine(t, trackMe, risers){
 }
 
 /* ---------- depth chart: special teams tab ---------- */
-let stDcUnit = 'KO', stDcSlot = null;
+let stDcUnit = 'KO', stDcSlot = null, stDcPos = '';
 function stDepthHTML(){
   const t = meT(), U = ST_UNITS[stDcUnit], A = stUnit(t, stDcUnit), starters = stStarters(t);
   if(!stDcSlot || !U.slots.find(s => s[0]===stDcSlot)) stDcSlot = U.slots.find(s=>s[1]==='ret'||s[1]==='pr'||s[1]==='k'||s[1]==='p')?.[0] || U.slots[0][0];
@@ -9998,11 +10011,12 @@ function stDepthHTML(){
   // candidates
   const slot = U.slots.find(z => z[0]===stDcSlot), role = slot[1], cur = A[stDcSlot];
   s += '<div class="stdc-pick"><div class="panel" style="margin:0"><div class="hd disp">'+U.n+' · '+stDcSlot+'</div><p class="sub">'+ST_ROLE[role].n+' rating = '+ST_ROLE[role].d+'</p>' +
-    (cur ? '<p style="margin-top:4px"><b>#'+jerseyOf(cur)+' '+esc(cur.name)+'</b> <span class="sub">'+PL(cur)+'</span> <b style="color:var(--gold)">'+strr(cur,role)+'</b></p>' : '') + '</div><div class="stdc-cands">';
-  const list = poolOf(t).filter(p => stEligible(p, role)).map(p => ({p, r:strr(p,role)})).sort((a,b) => b.r-a.r).slice(0, 16);
-  list.forEach(({p,r}) => { const us = unitsOfPlayer(t,p), inU = Object.keys(A).find(k => A[k] && A[k].id===p.id), stt = starters.has(p.id) && !SPEC[p.pos];
+    (cur ? '<p style="margin-top:4px"><b>#'+jerseyOf(cur)+' '+esc(cur.name)+'</b> <span class="sub">'+PL(cur)+'</span> <b style="color:var(--gold)">'+strr(cur,role)+'</b>'+(t.stSet && t.stSet[stDcUnit] && t.stSet[stDcUnit][stDcSlot] ? ' <span class="tag up">SET</span> <button class="btn tiny" onclick="stClearSlot(\''+stDcUnit+'\',\''+stDcSlot+'\')">Unset</button>' : '')+'</p>' : '') +
+    '<div class="stdc-pos">'+[''].concat(POS_ORDER).map(x => '<button class="'+(stDcPos===x?'on':'')+'" onclick="stDcPos=\''+x+'\';render()">'+(x||'All')+'</button>').join('')+'</div></div><div class="stdc-cands">';
+  const pool = poolOf(t), list = t.roster.filter(p => !p.psElev && (!stDcPos || p.pos === stDcPos)).map(p => ({p, r:strr(p,role), ok:stEligible(p, role), out:!pool.includes(p)})).sort((a,b) => (a.out - b.out) || (b.ok - a.ok) || b.r-a.r);
+  list.forEach(({p,r,ok,out}) => { const us = unitsOfPlayer(t,p), inU = Object.keys(A).find(k => A[k] && A[k].id===p.id), stt = starters.has(p.id) && !SPEC[p.pos];
     const ld = Math.min(100, (stt?45:0) + us.length*15);
-    s += '<div class="stdc-cand'+(cur&&cur.id===p.id?' cur':'')+'" onclick="stSetSlot(\''+stDcUnit+'\',\''+stDcSlot+'\','+p.id+')"><b>#'+jerseyOf(p)+'</b><div><div>'+esc(p.name)+' <span class="sub">'+PL(p)+'</span>'+(stt?'<span class="sttag s">'+p.pos+' starter</span>':'')+(us.length?'<span class="sttag u">'+us.join(' · ')+'</span>':'')+(inU&&inU!==stDcSlot?'<span class="sttag f">now '+inU+'</span>':'')+'</div><div class="stload"><i style="width:'+ld+'%;background:'+(ld>70?'var(--red)':ld>45?'var(--gold)':'var(--green)')+'"></i></div></div><span class="stdc-r">'+r+'</span></div>'; });
+    s += '<div class="stdc-cand'+(cur&&cur.id===p.id?' cur':'')+(out?' out':'')+'" '+(out?'title="Hurt or inactive"':'onclick="stSetSlot(\''+stDcUnit+'\',\''+stDcSlot+'\','+p.id+')"')+'><b>#'+jerseyOf(p)+'</b><div><div>'+esc(p.name)+' <span class="sub">'+PL(p)+'</span>'+(out?'<span class="sttag s">OUT</span>':'')+(!ok?'<span class="sttag f">OUT OF POS</span>':'')+(stt?'<span class="sttag s">'+p.pos+' starter</span>':'')+(us.length?'<span class="sttag u">'+us.join(' · ')+'</span>':'')+(inU&&inU!==stDcSlot?'<span class="sttag f">now '+inU+'</span>':'')+'</div><div class="stload"><i style="width:'+ld+'%;background:'+(ld>70?'var(--red)':ld>45?'var(--gold)':'var(--green)')+'"></i></div></div><span class="stdc-r">'+r+'</span></div>'; });
   s += '</div></div></div>';
   return s;
 }
