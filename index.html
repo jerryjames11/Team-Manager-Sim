@@ -1056,6 +1056,7 @@ table.tbl.lt-tbl td,table.tbl.lt-tbl th{padding:3px 4px}
 .pc-ent{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:4px}.pc-ent div{border:1px solid var(--line);border-radius:6px;padding:3px 6px;font-size:10.5px;line-height:1.25}.pc-ent span{display:block;font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:var(--gold)}
 .pg-snp{display:flex;flex-wrap:wrap;gap:3px 8px;font-size:10.5px}.pg-snp i{font-style:normal;font-weight:800}.pg-snp small{color:var(--muted,#999)}
 .md-card .fit-box{padding:8px}.md-paper{background:#f3ecd9;color:#1d1a14;border-radius:8px;padding:10px 14px;font-family:Georgia,serif}.md-mast{display:flex;align-items:baseline;gap:10px;border-bottom:3px double #1d1a14;padding-bottom:4px;margin-bottom:8px}.md-mast span{font:900 22px Georgia,serif;letter-spacing:.06em}.md-mast small{color:#5b5444}.md-nav{margin-left:auto;display:flex;gap:4px}.md-cols{display:grid;grid-template-columns:1fr 220px;gap:14px}.md-head{font:900 26px/1.05 Georgia,serif;margin-bottom:4px}.md-sub{font-style:italic;margin:0 0 8px;color:#3b3527}.md-item{border-top:1px solid #c9bd9f;padding:5px 0;font-size:13px}.md-item b{text-transform:uppercase;font-size:10.5px;letter-spacing:.08em;color:#8a2a1a;margin-right:4px}.md-item a{color:#8a2a1a}.md-pr{border-left:1px solid #c9bd9f;padding-left:10px}.md-prh{font:800 11px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}.md-pri{font-size:12.5px;padding:2px 0;display:flex;gap:6px}.md-pri span{width:18px;font-weight:800}.md-pri small{margin-left:auto;color:#5b5444}.md-pri.me{background:#e6d9b3;font-weight:700}.md-style{display:flex;align-items:center;gap:8px;margin-bottom:8px}.md-ev{border:1px solid #c0392b;border-radius:8px;padding:6px 8px;margin-bottom:8px;font-size:12px}.md-ev div{display:flex;gap:4px;margin-top:4px}.md-feed{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.md-post{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12px}.md-post.team{border-color:var(--gold)}.md-post.rival{border-color:#c0392b}.md-hl{display:grid;grid-template-columns:1fr 1fr;gap:12px}.md-hl td{text-align:center}.md-fans{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.md-big{font:900 30px var(--disp,Inter);color:var(--gold)}.md-me{color:var(--gold)}.md-offer{border:1px solid var(--line);border-radius:8px;padding:5px 7px;margin-bottom:5px;font-size:12px}.md-offer div{display:flex;gap:4px;margin-top:3px}.hl-modal{width:min(96vw,1100px);max-width:none;padding:8px 10px;background:#0d1f16;border:1px solid var(--gold);border-radius:12px}.hl-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}.hl-field{position:relative;height:min(70vh,520px)}.hl-field svg#field{width:100%;height:100%}.hl-field .playbanner{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:2}
+.lt-tbl tr.rg-s th{font-size:11px;letter-spacing:.06em;padding:4px 0 2px 10px;background:transparent;border-bottom:1px dashed var(--line)}
 .lt-tbl tr.rg-h th{border-bottom:1px solid var(--line);font-size:12.5px;letter-spacing:.06em;padding-top:8px;background:transparent}
 .mp-grid{display:grid;grid-template-columns:1fr 400px;gap:8px;height:calc(100vh - 230px);min-height:300px}.ds-res{font-size:11px;margin-top:6px;line-height:1.6}.ds-res b{color:var(--gold);margin-right:4px}.ds-b{padding:0 5px!important;font-size:9.5px!important}.cb-box{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:8px;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:6px 8px}
 .mp-nh{font-size:9.5px!important;color:var(--muted,#9ab);text-transform:uppercase;letter-spacing:.05em}.mp-need{display:grid;grid-template-columns:30px 36px 86px 66px 1fr;gap:4px;align-items:center;font-size:11.5px;padding:3px 0;border-bottom:1px solid var(--line)}.mp-up{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:2px 7px;margin:0 4px 4px 0;font-size:11px}.mp-up.on{border-color:var(--gold);color:var(--gold)}
@@ -1977,7 +1978,24 @@ const SPOTS = { QB:['QB'], RB:['RB'], WR:['WR'], TE:['TE'],
   OL:['LT','LG','C','RG','RT'], DL:['LE','RE','DT'], LB:['OLB','MLB'],
   CB:['CB'], S:['SS','FS'], K:['K'], P:['P'], LS:['LS'] };
 const SPOT_GROUP = {}; Object.keys(SPOTS).forEach(g => SPOTS[g].forEach(sp => SPOT_GROUP[sp] = g));
-const SPOT_MIN = {LT:2, LG:1, C:2, RG:1, RT:2, LE:2, RE:2, DT:2, OLB:3, MLB:2, SS:2, FS:1};
+const SPOT_MIN = {LT:2, LG:1, C:2, RG:1, RT:2, LE:2, RE:2, DT:2, OLB:3, MLB:2, FS:2, SS:1};
+const SPOT_START = {LT:1, LG:1, C:1, RG:1, RT:1, LE:1, RE:1, DT:2, OLB:2, MLB:1, FS:1, SS:1};
+function spotCount(t, sp){ return t.roster.filter(p => p.spot === sp && !p.ir && !p.psElev).length; }
+function spotShort(t){ return Object.keys(SPOT_MIN).map(sp => ({sp, have:spotCount(t, sp), min:SPOT_MIN[sp]})).filter(x => x.have < x.min); }
+/* can this player leave without breaking a group or spot minimum? */
+function canLoseMin(t, p){ if(p.ir) return true; if(posCount(t, p.pos) - 1 < (MIN53[p.pos]||0)) return false; if(SPOT_MIN[p.spot] && spotCount(t, p.spot) - 1 < SPOT_MIN[p.spot]) return false; return true; }
+function minShortText(t){ const a = POS_ORDER.filter(pos => posCount(t,pos) < MIN53[pos]).map(pos => pos+' '+posCount(t,pos)+'/'+MIN53[pos]).concat(spotShort(t).map(x => x.sp+' '+x.have+'/'+x.min)); return a.join(', '); }
+/* need units: single-spot groups stay whole, OL/DL/LB/S split into spots */
+const NEED_UNITS = ['QB','RB','WR','TE','LT','LG','C','RG','RT','LE','DT','RE','OLB','MLB','CB','FS','SS'];
+function isSplitGroup(code){ return SPOTS[code] && SPOTS[code].length > 1; }
+function spotStarterAvg(t, sp){ const n = SPOT_START[sp] || 1, a = t.roster.filter(p => p.spot === sp && !p.ir).map(p => p.rating).sort((x,y) => y-x).slice(0, n); while(a.length < n) a.push(45); return a.reduce((x,y)=>x+y,0)/n; }
+function unitAvg(t, code){ return SPOT_GROUP[code] && isSplitGroup(SPOT_GROUP[code]) && code !== SPOT_GROUP[code] ? spotStarterAvg(t, code) : starterAvg(t, code); }
+function teamNeedSpot(t){
+  const sh = spotShort(t).sort((a,b) => (a.have - a.min) - (b.have - b.min))[0]; if(sh) return sh.sp;
+  const g = teamNeed(t); if(!g || !isSplitGroup(g)) return g;
+  return SPOTS[g].slice().sort((a,b) => (spotCount(t,a)/SPOT_MIN[a]) - (spotCount(t,b)/SPOT_MIN[b]))[0];
+}
+function matchesUnit(p, code){ return p.pos === code || p.spot === code; }
 function pickSpot(pos){ if(pos==='DL'){ const r=Math.random(); return r<.25?'LE':r<.5?'RE':'DT'; } return pick(SPOTS[pos]); }
 // position shown to the player: the specific spot for split groups (LT, LE, OLB, SS...), the group otherwise
 function PL(x){ if(!x) return ''; return (x.spot && SPOTS[x.pos] && SPOTS[x.pos].length>1) ? x.spot : (x.pos||x.spot||''); }
@@ -2659,16 +2677,16 @@ function capFine(over){ return Math.max(1, Math.round(over*.5*10)/10); }
 function capOwnerHit(over){ return Math.min(15, 3 + Math.round(over)); }
 function capCutSave(p){ return Math.round((p.salary - deadCapCharge(p))*10)/10; }
 function capCutPlan(t, over){
-  const ids = [], cnt = {}; let saved = 0;
-  POS_ORDER.forEach(pos => cnt[pos] = posCount(t, pos));
+  const ids = [], cnt = {}, scnt = {}; let saved = 0;
+  POS_ORDER.forEach(pos => cnt[pos] = posCount(t, pos)); Object.keys(SPOT_MIN).forEach(sp => scnt[sp] = spotCount(t, sp));
   const pool = t.roster.filter(p => !p.psElev && !(G.mode === 'player' && p.id === G.playerId) && capCutSave(p) > .05)
     .sort((a,b) => (a.rating/Math.max(.1,capCutSave(a))) - (b.rating/Math.max(.1,capCutSave(b))));
   for(const pass of [0,1]){
     for(const p of pool){
       if(saved >= over - .001) break;
       if(ids.includes(p.id)) continue;
-      if(pass === 0 && cnt[p.pos] - (p.ir?0:1) < (MIN53[p.pos]||0)) continue;
-      ids.push(p.id); saved += capCutSave(p); if(!p.ir) cnt[p.pos]--;
+      if(pass === 0 && (cnt[p.pos] - (p.ir?0:1) < (MIN53[p.pos]||0) || (SPOT_MIN[p.spot] && !p.ir && scnt[p.spot] - 1 < SPOT_MIN[p.spot]))) continue;
+      ids.push(p.id); saved += capCutSave(p); if(!p.ir){ cnt[p.pos]--; if(scnt[p.spot] != null) scnt[p.spot]--; }
     }
   }
   return ids;
@@ -2740,8 +2758,8 @@ function capFixHTML(){
   const sel = me.roster.filter(p => F.ids.includes(p.id)), saves = Math.round(sel.reduce((s,p) => s + capCutSave(p), 0)*10)/10, ok = saves >= over - .05, left = Math.round(Math.max(0, over - saves)*10)/10, inS = inSeasonPhase();
   const rd = capPenRound(over), pk = capTakePick(me, rd), gm = G.gm ? esc(G.gm.name) : 'Your GM';
   const list = me.roster.filter(p => !p.psElev).slice().sort((a,b) => (F.ids.includes(b.id) - F.ids.includes(a.id)) || (a.rating/Math.max(.1,capCutSave(a))) - (b.rating/Math.max(.1,capCutSave(b))));
-  const rows = list.map(p => { const on = F.ids.includes(p.id), sv = capCutSave(p), low = posCount(me, p.pos) - (on?1:0) < (MIN53[p.pos]||0);
-    return '<tr'+(on?' style="background:rgba(192,57,43,.14)"':'')+'><td><input type="checkbox" '+(on?'checked':'')+' onchange="capFixToggle('+p.id+')"></td><td>'+pn(p)+'</td><td>'+p.spot+'</td><td><b style="color:var(--gold)">'+p.rating+'</b></td><td>'+p.age+'</td><td>'+money(p.salary)+'</td><td>'+money(deadCapCharge(p))+'</td><td style="color:'+(sv>0?'var(--green)':'var(--muted)')+'">'+money(sv)+'</td><td class="sub" style="font-size:10.5px">'+(on && low ? '<span style="color:var(--red)">below '+p.pos+' minimum</span>' : '')+'</td></tr>'; }).join('');
+  const rows = list.map(p => { const on = F.ids.includes(p.id), sv = capCutSave(p), low = posCount(me, p.pos) - (on?1:0) < (MIN53[p.pos]||0) || (SPOT_MIN[p.spot] && spotCount(me, p.spot) - (on?1:0) < SPOT_MIN[p.spot]);
+    return '<tr'+(on?' style="background:rgba(192,57,43,.14)"':'')+'><td><input type="checkbox" '+(on?'checked':'')+' onchange="capFixToggle('+p.id+')"></td><td>'+pn(p)+'</td><td>'+p.spot+'</td><td><b style="color:var(--gold)">'+p.rating+'</b></td><td>'+p.age+'</td><td>'+money(p.salary)+'</td><td>'+money(deadCapCharge(p))+'</td><td style="color:'+(sv>0?'var(--green)':'var(--muted)')+'">'+money(sv)+'</td><td class="sub" style="font-size:10.5px">'+(on && low ? '<span style="color:var(--red)">below '+(SPOT_MIN[p.spot] && spotCount(me, p.spot) - 1 < SPOT_MIN[p.spot] ? p.spot : p.pos)+' minimum</span>' : '')+'</td></tr>'; }).join('');
   const pen = 'Fine <b>'+money(capFine(over))+'</b> team cash · Owner <b>-'+capOwnerHit(over)+'</b> · Lose <b>'+(pk ? pk.year+' '+capRdName(pk.round)+' round pick' : 'no pick left')+'</b>';
   return '<div class="modal-wrap" onclick="if(event.target===this)closeModal()"><div class="modal pp-modal"><div class="pp-top"><span class="disp" style="font-size:16px;color:var(--red)">'+(F.due ? 'CAP DEADLINE' : 'OVER THE CAP')+'</span>' +
     '<span class="sub">Over by <b style="color:var(--red)">'+money(over)+'</b> · '+(F.due ? 'deadline is now' : 'fix by '+capDueLabel())+'</span><span style="margin-left:auto"></span><button class="btn tiny" onclick="closeModal()">'+(F.due ? 'Go back and fix it' : 'Close')+'</button></div>' +
@@ -3058,9 +3076,12 @@ function wlStatus(p, t, m){
 }
 function wlStatLine(p){ const s = p.st || {}; const b = []; if(s.py) b.push(s.py+' pyd'); if(s.ry > 20) b.push(s.ry+' ryd'); if(s.cy > 20) b.push(s.cy+' rec yd'); const td = (s.ptd||0)+(s.rtd||0)+(s.ctd||0); if(td) b.push(td+' TD'); if(s.tk) b.push(s.tk+' tkl'); if(s.sk) b.push(s.sk+' sk'); if(s.int) b.push(s.int+' INT'); if(s.snp) b.push(s.snp+' snaps'); return b.slice(0,3).join(' · ') || (s.gp ? s.gp+' gp' : '-'); }
 function wlGoSign(id){ closeModal(); G.activePage = 'gm'; gmTab = 'fa'; render(); try { toggleFAOffer(id); } catch(e){} }
+let wlPos = 'ALL';
+function setWlPos(v){ wlPos = v; render(); }
 function wlTabHTML(){
   const W = wl(); W.seen = W.alerts.length;
   const rows = W.ids.map(id => { const f = findPlayer(id); if(!f || !f.p) return ''; const p = f.p, t = f.t, m = W.meta[id] || {}, mine = t && t.idx === G.userTeam;
+    if(wlPos !== 'ALL' && p.pos !== wlPos && p.spot !== wlPos) return '';
     let role = ''; try { if(t){ const ids = campStarters(t).ids; role = ids && ids.has(p.id) ? 'Starter' : 'Backup'; } } catch(e){}
     const d = p.rating - (m.ovr || p.rating), ovrCell = mine ? '<b style="color:var(--gold)">'+p.rating+'</b>' : scoutRangeHTML(p, 8);
     const tags = wlStatus(p, t, m).map(x => '<span class="pp-tag '+x[1]+'">'+x[0]+'</span>').join(' ');
@@ -3068,7 +3089,9 @@ function wlTabHTML(){
     const act = (!t ? '<button class="btn tiny primary" onclick="wlGoSign('+p.id+')">Sign</button>' : (!mine && tradesOpen() ? '<button class="btn tiny primary" onclick="openPlayerInTrade('+p.id+')">Trade offer</button>' : '')) + scoutB + '<button class="btn tiny" onclick="toggleProWatch('+p.id+')">Remove</button>';
     return '<tr><td><a href="#" class="pname" style="color:var(--chalk);font-weight:600" onclick="event.preventDefault();openModal(\'player\','+p.id+')">'+esc(p.name)+'</a> <span class="sub">'+p.spot+'</span>'+(m.grade ? '<div class="sub" style="font-size:9.5px">Your draft grade '+m.grade.lo+'-'+m.grade.hi+'</div>' : '')+'</td><td>'+(t ? '<b>'+esc(t.abbr)+'</b>' : '<span class="tag fa">FA</span>')+'</td><td>'+p.age+'</td><td>'+ovrCell+(d && mine ? '' : '')+'</td><td style="color:'+(d>0?'#7fe0a1':d<0?'#ff8a8a':'inherit')+'">'+(d>0?'+':'')+d+'</td><td class="sub" style="font-size:11px">'+(t ? money(p.salary)+' · '+p.years+'yr' : 'ask '+money(marketFor(p)))+'</td><td class="sub" style="font-size:11px">'+role+'</td><td class="sub" style="font-size:11px">'+wlStatLine(p)+'</td><td>'+tags+'</td><td style="white-space:nowrap">'+act+'</td></tr>'; }).join('');
   const al = W.alerts.slice(0, 12).map(a => '<div class="wl-al"><span class="sub">'+a.y+(a.w ? ' Wk '+a.w : '')+'</span> '+esc(a.txt)+'</div>').join('');
-  return '<div class="wl-grid"><div class="lt-card"><div class="fit-box" style="--fit-off:190px"><table class="tbl lt-tbl"><tr><th>Player</th><th>Team</th><th>Age</th><th>OVR</th><th title="Change since you started watching">+/-</th><th>Contract</th><th>Role</th><th>This season</th><th>Status</th><th></th></tr>'+(rows || '<tr><td colspan="10" class="sub" style="padding:14px">Nobody watched yet. Tap Watch on any player card, prospect or free agent.</td></tr>')+'</table></div></div>' +
+  const wlList = W.ids.map(id => findPlayer(id)).filter(f => f && f.p).map(f => f.p);
+  const wlDD = '<div style="margin-bottom:4px">'+posDDHTML(wlPos, 'setWlPos', (pos, sp) => { const n = wlList.filter(p => p.pos === pos && (sp === pos || p.spot === sp)).length; return {txt: n+' watched'}; }, wlList.length+' watched')+'</div>';
+  return wlDD + '<div class="wl-grid"><div class="lt-card"><div class="fit-box" style="--fit-off:'+(230)+'px"><table class="tbl lt-tbl"><tr><th>Player</th><th>Team</th><th>Age</th><th>OVR</th><th title="Change since you started watching">+/-</th><th>Contract</th><th>Role</th><th>This season</th><th>Status</th><th></th></tr>'+(rows || '<tr><td colspan="10" class="sub" style="padding:14px">Nobody watched yet. Tap Watch on any player card, prospect or free agent.</td></tr>')+'</table></div></div>' +
     '<div class="lt-card wl-side"><div class="pc-h">Alerts</div>'+(al || '<p class="sub" style="font-size:11px">Alerts land here when a watched player moves, breaks out, gets hurt, or nears free agency.</p>') +
     '<label class="sub" style="font-size:10.5px;display:flex;gap:4px;margin-top:6px"><input type="checkbox"'+(W.auto?' checked':'')+' onchange="wl().auto=this.checked;save()">Auto-watch prospects from my board that others draft</label>' +
     '<p class="sub" style="font-size:10px">Your Pro Scout tightens watched players\' ranges every few weeks for free.</p></div></div>';
@@ -4444,7 +4467,7 @@ function enforceCapCompliance(t, opt){
   // then: release lowest value-per-dollar players (respecting minimums where possible) if still over
   let guard = 30;
   while(capRoom(t) < 0 && guard-- > 0){
-    const cuttable = t.roster.filter(p => posCount(t, p.pos) > MIN53[p.pos]);
+    const cuttable = t.roster.filter(p => canLoseMin(t, p));
     const pool = cuttable.length ? cuttable : t.roster.slice();
     if(!pool.length) break;
     pool.sort((a,b) => (a.rating/(a.salary||0.1)) - (b.rating/(b.salary||0.1)));
@@ -4684,8 +4707,8 @@ function aiFAWave(n){
   for(let k=0; k<n; k++){
     const t = pick(ais);
     if(t.roster.length >= LIMIT_OFF) continue;
-    const need = teamNeed(t) || pickPosW();
-    const cand = G.fa.find(p => p.pos === need && salaryFor(p.rating,p.pos,p.age) <= capRoom(t));
+    const need = teamNeedSpot(t) || pickPosW();
+    const cand = G.fa.find(p => matchesUnit(p, need) && salaryFor(p.rating,p.pos,p.age) <= capRoom(t));
     if(!cand) continue;
     cand.salary = salaryFor(cand.rating, cand.pos, cand.age);
     cand.years = RI(1,3); cand.injWeeks = 0; cand.dressed = true;
@@ -5017,10 +5040,10 @@ function aiFillRosters(){
     if(t.idx === G.userTeam) return;
     let guard = 120;
     while(t.roster.length < LIMIT_OFF - 2 && guard-- > 0){
-      const need = teamNeed(t) || pickPosW();
-      let cand = G.fa.find(p => p.pos === need && salaryFor(p.rating,p.pos,p.age) <= capRoom(t));
+      const need = teamNeedSpot(t) || pickPosW();
+      let cand = G.fa.find(p => matchesUnit(p, need) && salaryFor(p.rating,p.pos,p.age) <= capRoom(t));
       if(!cand){ // camp body off the street
-        cand = makePlayer(need, R(54,66), RI(22,27), 1);
+        cand = SPOT_GROUP[need] && SPOT_GROUP[need] !== need ? makePlayer(SPOT_GROUP[need], R(54,66), RI(22,27), 1, need) : makePlayer(need, R(54,66), RI(22,27), 1);
       } else G.fa.splice(G.fa.indexOf(cand), 1);
       cand.salary = salaryFor(cand.rating, cand.pos, cand.age);
       cand.years = Math.max(1, cand.years || RI(1,2));
@@ -5078,7 +5101,8 @@ function effTagHTML(p, slotSpot, scheme){
   const w = effWhy(p, slotSpot, scheme), e = Math.ceil(effRating(p, slotSpot, scheme));
   if(e === p.rating && w.kind !== 'pos') return '';
   const k = w.kind === 'pos' ? 'pos' : e > p.rating ? 'up' : 'form';
-  const lbl = k === 'pos' ? '▾ out of pos' : k === 'form' ? '▾ form' : '▴ boost';
+  const inGrp = p.spot !== slotSpot && SPOT_GROUP[p.spot] === SPOT_GROUP[slotSpot];
+  const lbl = k === 'pos' ? (inGrp ? '▾ '+p.spot+' at '+slotSpot : '▾ out of pos') : k === 'form' ? '▾ form' : '▴ boost';
   const col = k === 'pos' ? 'var(--red)' : k === 'form' ? '#F2A24A' : 'var(--green)';
   return ' <span class="oop effwhy" style="color:'+col+';cursor:pointer" title="Tap for why" onclick="event.stopPropagation();openModal(\'effwhy\',{pid:'+p.id+',spot:\''+slotSpot+'\',scheme:'+(scheme?'\''+scheme+'\'':'null')+'})">'+lbl+'</span>';
 }
@@ -5304,26 +5328,33 @@ function lineupFor(t, form, formKey, skipIds){
   if(manual) ov = Object.assign({}, ov||{}, manual);
   const manIds = manual ? new Set(Object.values(manual)) : null;
   const pool = poolOf(t).filter(p => !SPEC[p.pos] && !(skipIds && skipIds.has(p.id)) && !(sitS && sitS.has(p.id) && !(manIds && manIds.has(p.id))));
-  const lineup = form.slots.map((spot, i) => {
+  // pass 1: your set starters, then depth strings
+  const pickd = form.slots.map((spot, i) => {
     let chosen = null;
     if(ov && ov[i] != null){
       const cand = pool.find(p => p.id === ov[i] && SPOT_GROUP[spot] === p.pos && !used.has(p.id));
       if(cand) chosen = cand;
     }
-    let fromStr = false;
     if(!chosen && t.idx === G.userTeam && formKey && G.depthStr && G.depthStr[formKey] && G.depthStr[formKey][i]){
-      for(const pid of G.depthStr[formKey][i]){ const c = pool.find(p => p.id === pid && SPOT_GROUP[spot] === p.pos && !used.has(p.id)); if(c){ chosen = c; fromStr = true; break; } }
-    }
-    if(!chosen){
-      let best = null, br = -1;
-      pool.forEach(p => {
-        if(used.has(p.id) || SPOT_GROUP[spot] !== p.pos) return;
-        const e = effRating(p, spot, form.scheme);
-        if(e > br){ br = e; best = p; }
-      });
-      chosen = best;
+      for(const pid of G.depthStr[formKey][i]){ const c = pool.find(p => p.id === pid && SPOT_GROUP[spot] === p.pos && !used.has(p.id)); if(c){ chosen = c; break; } }
     }
     if(chosen) used.add(chosen.id);
+    return chosen;
+  });
+  // pass 2: players at their own spot fill open slots first
+  form.slots.forEach((spot, i) => { if(pickd[i]) return;
+    let nat = null, nr = -1;
+    pool.forEach(p => { if(used.has(p.id) || p.spot !== spot || SPOT_GROUP[spot] !== p.pos) return; const e = effRating(p, spot, form.scheme); if(e > nr){ nr = e; nat = p; } });
+    if(nat){ pickd[i] = nat; used.add(nat.id); pickd[i]._nat = true; } });
+  // pass 3: empty slots take the best fit left; a clearly better out-of-spot player bumps a natural
+  form.slots.forEach((spot, i) => {
+    let best = null, br = -1;
+    pool.forEach(p => { if(used.has(p.id) || SPOT_GROUP[spot] !== p.pos) return; const e = effRating(p, spot, form.scheme); if(e > br){ br = e; best = p; } });
+    if(!pickd[i]){ if(best){ pickd[i] = best; used.add(best.id); } return; }
+    if(pickd[i]._nat && best && br - effRating(pickd[i], spot, form.scheme) > 3 && !(ov && ov[i] === pickd[i].id)){ used.delete(pickd[i].id); delete pickd[i]._nat; pickd[i] = best; used.add(best.id); }
+  });
+  pickd.forEach(p => { if(p) delete p._nat; });
+  const lineup = form.slots.map((spot, i) => { const chosen = pickd[i];
     return { spot, p: chosen, eff: chosen ? effRating(chosen, spot, form.scheme) : 46, manual: !!(chosen && ov && ov[i] === chosen.id) };
   });
   return applyChemistry(lineup);
@@ -5374,8 +5405,9 @@ function dressedCount(t){ return t.roster.filter(p => p.injWeeks===0 && p.dresse
 function autoCutList(t){
   // returns the set of player ids to KEEP (best 53 satisfying minimums)
   const sorted = t.roster.slice().sort((a,b) => b.rating - a.rating);
-  const keep = new Set(), need = Object.assign({}, MIN53);
-  sorted.forEach(p => { if(need[p.pos] > 0){ keep.add(p.id); need[p.pos]--; } });
+  const keep = new Set(), need = Object.assign({}, MIN53), needS = Object.assign({}, SPOT_MIN);
+  sorted.forEach(p => { if(!p.ir && needS[p.spot] > 0){ keep.add(p.id); needS[p.spot]--; if(need[p.pos] > 0) need[p.pos]--; } });
+  sorted.forEach(p => { if(!keep.has(p.id) && need[p.pos] > 0){ keep.add(p.id); need[p.pos]--; } });
   sorted.forEach(p => { if(!keep.has(p.id) && keep.size < LIMIT_REG) keep.add(p.id); });
   return keep;
 }
@@ -5399,7 +5431,7 @@ function aiCutdowns(){
   ensureFADepth();
 }
 function meetsMinimums(t){
-  return POS_ORDER.every(pos => posCount(t,pos) >= MIN53[pos]);
+  return POS_ORDER.every(pos => posCount(t,pos) >= MIN53[pos]) && !spotShort(t).length;
 }
 
 /* =====================================================
@@ -6551,8 +6583,8 @@ function currentDraftPickInfo(){
   return { round, slotInRound, origTeam, pickObj };
 }
 function aiSelectProspect(t){
-  const need = teamNeed(t);
-  let pool = need ? G.draftPool.filter(pr => pr.pos === need) : G.draftPool;
+  const need = teamNeedSpot(t);
+  let pool = need ? G.draftPool.filter(pr => matchesUnit(pr, need)) : G.draftPool;
   if(!pool.length) pool = G.draftPool;
   const view = pr => (pr.ai ? pr.trueRating + pr.ai[t.idx] + (pr.pot - pr.trueRating)*.2 : (pr.scoutLo+pr.scoutHi)/2) + (PROSPECT_POS_VALUE[pr.pos]||0) + (pr.isMe ? pdMyBonus(t.idx) : 0);
   pool = pool.slice().sort((a,b) => view(b) - view(a));
@@ -6673,7 +6705,7 @@ function simulateRestOfDraft(){
 
 function aiMakeRoom(t){
   while(t.roster.length > LIMIT_OFF){
-    const vets = t.roster.filter(p => !p.draftInfo || p.draftInfo.year !== G.year).filter(p => posCount(t, p.pos) > (MIN53[p.pos]||1));
+    const vets = t.roster.filter(p => !p.draftInfo || p.draftInfo.year !== G.year).filter(p => canLoseMin(t, p));
     const pool = vets.length ? vets : t.roster;
     const w = pool.slice().sort((a,b) => (a.rating - b.rating) || (b.age - a.age))[0];
     t.roster.splice(t.roster.indexOf(w), 1);
@@ -6684,7 +6716,7 @@ function aiMakeRoom(t){
 function draftRoomIssues(){
   const me = meT(), over = me.roster.length - LIMIT_OFF, room = capRoom(me), out = [];
   if(over > 0) out.push(over+' over the '+LIMIT_OFF+'-man limit');
-  if(room < 0) out.push(money(-room)+' over the cap');
+  // being over the cap is allowed until cutdown day
   return { over, room, out };
 }
 function finishDraft(){
@@ -7115,7 +7147,7 @@ function confirmCutdown(force){
   const me = meT();
   if(!force){
     if(me.roster.length > LIMIT_REG){ alert('Still over the limit — you must get to '+LIMIT_REG+'.'); return; }
-    if(!meetsMinimums(me)){ alert('Roster doesn\'t meet positional minimums (QB2 RB3 WR5 TE3 OL8 DL6 LB5 CB4 S3 K1 P1 LS1).'); return; }
+    if(!meetsMinimums(me)){ alert('Roster is short of minimums: '+minShortText(me)+'. Sign or move players into those spots.'); return; }
     if(capRoom(me) < 0 && capGate('cutdown')) return;
   } else if(me.roster.length > LIMIT_REG){
     doAutoCut(); // automated flow — no human to click through this, just make the roster legal in size no matter what
@@ -7140,6 +7172,20 @@ function doAutoCut(){
   save(); render();
 }
 function fillMinimumsFor(t){
+  Object.keys(SPOT_MIN).forEach(sp => {
+    let guard = 6;
+    while(spotCount(t, sp) < SPOT_MIN[sp] && t.roster.length < LIMIT_OFF && guard-- > 0){
+      const pos = SPOT_GROUP[sp];
+      let cand = G.fa.filter(p => p.spot === sp && salaryFor(p.rating, p.pos, p.age) <= capRoom(t)).sort((a,b) => b.rating - a.rating)[0];
+      if(cand) G.fa.splice(G.fa.indexOf(cand), 1);
+      else cand = makePlayer(pos, R(54,64), RI(22,27), 1, sp);
+      cand.salary = salaryFor(cand.rating, cand.pos, cand.age);
+      cand.years = Math.max(1, cand.years || 1); cand.contract = null;
+      cand.injWeeks = 0; cand.dressed = true;
+      joinSet(cand, t, 'filler', '', true);
+      t.roster.push(cand);
+    }
+  });
   POS_ORDER.forEach(pos => {
     while(posCount(t, pos) < (MIN53[pos] || 0) && t.roster.length < LIMIT_OFF){
       let cand = G.fa
@@ -12459,7 +12505,7 @@ function interimStepRaw(){
       }
       advanceToDraft(); break;
     }
-    case 'draft': simulateRestOfDraft(); finishDraft(); break;
+    case 'draft': simulateRestOfDraft(); aiMakeRoom(meT()); finishDraft(); break;
     case 'ota': simOTAs(); break;
     case 'camp': runCamp(); break;
     case 'preseason':
@@ -13958,7 +14004,10 @@ function rosterTable(t, actionFn, noPills, grouped){
     POS_ORDER.forEach(pos => { const g = list.filter(p => p.pos === pos); if(!g.length) return;
       const act = t.roster.filter(p => p.pos === pos && !p.ir).length, min = MIN53[pos] || 1, best = Math.max(...g.map(p => p.rating));
       s += '<tr class="rg-h"><th colspan="'+(cols.length+1)+'" style="text-align:left"><span style="color:'+(POS_COL[pos]||'var(--gold)')+'">'+pos+'</span> <span class="sub" style="font-weight:600">'+act+'/'+min+(act < min ? ' <b style="color:var(--red)">short</b>' : '')+' · best '+best+'</span></th></tr>' + hdr;
-      g.forEach(p => s += playerRow(p, actionFn(p), isOpponent)); });
+      if(isSplitGroup(pos)) SPOTS[pos].forEach(sp => { const gs = g.filter(p => p.spot === sp); if(!gs.length) return; const h = spotCount(t, sp), m = SPOT_MIN[sp];
+        s += '<tr class="rg-s"><th colspan="'+(cols.length+1)+'" style="text-align:left"><span style="color:'+(POS_COL[pos]||'var(--gold)')+';opacity:.85">'+sp+'</span> <span class="sub" style="font-weight:600">'+h+'/'+m+(h < m ? ' <b style="color:var(--red)">short</b>' : '')+'</span></th></tr>';
+        gs.forEach(p => s += playerRow(p, actionFn(p), isOpponent)); });
+      else g.forEach(p => s += playerRow(p, actionFn(p), isOpponent)); });
   } else list.forEach(p => s += playerRow(p, actionFn(p), isOpponent));
   if(!list.length) s += '<tr><td colspan="9" class="sub" style="text-align:center;padding:14px">No players at this position.</td></tr>';
   return s + '</table>';
@@ -15236,17 +15285,33 @@ function starterAvg(t, pos){ const a = t.roster.filter(p => p.pos === pos && !p.
 let SB_LG = null;
 function needInfo(t, pos){
   const key = G.year+'|'+G.phase+'|'+G.teams.reduce((n,x)=>n+x.roster.length,0);
-  if(!SB_LG || SB_LG.key !== key){ SB_LG = {key}; POS_ORDER.forEach(ps => SB_LG[ps] = G.teams.reduce((a,x)=>a+starterAvg(x, ps),0)/G.teams.length); }
+  if(!SB_LG || SB_LG.key !== key){ SB_LG = {key}; POS_ORDER.forEach(ps => SB_LG[ps] = G.teams.reduce((a,x)=>a+starterAvg(x, ps),0)/G.teams.length); Object.keys(SPOT_START).forEach(sp => SB_LG[sp] = G.teams.reduce((a,x)=>a+spotStarterAvg(x, sp),0)/G.teams.length); }
+  if(isSplitGroup(pos)){ // whole group: its neediest spot speaks for it
+    const sub = SPOTS[pos].map(sp => Object.assign({sp}, needInfo(t, sp))).sort((a,b) => b.lvl - a.lvl || a.diff - b.diff)[0], my = starterAvg(t, pos), lg = SB_LG[pos];
+    return { lvl: sub.lvl, my: Math.round(my), lg: Math.round(lg), diff: Math.round(my - lg), why: sub.lvl > 1 ? [sub.sp+': '+sub.why.join(', ')] : [], spot: sub.sp };
+  }
+  if(SPOT_START[pos]){ // a single spot inside OL/DL/LB/S
+    const my = spotStarterAvg(t, pos), lg = SB_LG[pos], have = spotCount(t, pos), gap = (SPOT_MIN[pos]||1) + (G.phase === 'hub' || G.phase === 'playoffs' || G.phase === 'cutdown' ? 0 : 1) - have, diff = my - lg, why = [];
+    if(gap >= 1) why.push('Short '+gap);
+    if(diff <= -1) why.push('Starter '+Math.round(diff)+' vs league');
+    const abs = (gap >= 2 || diff <= -5) ? 3 : (gap >= 1 || diff <= -2) ? 2 : 1;
+    const old = t.roster.filter(x => x.spot === pos && x.age >= 31).length;
+    const adj = u => unitAvg(t,u) - SB_LG[u] - t.roster.filter(x => (SPOT_START[u] ? x.spot === u : x.pos === u) && x.age >= 31).length*1.5;
+    const rk = NEED_UNITS.map(u => ({u, d: adj(u)})).sort((x,y) => x.d - y.d).findIndex(x => x.u === pos);
+    let rel = 1;
+    if(adj(pos) < 0){ rel = rk < 2 ? 3 : rk < 5 ? 2 : 1; if(rel > 1){ if(old && diff > -1) why.push('Aging starter'); else if(!why.length || rk < 2) why.push('Weakest spot'); } }
+    return { lvl: Math.max(abs, rel), my: Math.round(my), lg: Math.round(lg), diff: Math.round(diff), why, have, min: SPOT_MIN[pos] };
+  }
   const my = starterAvg(t, pos), lg = SB_LG[pos], gap = (PT75[pos]||0) - posCount(t, pos), diff = my - lg, why = [];
   if(gap >= 1) why.push('Short '+gap);
   if(diff <= -1) why.push('Starters '+Math.round(diff)+' vs league');
   const abs = (gap >= 2 || diff <= -4) ? 3 : (gap >= 1 || diff <= -1) ? 2 : 1;
   // relative: weakest groups count, but only when they are below league average (aging starters count as weaker)
   const old = t.roster.filter(x => x.pos === pos && x.age >= 31).length;
-  const adj = p => starterAvg(t,p) - SB_LG[p] - t.roster.filter(x => x.pos===p && x.age >= 31).length*1.5;
-  const rk = POS_ORDER.filter(p => !SPEC[p]).map(p => ({p, d: adj(p)})).sort((x,y) => x.d - y.d).findIndex(x => x.p === pos);
+  const adj = u => unitAvg(t,u) - SB_LG[u] - t.roster.filter(x => (SPOT_START[u] ? x.spot === u : x.pos === u) && x.age >= 31).length*1.5;
+  const rk = NEED_UNITS.map(u => ({p:u, d: adj(u)})).sort((x,y) => x.d - y.d).findIndex(x => x.p === pos);
   let rel = 1;
-  if(!SPEC[pos] && adj(pos) < 0){ rel = rk < 2 ? 3 : rk < 4 ? 2 : 1; if(rel > 1){ if(old && diff > -1) why.push('Aging starters ('+old+' over 31)'); else if(!why.length) why.push('Weakest group'); else if(rk < 2) why.push('Weakest group'); } }
+  if(!SPEC[pos] && adj(pos) < 0){ rel = rk < 2 ? 3 : rk < 5 ? 2 : 1; if(rel > 1){ if(old && diff > -1) why.push('Aging starters ('+old+' over 31)'); else if(!why.length) why.push('Weakest group'); else if(rk < 2) why.push('Weakest group'); } }
   return { lvl: Math.max(abs, rel), my: Math.round(my), lg: Math.round(lg), diff: Math.round(diff), why };
 }
 function needLevel(t, pos){ return needInfo(t, pos).lvl; }
@@ -15255,7 +15320,7 @@ function sbRows(cls, pool){
   const tal = p => { const mid = (p.scoutLo + p.scoutHi)/2, w = p.scoutHi - p.scoutLo; return mid - Math.max(0, w - 6)*.25 + (PROSPECT_POS_VALUE[p.pos]||0); };
   const byTal = pool.slice().sort((a,b) => tal(b) - tal(a)), tRank = {}; byTal.forEach((p,i) => tRank[p.id] = i+1);
   const rows = pool.map(p => {
-    const T = tal(p), nl = needLevel(me, p.pos), N = [0,0,4,8][nl], V = clamp((ranks[p.id] - tRank[p.id]) / 4, -8, 8);
+    const T = tal(p), nl = needLevel(me, SPOT_START[p.spot] ? p.spot : p.pos), N = [0,0,4,8][nl], V = clamp((ranks[p.id] - tRank[p.id]) / 4, -8, 8);
     const score = 70 + (T - 70) * (W.t/50) + N * (W.n/50) + V * (W.v/50);
     return { p, score, T, nl, V, media: ranks[p.id], reps: (p.log||[]).length };
   }).sort((a,b) => b.score - a.score);
@@ -15275,20 +15340,20 @@ function snapshotEveBoard(cls){
 
 /* ---------- pick plan: a position priority for each of your picks ---------- */
 let mbView = 'plan';
-const PLAN_POS = ['QB','RB','WR','TE','OL','DL','LB','CB','S','K','P'];
+const PLAN_POS = ['QB','RB','WR','TE','OL','LT','LG','C','RG','RT','DL','LE','DT','RE','LB','OLB','MLB','CB','S','FS','SS','K','P'];
 function pmid(p){ return (p.scoutLo + p.scoutHi) / 2; }
 function planOf(cls, idx){ return ((cls.plan||{})[idx]) || []; }
 function planChoose(cls, idx, avail){
   if(!avail.length) return null;
   const byRank = avail.slice().sort((a,b) => (a._myRank != null ? a._myRank : 999) - (b._myRank != null ? b._myRank : 999));
   const bpa = byRank[0], pr = planOf(cls, idx);
-  for(const pos of pr){ if(pos === 'BPA') return bpa; const c = byRank.find(p => p.pos === pos); if(c && pmid(c) >= pmid(bpa) - 4) return c; }
+  for(const pos of pr){ if(pos === 'BPA') return bpa; const c = byRank.find(p => matchesUnit(p, pos)); if(c && pmid(c) >= pmid(bpa) - 4) return c; }
   return bpa;
 }
 function setPlanPos(idx, k, v){ const cls = ensureDraftClassFor(); cls.plan = cls.plan || {}; const a = (cls.plan[idx] || []).slice(); a[k] = v; cls.plan[idx] = a.filter(Boolean).filter((x,i,arr) => arr.indexOf(x) === i); if(!cls.plan[idx].length) delete cls.plan[idx]; FC_CACHE = null; save(); render(); }
 function planFromNeeds(){
   const cls = ensureDraftClassFor(), me = meT(), fc = runForecast(cls);
-  const needs = PLAN_POS.filter(p => !SPEC[p]).map(p => ({p, l:needLevel(me, p), d:starterAvg(me, p) - (SB_LG[p]||70)})).sort((a,b) => b.l - a.l || a.d - b.d).map(x => x.p);
+  const needs = NEED_UNITS.map(p => ({p, l:needLevel(me, p), d:unitAvg(me, p) - (SB_LG[p]||70)})).sort((a,b) => b.l - a.l || a.d - b.d).map(x => x.p);
   cls.plan = {}; fc.slots.filter(s => s.team === G.userTeam && !s.made).forEach((sl, i) => { cls.plan[sl.idx] = [needs[i % needs.length], needs[(i+1) % needs.length], 'BPA']; });
   FC_CACHE = null; save(); render();
 }
@@ -15297,7 +15362,7 @@ function mbToggleHTML(){ return '<span class="pl-seg">'+[['plan','Pick plan'],['
 function pickPlanHTML(cls){
   const me = meT(); let fc = null; try { fc = runForecast(cls); } catch(e){}
   const slots = fc ? fc.slots.filter(s => s.team === G.userTeam && !s.made) : [];
-  const needs = PLAN_POS.filter(p => !SPEC[p]).map(p => ({p, l:needLevel(me, p)})).filter(x => x.l >= 2).sort((a,b) => b.l - a.l).map(x => x.p);
+  const needs = NEED_UNITS.map(p => ({p, l:needLevel(me, p)})).filter(x => x.l >= 2).sort((a,b) => b.l - a.l).map(x => x.p);
   let s = '<div class="sb-bar">'+mbToggleHTML()+'<button class="btn tiny primary" onclick="planFromNeeds()">Fill from needs</button><button class="btn tiny" onclick="clearPlan()">Clear</button><span class="sub" style="font-size:11px;margin-left:auto">Needs: '+(needs.length ? needs.join(', ') : 'none big')+'</span></div>';
   if(!slots.length) return s + '<div class="sb-card"><p class="sub" style="padding:12px">No picks left this draft.</p></div>';
   const rk = p => p._myRank != null ? p._myRank : 999, cand = (fc.cand || []).slice().sort((a,b) => rk(a) - rk(b));
@@ -15308,7 +15373,8 @@ function pickPlanHTML(cls){
   slots.forEach(sl => {
     const clock = G.phase === 'draft' && sl.idx === G.draftPickIdx, pr = planOf(cls, sl.idx), want = pr.filter(x => x !== 'BPA');
     const av = p => clock ? (G.draftPool.some(x => x.id === p.id) ? 1 : 0) : fcAvail(fc, sl.idx, p.id);
-    const pri = want.length ? cand.filter(p => want.includes(p.pos) && av(p) >= .25).sort((a,b) => want.indexOf(a.pos) - want.indexOf(b.pos) || rk(a) - rk(b)).slice(0, 2) : [];
+    const wi = p => { const i = want.findIndex(w => matchesUnit(p, w)); return i < 0 ? 99 : i; };
+    const pri = want.length ? cand.filter(p => wi(p) < 99 && av(p) >= .25).sort((a,b) => wi(a) - wi(b) || rk(a) - rk(b)).slice(0, 2) : [];
     const bpa = cand.filter(p => av(p) >= .25 && !pri.includes(p)).slice(0, 2);
     const pick = planChoose(cls, sl.idx, cand.filter(p => av(p) >= .5));
     rows += '<tr class="'+(clock?'pp-clock':'')+'"><td class="pp-pk"><b>R'+sl.round+' · #'+(sl.idx+1)+'</b>'+(clock?'<br><small style="color:var(--gold)">On the clock</small>':'')+'</td>' +
@@ -15341,7 +15407,7 @@ function myPicksHTML(cls){
   L += '<div class="pc-h" style="margin-top:8px">Still to come</div>' + (up.length ? up.map(sl => { const pr = planOf(cls, sl.idx); return '<span class="mp-up'+(G.draftPickIdx === sl.idx ? ' on' : '')+'">R'+sl.round+' #'+(sl.idx+1)+' <small>'+(pr.length ? pr.join(' / ') : 'no plan')+'</small></span>'; }).join('') + ' <button class="btn tiny" onclick="boardTab=\'tiers\';mbView=\'plan\';render()">Edit plan</button>' : '<p class="sub">No picks left.</p>');
   const NL = ['','Covered','Some need','Big need'], NC = ['','#7fe0a1','var(--gold)','#ff8a8a'];
   let R = '<div class="pc-h">Roster '+activeCount(me)+'/'+rosterLimit()+' · cap room '+money(capRoom(me))+'</div><div class="mp-need mp-nh"><span>Pos</span><span>Have</span><span>Starters vs lg</span><span>Need</span><span>Why · drafted</span></div>';
-  const rowsN = POS_ORDER.map(pos => { const act = me.roster.filter(p => p.pos === pos && !p.ir), min = MIN53[pos] || 1, ni = needInfo(me, pos), nl = SPEC[pos] ? (act.length < min ? 3 : 1) : ni.lvl, rooks = made.filter(d => { const p = rk(d); return p && p.pos === pos; });
+  const rowsN = NEED_UNITS.concat(['K','P','LS']).map(pos => { const sp = !!SPOT_START[pos], act = me.roster.filter(p => (sp ? p.spot === pos : p.pos === pos) && !p.ir), min = sp ? SPOT_MIN[pos] : (MIN53[pos] || 1), ni = needInfo(me, pos), nl = SPEC[pos] ? (act.length < min ? 3 : 1) : ni.lvl, rooks = made.filter(d => { const p = rk(d); return p && matchesUnit(p, pos); });
     const why = (SPEC[pos] ? (act.length < min ? ['Short '+(min - act.length)] : []) : ni.why).join(' · ');
     return {nl, h: '<div class="mp-need"><b style="color:'+(POS_COL[pos]||'var(--gold)')+'">'+pos+'</b><span style="color:'+(act.length < min ? '#ff8a8a' : 'inherit')+'">'+act.length+'/'+min+'</span><span class="sub">'+ni.my+' vs '+ni.lg+' <b style="color:'+(ni.diff >= 0 ? '#7fe0a1' : '#ff8a8a')+'">('+(ni.diff >= 0 ? '+' : '')+ni.diff+')</b></span><span style="color:'+NC[nl]+';font-weight:800">'+NL[nl]+'</span><small class="sub">'+esc(why)+(rooks.length ? (why ? ' · ' : '')+'<span style="color:var(--chalk)">'+rooks.map(d => esc(d.name.split(' ').pop())).join(', ')+'</span>' : '')+'</small></div>'}; });
   rowsN.sort((a,b) => b.nl - a.nl).forEach(x => R += x.h);
@@ -15394,7 +15460,7 @@ function smartBoardHTML(cls){
     const opts = lr.map(r => ({r, a: fc ? fcAvail(fc, sl0.idx, r.p.id) : 0})).filter(x => x.a >= .2).slice(0, 3);
     side += '<div class="sb-pk"><div class="sb-pkt">R'+sl0.round+' · #'+(sl0.idx+1)+'</div>' + (opts.length ? opts.map(x => '<div class="sb-opt"><span class="sb-pos" style="--c:'+POSC(x.r.p.pos)+'">'+x.r.p.spot+'</span>'+esc(x.r.p.name.split(' ').slice(-1)[0])+'<b style="color:'+(x.a>=.6?'var(--green)':x.a>=.4?'var(--gold)':'var(--red)')+'">'+Math.round(x.a*100)+'%</b></div>').join('') : '<div class="sub" style="font-size:10.5px">Hard to call this far out.</div>') + '</div>';
   });
-  const needs = POS_ORDER.filter(p => !SPEC[p]).map(p => ({p, l:needLevel(me,p)})).filter(x => x.l >= 2).sort((a,b) => b.l - a.l);
+  const needs = NEED_UNITS.map(p => ({p, l:needLevel(me,p)})).filter(x => x.l >= 2).sort((a,b) => b.l - a.l);
   side += '<div class="sb-h" style="margin-top:5px">Team Needs<em>from depth chart</em></div><div style="display:flex;gap:3px;flex-wrap:wrap">'+(needs.length?needs.map(x => '<span class="sb-pos" style="--c:'+POSC(x.p)+';opacity:'+(x.l===3?1:.55)+'">'+x.p+'</span>').join(''):'<span class="sub" style="font-size:11px">Roster is full everywhere.</span>')+'</div></div>';
   return s + side + '</div>';
 }
@@ -15984,7 +16050,7 @@ function draftReviewHTML(){
     s += '</table>';
   }
   const iss = draftRoomIssues();
-  s += '<div class="dr-status'+(iss.out.length?' bad':'')+'"><div><b>'+(iss.out.length?'⚠ Make room before camp':'✓ Roster and cap are legal')+'</b><span>Roster '+me.roster.length+' / '+LIMIT_OFF+' · Cap room <b style="color:'+(iss.room<0?'var(--red)':'var(--green)')+'">'+money(iss.room)+'</b></span>' +
+  s += '<div class="dr-status'+(iss.out.length?' bad':'')+'"><div><b>'+(iss.out.length?'⚠ Make room before camp':iss.room<0?'✓ Roster legal · over the cap, fix by cutdown day':'✓ Roster and cap are legal')+'</b><span>Roster '+me.roster.length+' / '+LIMIT_OFF+' · Cap room <b style="color:'+(iss.room<0?'var(--red)':'var(--green)')+'">'+money(iss.room)+'</b></span>' +
     (iss.out.length ? '<span>Fix: '+iss.out.join(' and ')+'. Release a rookie above, or cut or trade veterans.</span>' : '') + '</div>' +
     '<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" onclick="rosterTeamIdx=null;openPage(\'roster\')">📋 Adjust Roster</button><button class="btn" onclick="openPage(\'gm\');setGMTab(\'trades\')">🔁 Trades</button>' +
     '<button class="btn primary" '+(iss.out.length?'disabled title="Fix roster and cap first"':'')+' onclick="finishDraft()">Confirm Class · Continue →</button></div></div></div>';
@@ -16016,7 +16082,7 @@ function setCutPos(v){ cutF.pos = v; render(); }
 function setCutSort(k){ cutSort = cutSort.key === k ? {key:k, dir:-cutSort.dir} : {key:k, dir:-1}; render(); }
 function cutBubbleIds(t){
   const ids = new Set();
-  POS_ORDER.forEach(pos => { const g = t.roster.filter(p => p.pos === pos).sort((a,b) => a.rating - b.rating); if(g.length > MIN53[pos]) g.slice(0, 2).forEach(p => ids.add(p.id)); });
+  POS_ORDER.forEach(pos => { const g = t.roster.filter(p => p.pos === pos).sort((a,b) => a.rating - b.rating); if(g.length > MIN53[pos]) g.filter(p => canLoseMin(t, p)).slice(0, 2).forEach(p => ids.add(p.id)); });
   return ids;
 }
 function cutSaves(p){ try { return Math.round(((p.salary||0) - releaseSplit(p).now)*10)/10; } catch(e){ return p.salary||0; } }
@@ -18728,7 +18794,8 @@ let rvStatMode = 'season', rvSort = {k:'ovr', d:-1};
 function rvSortBy(k){ rvSort = rvSort.k === k ? {k, d:-rvSort.d} : {k, d:-1}; render(); }
 function rvGroups(t){
   const list = t.roster.filter(p => rFilter==='ALL' || p.pos === rFilter || p.spot === rFilter);
-  return POS_ORDER.map(pos => ({pos, ps: list.filter(p => p.pos === pos)})).filter(g => g.ps.length);
+  const out = []; POS_ORDER.forEach(pos => { if(isSplitGroup(pos)) SPOTS[pos].forEach(sp => out.push({pos, lab:sp, ps: list.filter(p => p.pos === pos && p.spot === sp)})); else out.push({pos, ps: list.filter(p => p.pos === pos)}); });
+  return out.filter(g => g.ps.length);
 }
 function rvTh(k, lbl, tip){ const on = rvSort.k === k; return '<th class="sorth'+(on?' on':'')+'" onclick="rvSortBy(\''+k+'\')"'+(tip?' title="'+tip+'"':'')+'>'+lbl+(on?(rvSort.d>0?' ▲':' ▼'):'')+'</th>'; }
 function rvName(p){ return '<td style="text-align:left"><a href="#" class="pname" style="color:var(--chalk);font-weight:600" onclick="event.preventDefault();openModal(\'player\','+p.id+')">'+esc(p.name)+'</a>'+(typeof rookieTag==='function'?rookieTag(p):'')+(p.injWeeks>0?' <span class="tag dn">INJ</span>':'')+' <span class="sub">'+p.spot+'</span></td>'; }
@@ -18739,7 +18806,7 @@ function rvAttrHTML(t){
   gs.forEach(g => {
     const names = SKILLS[g.pos] || SKILLS.WR;
     const val = (p, k) => k === 'ovr' ? p.rating : k === 'age' ? p.age : k === 'name' ? p.name.split(' ').pop() : k === 'pot' ? potOf(p) : /^s\d$/.test(k) ? (ensureSkills(p), skillVal(p, +k[1])) : p.rating;
-    s += '<table class="tbl lt-tbl rv-tbl"><tr class="rv-gh"><th colspan="'+(5+names.length)+'" style="text-align:left;color:'+(POS_COL[g.pos]||'var(--gold)')+'">'+g.pos+' <span class="sub">'+g.ps.length+'</span></th></tr><tr>'+rvTh('name','Player')+rvTh('age','Age')+rvTh('ovr','OVR')+rvTh('pot','Pot')+names.map((n,i) => rvTh('s'+i, n.length > 9 ? n.slice(0,8)+'.' : n, n)).join('')+'<th></th></tr>';
+    s += '<table class="tbl lt-tbl rv-tbl"><tr class="rv-gh"><th colspan="'+(5+names.length)+'" style="text-align:left;color:'+(POS_COL[g.pos]||'var(--gold)')+'">'+(g.lab||g.pos)+' <span class="sub">'+g.ps.length+'</span></th></tr><tr>'+rvTh('name','Player')+rvTh('age','Age')+rvTh('ovr','OVR')+rvTh('pot','Pot')+names.map((n,i) => rvTh('s'+i, n.length > 9 ? n.slice(0,8)+'.' : n, n)).join('')+'<th></th></tr>';
     rvSortList(g.ps, val).forEach(p => {
       ensureSkills(p);
       const v = names.map((n,i) => skillVal(p, i)), hi = Math.max(...v), lo = Math.min(...v);
@@ -18789,7 +18856,7 @@ function rvStatsHTML(t){
     if(ret) cols.push(['kry','KR Yds'],['pry','PR Yds']);
     if(['QB','OL'].includes(g.pos)) cols.push(['snp','Snaps']);
     const val = (p, k) => k === 'ovr' ? p.rating : k === 'age' ? p.age : k === 'name' ? p.name.split(' ').pop() : rvStatVal(lines.get(p.id).s, k);
-    s += '<table class="tbl lt-tbl rv-tbl"><tr class="rv-gh"><th colspan="'+(4+cols.length)+'" style="text-align:left;color:'+(POS_COL[g.pos]||'var(--gold)')+'">'+g.pos+' <span class="sub">'+(rvStatMode==='career'?'career totals':rvStatMode==='playoffs'?'playoffs':'regular season')+'</span></th></tr><tr>'+rvTh('name','Player')+rvTh('age','Age')+rvTh('ovr','OVR')+cols.map(c => rvTh(c[0], c[1])).join('')+'<th class="sub">Yr</th></tr>';
+    s += '<table class="tbl lt-tbl rv-tbl"><tr class="rv-gh"><th colspan="'+(4+cols.length)+'" style="text-align:left;color:'+(POS_COL[g.pos]||'var(--gold)')+'">'+(g.lab||g.pos)+' <span class="sub">'+(rvStatMode==='career'?'career totals':rvStatMode==='playoffs'?'playoffs':'regular season')+'</span></th></tr><tr>'+rvTh('name','Player')+rvTh('age','Age')+rvTh('ovr','OVR')+cols.map(c => rvTh(c[0], c[1])).join('')+'<th class="sub">Yr</th></tr>';
     rvSortList(g.ps, val).forEach(p => {
       const L = lines.get(p.id);
       s += '<tr>'+rvName(p)+'<td>'+p.age+'</td><td><b style="color:var(--gold)">'+p.rating+'</b></td>'+cols.map(c => { const v = rvStatVal(L.s, c[0]); return '<td'+(v?'':' class="sub"')+'>'+(typeof v === 'number' && v >= 1000 ? v.toLocaleString() : v)+'</td>'; }).join('')+'<td class="sub">'+L.lbl+'</td></tr>';
@@ -19717,14 +19784,17 @@ function minimumsHTML(t){
   POS_ORDER.forEach(pos => {
     const have = posCount(t, pos), min = MIN53[pos];
     const starterOvr = have > 0 ? st(t, pos, 0) : null;
-    s += '<button class="fbtn'+(have<min?' short':'')+'" onclick="showPosRoster(\''+pos+'\')"><span class="mb-pos">'+pos+'</span> <span class="mb-n">'+have+'/'+min+'</span>' +
-      (starterOvr!=null ? ' · <span class="mb-ovr">'+starterOvr+'</span>' : '') + '</button>';
+    const sps = isSplitGroup(pos) ? SPOTS[pos].map(sp => { const h = spotCount(t, sp), m = SPOT_MIN[sp]; return '<span style="'+(h<m?'color:var(--red);font-weight:800':'opacity:.75')+'">'+sp+' '+h+'/'+m+'</span>'; }).join(' ') : '';
+    const sh = isSplitGroup(pos) && SPOTS[pos].some(sp => spotCount(t, sp) < SPOT_MIN[sp]);
+    s += '<button class="fbtn'+(have<min||sh?' short':'')+'" onclick="showPosRoster(\''+pos+'\')"><span class="mb-pos">'+pos+'</span> <span class="mb-n">'+have+'/'+min+'</span>' +
+      (starterOvr!=null ? ' · <span class="mb-ovr">'+starterOvr+'</span>' : '') + (sps ? '<br><small style="font-size:10px">'+sps+'</small>' : '') + '</button>';
   });
   return s + '</div>';
 }
 function minStripHTML(t){
   return '<div class="minstrip"><span class="mt">MINIMUMS</span>' + POS_ORDER.map(pos => { const have = posCount(t, pos), min = MIN53[pos];
-    return '<button class="mc'+(have<min?' short':'')+'" onclick="showPosRoster(\''+pos+'\')">'+pos+' <b>'+have+'/'+min+'</b></button>'; }).join('') + '</div>';
+    const shs = isSplitGroup(pos) ? SPOTS[pos].filter(sp => spotCount(t, sp) < SPOT_MIN[sp]) : [];
+    return '<button class="mc'+(have<min||shs.length?' short':'')+'" onclick="showPosRoster(\''+pos+'\')"'+(isSplitGroup(pos)?' title="'+SPOTS[pos].map(sp => sp+' '+spotCount(t,sp)+'/'+SPOT_MIN[sp]).join(' · ')+'"':'')+'>'+pos+' <b>'+have+'/'+min+'</b>'+(shs.length?' <small>'+shs.map(sp => sp+' '+spotCount(t,sp)+'/'+SPOT_MIN[sp]).join(' ')+'</small>':'')+'</button>'; }).join('') + '</div>';
 }
 function setDepthSide(side){ depthSide = side; render(); }
 let practiceOffTier = 1, practiceDefTier = 1;
@@ -20389,7 +20459,7 @@ function clauseRowHTML(p, kind, on){
 function aiCapCasualtyCuts(){
   G.teams.forEach(t => {
     if(t.idx === G.userTeam || capStatus(t) !== 'red') return;
-    const cands = t.roster.filter(p => capCasualty(p, t) && posCount(t, p.pos) > (MIN53[p.pos]||1)).map(p => ({p, save: p.salary - releaseSplit(p, false).now})).filter(x => x.save > 2).sort((a,b) => b.save - a.save);
+    const cands = t.roster.filter(p => capCasualty(p, t) && canLoseMin(t, p)).map(p => ({p, save: p.salary - releaseSplit(p, false).now})).filter(x => x.save > 2).sort((a,b) => b.save - a.save);
     cands.slice(0, RI(1,2)).forEach(x => {
       const p = x.p; t.roster = t.roster.filter(q => q.id !== p.id); chargeRelease(t, p, false);
       logEv(p, 'ct', 'Released by '+t.city+' in a cap crunch', 0); p.years = 0; G.fa.push(p);
