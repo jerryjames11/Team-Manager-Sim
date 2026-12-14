@@ -1580,6 +1580,19 @@ tr.pr-scouted{background:rgba(76,175,110,.06)}
 .sch-m .tm{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--chalk)}
 .sch-m .s{font-weight:700;text-align:right;color:var(--chalk)}.sch-m .s.win{color:var(--gold)}
 .sch-m small{grid-column:1/-1;font-size:9.5px;color:var(--muted)}
+.lk-g{display:grid;grid-template-columns:270px minmax(0,1fr) minmax(0,1.15fr);gap:12px;flex:1 1 auto;min-height:0}
+.lk-g>.lt-card{min-height:0;overflow:auto}.lk-left{text-align:center;align-items:center}
+.lk-big{width:224px;height:252px;image-rendering:pixelated;border-radius:12px;border:2px solid var(--gold);display:block;margin:0 auto}
+.lk-btns{display:flex;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.lk-quick{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-top:12px}.lk-quick img{width:38px;height:43px;image-rendering:pixelated;border-radius:6px;border:1px solid rgba(255,255,255,.18);cursor:pointer}
+.lk-quick img:hover{border-color:var(--gold)}
+.lk-h{font:700 15px Oswald,Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px}.lk-h small{font-size:10.5px;color:var(--muted);letter-spacing:.06em;margin-left:6px}
+.lk-sec{margin-bottom:10px}.lk-sec>b{display:block;font-size:11px;letter-spacing:.08em;color:var(--gold);margin-bottom:5px}.lk-sec>b em{font-style:normal;font-weight:600;color:#F2A24A;font-size:10px;letter-spacing:0;margin-left:8px}
+.lk-sub{font-size:11px;color:var(--muted);margin:3px 0 2px}
+.lk-chip{display:inline-block;font:600 11.5px Inter,sans-serif;padding:4px 9px;border-radius:7px;border:1px solid rgba(255,255,255,.16);margin:0 4px 4px 0;background:rgba(0,0,0,.12);color:var(--chalk);cursor:pointer}
+.lk-chip:hover{border-color:rgba(255,212,71,.6)}.lk-chip.on{background:var(--gold);color:#14100A;border-color:var(--gold);font-weight:800}
+.lk-sw{width:26px;height:26px;border-radius:6px;border:2px solid rgba(255,255,255,.15);margin:0 4px 4px 0;cursor:pointer;vertical-align:middle;padding:0}.lk-sw.on{border-color:var(--gold);box-shadow:0 0 0 2px rgba(255,212,71,.35)}
+.lk-gear{display:grid !important;grid-template-columns:170px minmax(0,1fr);gap:10px;align-content:start}.lk-fig{text-align:center;position:sticky;top:0}.lk-3d{width:170px;height:auto;display:block;margin:0 auto;border-radius:10px}
 </style>
 </head>
 <body>
@@ -2788,7 +2801,7 @@ function capAiDeadline(t){
   enforceCapCompliance(t, {noCut:true, restructure:true});
   if(capRoom(t) >= 0) return;
   const over = -capRoom(t);
-  capApplyFix(t, capCutPlan(t, over), over);
+  capApplyFix(t, capCutPlan(t, over).slice(0, 8), over); // at most 8 cuts, the rest carries to next year so the team isn't gutted
 }
 function capAutoUser(){ return G.mode === 'owner' || G.mode === 'player' || G.__capAuto || (typeof window !== 'undefined' && window.__noRender); }
 /* returns true when the action must wait for the cap fix screen */
@@ -2965,6 +2978,7 @@ function psPoachExec(from, to, p){
 function psAiFill(t, respectPri){
   const ps = psOf(t); let guard = 20;
   while(ps.length < PS_MAX && guard-- > 0){
+    if(capRoom(t) < 1.2) break; // no room, no practice squad signings
     const c = G.fa.filter(p => !p.injWeeks && p.age <= 31 && !(respectPri && p.psPri && p.psPri.t === G.userTeam && p.psPri.y === G.year) && (psYoung(p) || psVets(t) < PS_VET))
       .sort((a,b) => (b.rating + (psYoung(b)?3:0) + (MIN53[b.pos] && t.roster.filter(x=>x.pos===b.pos).length < MIN53[b.pos]*1.4 ? 2 : 0)) - (a.rating + (psYoung(a)?3:0) + (MIN53[a.pos] && t.roster.filter(x=>x.pos===a.pos).length < MIN53[a.pos]*1.4 ? 2 : 0)))[0];
     if(!c || (c.rating < 56 && psVets(t) >= PS_VET) || (!psYoung(c) && ps.length >= PS_MAX - 2)){
@@ -3864,6 +3878,185 @@ function csOffHTML(){
   const log = (S.offLog||[]).filter(x => x.k === csOffKey()).map(x => '<div style="font-size:12px;padding:3px 0;border-top:1px solid var(--line)">'+esc(x.t)+'</div>').join('');
   return '<div class="cs-grid"><div class="lt-card" style="overflow:auto"><div class="cs-top"><span class="disp" style="font-size:17px">'+(info ? esc(info[0]) : 'Offseason')+' · this phase</span>'+(info ? '<button class="btn primary" onclick="ofOpenDesk()">'+info[2]+'</button>' : '')+'</div><div class="sub" style="font-size:11px;margin:4px 0">Actions happen right away. Energy refills +50 each new phase.</div>'+rows.map(r => '<div class="cs-addrow">'+r+'</div>').join('')+'</div>' +
     '<div class="lt-card cs-side"><div class="disp" style="font-size:15px;color:var(--gold)">Done this phase</div>'+(log || '<p class="sub">Nothing yet.</p>')+'<div class="sub" style="font-size:11px;margin-top:10px">Charity this league year: <b>'+S.char.n+'</b>. Sweet spot is 3 to 4.</div></div></div>';
+}
+
+/* ================= LOOK: player + coach customization (pure cosmetic) ================= */
+const LOOK_SKIN = ['#F4CFAE','#EBC19D','#E6B58E','#D9A57B','#CC9166','#B9825A','#A8714A','#80522F','#6A4428','#5E3C22'];
+const LOOK_HAIR = ['#17110D','#2E1E14','#4A2F1B','#6B4425','#B98F45','#7E3418','#E9E2D0','#D8B04A','#B0302A'];
+const LOOK_COST = {hair:.0015, hc:.0008, fh:.0005};
+const LOOK_P = {
+  hair:[['buzz','Buzz'],['short','Short'],['fade','Fade'],['hightop','High top'],['waves','Waves'],['afro','Afro'],['twists','Twists'],['dreads','Dreads'],['braids','Braids'],['curls','Curls'],['manbun','Man bun'],['longflow','Long flow'],['mohawk','Mohawk'],['frosted','Frosted tips'],['bald','Bald']],
+  fh:[['none','None'],['stubble','Stubble'],['goatee','Goatee'],['mustache','Mustache'],['short','Short beard'],['full','Full beard'],['chin','Chin strap']],
+  head:[['narrow','Narrow'],['average','Average'],['wide','Wide'],['long','Long']], jaw:[['soft','Soft'],['square','Square'],['strong','Strong']],
+  brow:[['thin','Thin'],['medium','Medium'],['thick','Thick']], eyes:[['round','Round'],['almond','Almond'],['narrow','Narrow'],['heavy','Heavy lids']],
+  eb:[['stripe','Eye black stripe'],['stickers','Eye black stickers'],['none','No eye black']], ear:[['none','No earring'],['stud','Stud'],['hoop','Hoop']], band:[['none','No headband'],['white','White headband'],['team','Team headband']],
+  visor:[['none','None'],['clear','Clear'],['smoke','Smoke'],['gold','Gold'],['irid','Iridescent']],
+  mask:[['open','Open 2-bar'],['kick','Kicker 1-bar'],['eg','Eye guard'],['jag','Jagged eye bars'],['v','V-bar speed'],['cage','Lineman cage'],['robot','Robot'],['retro','Retro single bar']],
+  mcol:[['chrome','Chrome'],['black','Black'],['white','White'],['team','Team color']],
+  sleeve:[['none','None'],['left','Left'],['right','Right'],['both','Both']], sleeveC:[['black','Black'],['white','White'],['team','Team']],
+  glove:[['team','Team color'],['black','Black'],['white','White'],['none','None']], wrist:[['bands','Bands'],['towel','Bands + towel'],['none','None']],
+  cleat:[['black','Black'],['white','White'],['team','Team color'],['gold','Gold']], sock:[['high','High socks'],['low','Low socks'],['sleeves','Leg sleeves']]
+};
+const LOOK_C = {
+  hair:[['bald','Bald'],['buzz','Buzz'],['short','Short'],['sidepart','Side part'],['slick','Slick back'],['graytemples','Gray temples'],['silver','Silver'],['ponytail','Ponytail']],
+  fh:[['none','None'],['stubble','Stubble'],['goatee','Goatee'],['mustache','Mustache'],['gray','Gray beard']],
+  glasses:[['none','None'],['readers','Readers'],['sun','Sunglasses'],['tinted','Tinted']],
+  top:[['polo','Team polo'],['zip','Quarter zip'],['hoodie','Hoodie'],['sleeveless','Sleeveless hoodie'],['windbreaker','Windbreaker'],['suit','Suit (primetime)']],
+  hw:[['none','None'],['cap','Team cap'],['visor','Visor'],['beanie','Beanie (cold games)']], hs:[['full','Full headset'],['one','One ear'],['neck','Around neck']],
+  ex:[['sheet','Play sheet'],['whistle','Whistle'],['towel','Towel on shoulder'],['none','None']]
+};
+function lookK(v){ return '$'+(Math.round(v*10000)/10)+'K'; }
+function lookRamp(h){ return [h, shadeHex(h,.86), shadeHex(h,.7), shadeHex(h,.5)]; }
+/* rebuild the look a generated portrait already has, so a fresh Look screen matches the old face */
+function lookFromSeed(seed){
+  const rnd = faceRng(seed), r1 = rnd(), r2 = rnd(), r3 = rnd(), r4 = rnd(), r5 = rnd(), r6 = rnd(), r7 = rnd(), r8 = rnd(), r9 = rnd();
+  const sk = [0,2,4,6,7,9][Math.floor(r1*6)], hc = r2 < .85 ? Math.floor(r3*3) : Math.floor(r3*6);
+  const st = ['buzz','short','fade','fade','afro','dreads','braids','bald','mohawk','waves'][Math.floor(r4*10)];
+  const fh = ['none','none','none','stubble','goatee','full','mustache'][Math.floor(r5*7)];
+  const hw = 23 + Math.floor(r7*5), jaw = .72 + r9*.14;
+  return {skin:sk, hair:st, hc, fh, head: hw <= 23 ? 'narrow' : hw >= 27 ? 'wide' : 'average', jaw: jaw < .77 ? 'soft' : jaw < .82 ? 'square' : 'strong', brow:'medium', eyes:'almond', eb: r6 < .35 ? 'stripe' : 'none', ear:'none', band:'none'};
+}
+function lookPosGroup(pos){ return ['OL','DL'].includes(pos) ? 'line' : ['RB','TE','LB','FB'].includes(pos) ? 'mid' : ['K','P','LS'].includes(pos) ? 'kick' : 'skill'; }
+/* gear any player wears by default: by position, steady per player */
+function lookGearFor(seed, pos){
+  const r = faceRng(seed*7+3), x = () => r(), g = lookPosGroup(pos), pk = a => a[Math.floor(x()*a.length)];
+  const mask = g === 'line' ? (x() < .72 ? 'cage' : 'robot') : g === 'mid' ? pk(['eg','eg','v','cage']) : g === 'kick' ? 'kick' : pos === 'QB' ? (x() < .65 ? 'open' : 'v') : pk(['open','open','jag','v','eg']);
+  const visor = g === 'line' ? (x() < .12 ? 'clear' : 'none') : g === 'kick' || pos === 'QB' ? (x() < .2 ? 'clear' : 'none') : pk(['none','none','smoke','clear','smoke','irid']);
+  const sleeve = g === 'line' ? (x() < .5 ? 'both' : 'none') : pk(['none','left','right','both','both']);
+  return {visor, mask, mcol: g === 'line' ? pk(['chrome','black','chrome']) : pk(['chrome','chrome','black','team','white']), sleeve, sleeveC: pk(['black','black','white','team']),
+    glove: g === 'kick' ? 'none' : pk(['team','team','black','white']), wrist: pk(['bands','bands','towel','none']), cleat: pk(['black','white','team','team','gold']), sock: pk(['high','high','low','sleeves'])};
+}
+function lookDefaultFor(p){ return Object.assign(lookFromSeed(p.face || p.id), lookGearFor(p.face || p.id, p.pos)); }
+function lookEnsure(){
+  if(!G) return null;
+  if(G.mode === 'player'){ const p = mePlayer(); if(!p) return null; if(!G.look){ G.look = lookDefaultFor(p); G.lookSet = false; } G.lookSeed = p.face || p.id; return G.look; }
+  if(G.mode === 'coachgm'){ if(!G.coachLook){ const sd = 9137 + ((G.coachName||'Coach').length * 131); const b = lookFromSeed(sd); G.coachLook = {coach:1, skin:b.skin, hair: pick(['short','buzz','sidepart','graytemples','bald']), hc:b.hc, fh: pick(['none','stubble','goatee','gray']), glasses:'none', top:'polo', hw:'visor', hs:'full', ex:'sheet', head:'average', jaw:'square', brow:'medium', eyes:'almond'}; } return G.coachLook; }
+  return null;
+}
+/* hook used by the 3D engine: what this player looks like on the field */
+function lookFor3D(p){
+  const L = (G && G.mode === 'player' && p && p.id === G.playerId && G.look && G.lookSet) ? G.look : null;
+  return L ? Object.assign({}, lookDefaultFor(p), L) : lookDefaultFor(p);
+}
+function lookSkinHex(p){ return LOOK_SKIN[lookFor3D(p).skin] || LOOK_SKIN[4]; }
+
+/* ---- portrait extras drawn by drawFace when a look is passed ---- */
+function lookCoachTop(P, R, L, cx, shTop, W, H, c1, c2, skin, grid){
+  const base = L.top === 'suit' ? '#23272F' : c1;
+  for(let y=shTop; y<H; y++){ const t = y-shTop, half = Math.min(32, 15 + t*3.1);
+    for(let x=Math.round(cx-half); x<=Math.round(cx+half); x++){ const nx = (x-cx)/half, lit = nx < -.2 ? 1.08 : nx > .45 ? .74 : .92;
+      const arm = L.top === 'sleeveless' && Math.abs(nx) > .8 && t > 4; P(x,y, arm ? skin[nx<0?1:2] : shadeHex(base, lit)); grid[y][x] = 1; } }
+  if(L.top === 'polo'){ for(let i=0;i<5;i++){ P(cx-6+i, shTop+i, '#f4f1e6'); P(cx+6-i, shTop+i, '#f4f1e6'); } R(cx, shTop+4, 1, 6, shadeHex(c1,.6)); R(cx+9, shTop+8, 3, 3, c2); }
+  if(L.top === 'zip'){ R(cx-6, shTop-1, 13, 3, shadeHex(c1,.75)); R(cx, shTop-1, 1, H-shTop+1, '#d6d6d6'); P(cx, shTop+4, '#ffffff'); R(cx+9, shTop+8, 3, 3, c2); }
+  if(L.top === 'hoodie' || L.top === 'sleeveless'){ R(cx-11, shTop-1, 23, 3, shadeHex(c1,.7)); R(cx-3, shTop+2, 1, 8, '#eeeeee'); R(cx+3, shTop+2, 1, 8, '#eeeeee'); R(cx-8, shTop+16, 17, 6, shadeHex(c1,.8)); }
+  if(L.top === 'windbreaker'){ R(cx-30, shTop+10, 61, 3, c2); R(cx-30, shTop+13, 61, 1, '#ffffff'); R(cx, shTop, 1, H-shTop, shadeHex(c1,.6)); }
+  if(L.top === 'suit'){ for(let i=0;i<9;i++){ R(cx-4+Math.floor(i/2), shTop+i, 9-Math.floor(i/2)*2, 1, '#f4f4f4'); } R(cx-1, shTop+1, 3, 13, c2); for(let i=0;i<10;i++){ P(cx-5-i, shTop+i, '#14171d'); P(cx+5+i, shTop+i, '#14171d'); } }
+}
+function lookHairExtra(P, R, L, style, o){
+  const {cx, top, headW, headH, hair, hl, hd, skin, capTo, inHead, eyeY, my, shTop, c1, c2} = o;
+  const half = Math.round(headW/2);
+  if(style === 'hightop'){ capTo(top+5, false); for(let y=top-12; y<top+3; y++) for(let x=cx-half+3; x<=cx+half-3; x++) P(x,y, ((x*5+y*3)%9===0)?hl:((x+y)%4===0?hd:hair)); }
+  if(style === 'twists'){ capTo(top+6, false); for(let x=cx-half+2; x<=cx+half-2; x+=2) for(let y=top-4; y<top+4; y++) P(x+((y>>1)%2), y, (y%3===0)?hl:hd); }
+  if(style === 'curls'){ for(let y=top-6; y<top+8; y++) for(let x=cx-17; x<=cx+17; x++){ const nx=(x-cx)/17, ny=(y-(top+1))/8; if(nx*nx+ny*ny<=1 && !(y>top+4 && inHead(x,y))) P(x,y, ((x*3+y*5)%5===0)?hl:((x+y)%3===0?hd:hair)); } }
+  if(style === 'manbun'){ capTo(top+5, false); for(let y=top-9; y<top-1; y++) for(let x=cx-4; x<=cx+4; x++){ const d=(x-cx)*(x-cx)+(y-(top-5))*(y-(top-5)); if(d<=17) P(x,y,(x+y)%3===0?hl:hair); } }
+  if(style === 'longflow'){ capTo(top+6, false); [-1,1].forEach(s => { for(let y=top+3; y<top+headH+7; y++) for(let k=0;k<4;k++){ const x = cx + s*(half-1+k); if(!inHead(x,y)) P(x,y,(y+k)%4===0?hl:(k===3?hd:hair)); } }); }
+  if(style === 'frosted'){ capTo(top+6, false); for(let y=top-3; y<top+2; y++) for(let x=cx-half; x<=cx+half; x++) if(inHead(x,y)||y<top+2){ const nx=(x-cx)/(half+1.5), ny=(y-o.hy)/(headH/2); if(nx*nx+ny*ny<=1.05) P(x,y,(x+y)%2?'#EDE3B8':'#D9C98E'); } }
+  if(style === 'sidepart'){ capTo(top+6, false); R(cx-5, top-2, 1, 6, hd); for(let x=cx-4; x<cx+half; x+=3) P(x, top, hl); }
+  if(style === 'slick'){ capTo(top+5, false); for(let y=top-2; y<top+4; y+=2) for(let x=cx-half+3; x<=cx+half-3; x+=2) P(x, y, hl); }
+  if(style === 'graytemples'){ capTo(top+6, false); for(let y=top+4; y<top+12; y++){ P(cx-half+1, y, '#B5B5B5'); P(cx-half+2, y, '#9C9C9C'); P(cx+half-1, y, '#B5B5B5'); P(cx+half-2, y, '#9C9C9C'); } }
+  if(style === 'ponytail'){ capTo(top+6, false); for(let y=top+6; y<top+20; y++){ P(cx+half+1, y, hair); P(cx+half+2, y, hd); } }
+  // earrings + headband
+  const ey = top + Math.round(headH*.42) + 6;
+  if(L.ear === 'stud'){ P(cx-half-1, ey, '#F2D34A'); P(cx+half+1, ey, '#F2D34A'); }
+  if(L.ear === 'hoop'){ [-1,1].forEach(s => { const x = cx + s*(half+1); P(x, ey, '#E8C547'); P(x-s, ey+1, '#E8C547'); P(x, ey+2, '#E8C547'); P(x+s, ey+1, '#C9A633'); }); }
+  if(L.band && L.band !== 'none'){ const bc = L.band === 'team' ? c2 : '#F4F4F2'; for(let y=top+4; y<top+7; y++) for(let x=cx-half-1; x<=cx+half+1; x++) if(inHead(x,y)) P(x,y, y===top+6 ? shadeHex(bc,.8) : bc); }
+  if(!L.coach) return;
+  // glasses
+  const eyeDX = 6;
+  if(L.glasses && L.glasses !== 'none'){ [-1,1].forEach(s => { const ex = cx + s*eyeDX - (s<0?2:0);
+    if(L.glasses === 'sun') R(ex-1, eyeY-1, 5, 3, '#121417');
+    if(L.glasses === 'tinted') R(ex-1, eyeY-1, 5, 3, 'rgba(176,112,44,.6)');
+    R(ex-1, eyeY-2, 5, 1, '#2C2C2C'); R(ex-1, eyeY+2, 5, 1, L.glasses === 'readers' ? '#2C2C2C' : '#1a1a1a'); P(ex-2, eyeY-1, '#2C2C2C'); P(ex+4, eyeY-1, '#2C2C2C'); });
+    R(cx-1, eyeY-1, 3, 1, '#2C2C2C'); }
+  // headwear
+  const domeTo = (yMax, col) => { for(let y=top-4; y<=yMax; y++) for(let x=cx-half-2; x<=cx+half+2; x++){ const nx=(x-cx)/(half+2), ny=(y-(top+headH/2))/(headH/2+2); if(nx*nx+ny*ny<=1) P(x,y, x < cx-4 ? shadeHex(col,1.08) : x > cx+6 ? shadeHex(col,.8) : col); } };
+  if(L.hw === 'cap'){ domeTo(top+6, c1); R(cx-3, top, 7, 4, c2); R(cx-half-1, top+7, headW+3, 2, shadeHex(c1,.62)); }
+  if(L.hw === 'visor'){ R(cx-half-1, top+3, headW+3, 3, c1); R(cx-3, top+3, 7, 3, c2); R(cx-half-2, top+6, headW+5, 2, shadeHex(c1,.62)); }
+  if(L.hw === 'beanie'){ domeTo(top+8, c1); for(let x=cx-half; x<=cx+half; x+=2) R(x, top-2, 1, 8, shadeHex(c1,.82)); R(cx-half-2, top+6, headW+5, 3, c2); P(cx, top-5, c2); P(cx+1, top-5, c2); }
+  // headset
+  const cupY = top + Math.round(headH*.4);
+  if(L.hs === 'full' || L.hs === 'one'){ const sides = L.hs === 'full' ? [-1,1] : [-1];
+    if(L.hw !== 'cap' && L.hw !== 'beanie' || L.hs === 'full') for(let x=cx-half-1; x<=cx+half+1; x++){ const nx=(x-cx)/(half+2); const y = Math.round(top + headH*.42 - Math.sqrt(Math.max(0,1-nx*nx))*(headH*.42+4)); if(L.hs === 'full' || x < cx) P(x, y, '#222'); }
+    sides.forEach(s => { const x0 = s < 0 ? cx-half-3 : cx+half; R(x0, cupY, 4, 7, '#1B1B1D'); R(x0+1, cupY+1, 2, 5, '#3a3a3e'); });
+    R(cx-half+1, my-1, half-4, 1, '#2a2a2a'); R(cx-4, my-2, 2, 2, '#3a3a3a'); }
+  if(L.hs === 'neck'){ R(cx-10, shTop-2, 5, 4, '#1B1B1D'); R(cx+6, shTop-2, 5, 4, '#1B1B1D'); R(cx-6, shTop+1, 13, 1, '#222'); }
+  // extras
+  if(L.ex === 'whistle'){ for(let i=0;i<7;i++) P(cx-3+i, shTop+i, '#cfcfcf'); R(cx+3, shTop+7, 3, 2, '#d9d9d9'); }
+  if(L.ex === 'sheet'){ R(cx+15, o.H-17, 13, 16, '#F4F1E6'); for(let i=0;i<5;i++) R(cx+17, o.H-14+i*3, 9, 1, i%2 ? '#c23b2a' : '#3a4a66'); }
+  if(L.ex === 'towel'){ R(cx-27, shTop+1, 9, 16, '#F7F7F7'); R(cx-27, shTop+14, 9, 2, c2); }
+}
+
+/* ---- Look page state ---- */
+let lookDraft = null, lookUndo = [], lookShot = '', lookShotKey = '';
+function lookCur(){ const base = lookEnsure(); if(!base) return null; if(!lookDraft || lookDraft.__m !== G.mode) lookDraft = Object.assign({__m:G.mode}, base); return lookDraft; }
+function lookSetK(k, v){ const L = lookCur(); if(!L) return; lookUndo.push(JSON.stringify(L)); if(lookUndo.length > 40) lookUndo.shift(); L[k] = v; render(); }
+function lookUndoOne(){ if(!lookUndo.length) return; lookDraft = JSON.parse(lookUndo.pop()); render(); }
+function lookRandom(){ const L = lookCur(); if(!L) return; lookUndo.push(JSON.stringify(L)); const O = L.coach ? LOOK_C : LOOK_P;
+  const r = k => O[k][Math.floor(Math.random()*O[k].length)][0];
+  L.skin = Math.floor(Math.random()*10); L.hc = Math.random() < .8 ? Math.floor(Math.random()*4) : Math.floor(Math.random()*9);
+  ['hair','fh'].concat(L.coach ? ['glasses','top','hw','hs','ex'] : ['head','jaw','brow','eyes','eb','ear','band','visor','mask','mcol','sleeve','sleeveC','glove','wrist','cleat','sock']).forEach(k => { L[k] = r(k); });
+  render(); }
+function lookQuick(seed){ const L = lookCur(); if(!L) return; lookUndo.push(JSON.stringify(L)); Object.assign(L, lookFromSeed(seed)); render(); }
+function lookBill(){ const L = lookCur(), S = G.mode === 'player' ? G.look : G.coachLook; if(!L || !S || G.mode !== 'player' || !G.lookSet) return []; const b = [];
+  if(L.hair !== S.hair) b.push(['Haircut', LOOK_COST.hair]); if(L.hc !== S.hc) b.push(['Hair dye', LOOK_COST.hc]); if(L.fh !== S.fh) b.push(['Beard trim', LOOK_COST.fh]); return b; }
+function lookSave(){
+  const L = lookCur(); if(!L) return; const bill = lookBill(), out = Object.assign({}, L); delete out.__m;
+  if(G.mode === 'player'){ G.pmSpend = G.pmSpend || []; bill.forEach(x => G.pmSpend.push({year:G.year, what:x[0], cat:'Barber', amt:x[1]})); G.look = out; G.lookSet = true; G.lookSeed = (mePlayer()||{}).face || (mePlayer()||{}).id; }
+  else G.coachLook = Object.assign(out, {coach:1});
+  for(const k in FACE_CACHE) delete FACE_CACHE[k];
+  lookUndo = []; lookDraft = null; save(); render();
+}
+function lookChips(O, k, L){ return O[k].map(x => '<button class="lk-chip'+(L[k] === x[0] ? ' on' : '')+'" onclick="lookSetK(\''+k+'\',\''+x[0]+'\')">'+x[1]+'</button>').join(''); }
+function lookSwatch(cols, k, L, nums){ return cols.map((c,i) => '<button class="lk-sw'+(L[k] === i ? ' on' : '')+'" style="background:'+c+'" title="'+(i+1)+'" onclick="lookSetK(\''+k+'\','+i+')">'+(nums ? '<b>'+(i+1)+'</b>' : '')+'</button>').join(''); }
+function lookSec(t, body, cost){ return '<div class="lk-sec"><b>'+t+(cost ? '<em>'+cost+'</em>' : '')+'</b>'+body+'</div>'; }
+function lookPortrait(L, cls){ const t = meT(), p = G.mode === 'player' ? mePlayer() : null; return '<img class="'+(cls||'lk-big')+'" src="'+faceURL(p ? (p.face||p.id) : 4242, t.c1, t.c2, p ? jerseyOf(p) : null, L)+'" alt="">'; }
+function lookPreview3D(L){
+  if(!(typeof S3D !== 'undefined' && S3D.ok && S3D.ok() && S3D.lookShot)) return '<p class="sub" style="font-size:11px">3D preview needs WebGL.</p>';
+  const t = meT(), p = mePlayer(); const A = Object.assign(lookDefaultFor(p), L, {c1:t.c1, c2:t.c2||'#ffffff', abbr:t.abbr, num: jerseyOf(p), name: (p.name||'').split(' ').slice(-1)[0], pos:p.pos, me:1});
+  const key = JSON.stringify(A); if(key !== lookShotKey){ try { lookShot = S3D.lookShot(A); lookShotKey = key; } catch(e){ console.error(e); lookShot = ''; } }
+  return lookShot ? '<img src="'+lookShot+'" class="lk-3d" alt="">' : '';
+}
+function lookPageHTML(){
+  const L = lookCur(); if(!L) return '<div class="lt-card"><p class="sub">Your look unlocks once you are on a roster.</p></div>';
+  const t = meT(), p = mePlayer(), bill = lookBill(), tot = bill.reduce((a,x) => a + x[1], 0);
+  const left = '<div class="lt-card lk-left">'+lookPortrait(L)+'<div class="disp" style="font-size:18px;margin-top:8px">'+esc(p.name)+'</div><div class="sub">'+p.spot+' · '+esc(t.city)+(p.num != null ? ' · #'+jerseyOf(p) : '')+'</div>' +
+    '<div class="lk-btns"><button class="btn tiny" onclick="lookRandom()">Randomize</button><button class="btn tiny" '+(lookUndo.length?'':'disabled')+' onclick="lookUndoOne()">Undo</button><button class="btn tiny primary" onclick="lookSave()">Save look'+(tot > 0 ? ' · '+lookK(tot) : '')+'</button></div>' +
+    '<div class="sub" style="font-size:10.5px;margin-top:4px">'+(!G.lookSet ? 'First look is free.' : bill.length ? 'Barber: '+bill.map(x => x[0]+' '+lookK(x[1])).join(', ') : 'Gear changes are free.')+'</div>' +
+    '<div class="lk-quick">'+[11,23,37,58,91,133].map(sd => '<img src="'+faceURL(sd, t.c1, t.c2, jerseyOf(p))+'" onclick="lookQuick('+sd+')" title="Use this face">').join('')+'</div><div class="sub" style="font-size:10.5px">Quick starts</div></div>';
+  const O = LOOK_P;
+  const mid = '<div class="lt-card lk-col"><div class="lk-h">Face and hair</div>' +
+    lookSec('SKIN TONE', lookSwatch(LOOK_SKIN, 'skin', L)) +
+    lookSec('HAIRSTYLE', lookChips(O,'hair',L), 'Barber $1.5K to change') +
+    lookSec('HAIR COLOR', lookSwatch(LOOK_HAIR, 'hc', L), 'Dye $0.8K') +
+    lookSec('FACIAL HAIR', lookChips(O,'fh',L), 'Barber $0.5K') +
+    lookSec('FACE', '<div class="lk-sub">Head shape</div>'+lookChips(O,'head',L)+'<div class="lk-sub">Jaw</div>'+lookChips(O,'jaw',L)+'<div class="lk-sub">Brows</div>'+lookChips(O,'brow',L)+'<div class="lk-sub">Eyes</div>'+lookChips(O,'eyes',L)) +
+    lookSec('EXTRAS', lookChips(O,'eb',L)+'<br>'+lookChips(O,'ear',L)+'<br>'+lookChips(O,'band',L)) + '</div>';
+  const right = '<div class="lt-card lk-col lk-gear"><div class="lk-fig">'+lookPreview3D(L)+'<div class="sub" style="font-size:10.5px">How you look on the field</div></div><div class="lk-opts"><div class="lk-h">Game gear <small>team-issued, free</small></div>' +
+    lookSec('FACE MASK', lookChips(O,'mask',L)) + lookSec('MASK COLOR', lookChips(O,'mcol',L)) + lookSec('VISOR', lookChips(O,'visor',L)) +
+    lookSec('ARM SLEEVES', lookChips(O,'sleeve',L)+'<br>'+lookChips(O,'sleeveC',L)) + lookSec('GLOVES', lookChips(O,'glove',L)) + lookSec('WRISTBANDS / TOWEL', lookChips(O,'wrist',L)) +
+    lookSec('CLEATS', lookChips(O,'cleat',L)) + lookSec('SOCKS / LEGS', lookChips(O,'sock',L)) + '</div></div>';
+  return '<div class="lk-g">'+left+mid+right+'</div>';
+}
+function coachLookHTML(){
+  const L = lookCur(); if(!L) return '<p class="sub">Coach careers only.</p>';
+  const t = meT(), O = LOOK_C;
+  const left = '<div class="lt-card lk-left">'+lookPortrait(L)+'<div class="disp" style="font-size:18px;margin-top:8px">Your coach</div><div class="sub">'+esc(typeof ccRoleName === 'function' ? ccRoleName() : 'Head Coach')+' · '+esc(t.city)+'</div>' +
+    '<div class="lk-btns"><button class="btn tiny" onclick="lookRandom()">Randomize</button><button class="btn tiny" '+(lookUndo.length?'':'disabled')+' onclick="lookUndoOne()">Undo</button><button class="btn tiny primary" onclick="lookSave()">Save look</button></div></div>';
+  const a = '<div class="lt-card lk-col"><div class="lk-h">Coach look</div>' + lookSec('SKIN TONE', lookSwatch(LOOK_SKIN, 'skin', L)) + lookSec('HAIR', lookChips(O,'hair',L)) + lookSec('HAIR COLOR', lookSwatch(LOOK_HAIR.slice(0,6), 'hc', L)) +
+    lookSec('FACIAL HAIR', lookChips(O,'fh',L)) + lookSec('GLASSES', lookChips(O,'glasses',L)) + '</div>';
+  const b = '<div class="lt-card lk-col">' + lookSec('SIDELINE TOP', lookChips(O,'top',L)) + lookSec('HEADWEAR', lookChips(O,'hw',L)) + lookSec('HEADSET', lookChips(O,'hs',L)) + lookSec('EXTRAS', lookChips(O,'ex',L)) +
+    '<p class="sub" style="font-size:11px;margin-top:6px">Pure cosmetic. Your coach shows here and on your career page.</p></div>';
+  return '<div class="lk-g">'+left+a+b+'</div>';
 }
 
 /* ================= PRO WATCHLIST ================= */
@@ -13017,13 +13210,14 @@ function ccRetHTML(){
 /* ---------- Career page (nav) ---------- */
 function ccPageHTML(){
   const c = ccEnsure(); if(!c) return '<p class="sub">Coach careers only.</p>';
-  const tabs = [['job', isPosCoach() ? 'My Room' : isCoord() ? 'Scorecard' : 'Locker Room'], ['skills','Coach Skills'], ['career','Career & HoF'], ['alltime','All-Time Team']].concat(isStaffJob() ? [] : [['thof','Team HOF']]);
+  const tabs = [['job', isPosCoach() ? 'My Room' : isCoord() ? 'Scorecard' : 'Locker Room'], ['skills','Coach Skills'], ['career','Career & HoF'], ['alltime','All-Time Team']].concat(isStaffJob() ? [] : [['thof','Team HOF']]).concat([['look','Look']]);
   let s = '<div class="fit-page cl-page"><div class="cl-top"><div class="cl-ttl">'+esc(ccRoleName())+(isPosCoach()||isCoord() ? ' · '+esc(meT().city+' '+meT().name) : '')+'<small>Week '+G.week+' · Rep '+coachRep()+' ('+repLabel(coachRep())+') · '+(isStaffJob() ? 'HC trust '+Math.round(c.hcTrust) : 'Owner patience '+Math.round(G.confidence))+' · '+(G.trainPts||0)+' training pts</small></div>' +
     '<div class="cl-tabs">'+tabs.map(x => '<button class="btn tiny'+(ccTab===x[0]?' primary':'')+'" onclick="ccTab=\''+x[0]+'\';render()">'+x[1]+'</button>').join('')+'</div></div>';
   if(ccTab === 'skills') s += ccSkillsHTML();
   else if(ccTab === 'career') s += ccCareerHTML();
   else if(ccTab === 'alltime') s += ccAllTimeHTML();
   else if(ccTab === 'thof') s += ccTeamHofHTML();
+  else if(ccTab === 'look') s += coachLookHTML();
   else s += isPosCoach() ? ccRoomHTML() : isCoord() ? ccScoreHTML() : ccTrustHTML();
   return s + '</div>';
 }
@@ -15092,8 +15286,9 @@ function lifeHTML(){
     : '<p class="sub">Nothing spent yet. Offseason programs and body care show up here.</p>')+'</div>';
   const cats = {}; S.forEach(x => { const c = x.cat || (/care/i.test(x.what) ? 'Body care' : 'Offseason program'); cats[c] = (cats[c]||0) + x.amt; });
   const catBox = Object.keys(cats).length ? Object.keys(cats).map(c => pcKV(esc(c), pmK(Math.round(cats[c]*1000)/1000))).join('') : '<p class="sub">No spending yet.</p>';
-  const ltabs = '<div class="lt-bar">'+[['money','Money'],['draft','Draft story']].map(x => '<button class="fbtn'+(lifeTab===x[0]?' on':'')+'" onclick="lifeTab=\''+x[0]+'\';render()">'+x[1]+'</button>').join('')+'</div>';
+  const ltabs = '<div class="lt-bar">'+[['money','Money'],['draft','Draft story'],['look','Look']].map(x => '<button class="fbtn'+(lifeTab===x[0]?' on':'')+'" onclick="lifeTab=\''+x[0]+'\';render()">'+x[1]+'</button>').join('')+(lifeTab === 'look' ? '<div class="lt-info"><span class="sub">Pure cosmetic. Gear is team-issued and free. Hair changes go through the barber.</span></div>' : '')+'</div>';
   if(lifeTab === 'draft') return '<div class="fit-page">'+ltabs+pdStoryHTML()+'</div>';
+  if(lifeTab === 'look') return '<div class="fit-page">'+ltabs+lookPageHTML()+'</div>';
   return '<div class="fit-page">'+ltabs+'<div class="pc-g">'+tiles+'</div><div class="pm-go" style="grid-template-columns:1fr 1.2fr .8fr">' +
     pcBox('Earnings', 'by season', earnBox, 'flex') + pcBox('Spending', 'by season', spendBox, 'flex') + '<div class="pc-col">'+pcBox('Where it went', 'career', catBox)+pcBox('Coming soon', '', '<p class="sub" style="font-size:10.5px">Housing, cars, investments and lifestyle will plug in here.</p>')+pmRetireBoxHTML()+'</div></div></div>';
 }
@@ -15743,23 +15938,31 @@ const FACE_FONT = {0:['111','101','101','101','111'],1:['010','110','010','010',
   5:['111','100','111','001','111'],6:['111','100','111','101','111'],7:['111','001','010','010','010'],8:['111','101','111','101','111'],9:['111','101','111','001','111']};
 function faceRng(seed){ let s = (seed * 2654435761) >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
 function shadeHex(h, f){ const n = parseInt(h.slice(1),16); let r=(n>>16)&255, g=(n>>8)&255, b=n&255; r=Math.round(Math.min(255,r*f)); g=Math.round(Math.min(255,g*f)); b=Math.round(Math.min(255,b*f)); return '#'+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1); }
-function drawFace(ctx, seed, c1, c2, num){
+function drawFace(ctx, seed, c1, c2, num, LK){
   const rnd = faceRng(seed), ri = (a,b) => a + Math.floor(rnd()*(b-a+1)), pk = a => a[Math.floor(rnd()*a.length)];
   const W = FACE_W, H = FACE_H;
   const P = (x,y,c) => { if(x<0||y<0||x>=W||y>=H) return; ctx.fillStyle = c; ctx.fillRect(x,y,1,1); };
   const R = (x,y,w,h,c) => { ctx.fillStyle = c; ctx.fillRect(x,y,w,h); };
-  const skin = pk(SKIN), hair = rnd() < .85 ? HAIR[ri(0,2)] : pk(HAIR);
-  const style = pk(['buzz','short','fade','fade','afro','dreads','braids','bald','mohawk','waves']);
-  const beard = pk(['none','none','none','stubble','goatee','beard','mustache']);
-  const eyeBlack = rnd() < .35;
-  const headW = ri(23,27), headH = ri(29,32), cx = 32, top = 13;
-  const jaw = 0.72 + rnd()*.14;
+  let skin = pk(SKIN), hair = rnd() < .85 ? HAIR[ri(0,2)] : pk(HAIR);
+  let style = pk(['buzz','short','fade','fade','afro','dreads','braids','bald','mohawk','waves']);
+  let beard = pk(['none','none','none','stubble','goatee','beard','mustache']);
+  let eyeBlack = rnd() < .35;
+  let headW = ri(23,27), headH = ri(29,32); const cx = 32, top = 13;
+  let jaw = 0.72 + rnd()*.14;
+  const L = LK || null; let gb = 0, ebK = eyeBlack ? 'stripe' : 'none', brow = -1, eyeK = '';
+  if(L){ skin = lookRamp(LOOK_SKIN[L.skin] || LOOK_SKIN[4]); hair = LOOK_HAIR[L.hc] || hair; style = L.hair || style; beard = L.fh === 'full' ? 'beard' : (L.fh || 'none');
+    if(style === 'silver'){ hair = '#C9C9C9'; style = 'short'; } if(beard === 'gray'){ beard = 'beard'; gb = 1; }
+    ebK = L.eb || 'none'; eyeBlack = ebK === 'stripe'; brow = ({thin:0, medium:1, thick:2})[L.brow]; if(brow == null) brow = 1; eyeK = L.eyes || '';
+    if(L.head === 'narrow'){ headW = 23; headH = 30; } else if(L.head === 'wide'){ headW = 27; headH = 30; } else if(L.head === 'long'){ headW = 24; headH = 32; } else if(L.head){ headW = 25; headH = 31; }
+    if(L.jaw === 'soft') jaw = .74; else if(L.jaw === 'square') jaw = .82; else if(L.jaw === 'strong') jaw = .86; }
   // --- background: team-color glow + stadium lights
   for(let y=0;y<H;y++){ const f = .42 - y/H*.22; R(0,y,W,1, shadeHex(c1, f)); }
   for(let i=0;i<10;i++){ const x = ri(2,61), y = ri(2,26); P(x,y,'rgba(255,240,200,.35)'); }
   const grid = []; for(let y=0;y<H;y++){ grid.push(new Array(W).fill(0)); }
   // --- shoulders + jersey
   const shTop = top + headH + 1;
+  if(L && L.coach) lookCoachTop(P, R, L, cx, shTop, W, H, c1, c2, skin, grid);
+  else {
   for(let y=shTop; y<H; y++){
     const t = (y-shTop);
     const half = Math.min(32, 16 + t*3.2);
@@ -15778,6 +15981,7 @@ function drawFace(ctx, seed, c1, c2, num){
   const ns = String(num).padStart(2,'0').slice(-2);
   if(num != null && num !== '') [ns[0], ns[1]].forEach((d,k) => { const g = FACE_FONT[d]; if(!g) return; const ox = cx - 7 + k*8, oy = shTop + 9;
     g.forEach((row,yy) => row.split('').forEach((b,xx) => { if(b==='1'){ R(ox+xx*2, oy+yy*2, 2, 2, c2); } })); });
+  }
   // --- neck
   const neckW = Math.round(headW*.6);
   for(let y = top+headH-6; y < shTop+5; y++){
@@ -15811,8 +16015,11 @@ function drawFace(ctx, seed, c1, c2, num){
     R(ex, eyeY, 3, 2, '#F2EEE8'); R(ex + (s<0?1:0), eyeY, 2, 2, '#3A2416'); P(ex + (s<0?1:0), eyeY, '#140C08');
     P(ex + (s<0?2:1), eyeY, 'rgba(255,255,255,.9)');
     R(ex-1, eyeY-1, 5, 1, skin[3]);                        // lid crease
-    R(ex-1, eyeY-3, 5, 1, shadeHex(hair,.9)); if(rnd()<.6) R(ex + (s<0?-1:1), eyeY-4, 3, 1, shadeHex(hair,.9)); // brow
-    if(eyeBlack) R(ex-1, eyeY+3, 5, 2, '#111');
+    const b2 = rnd()<.6, bc = shadeHex(gb ? '#8a8a8a' : hair,.9);
+    if(brow < 0){ R(ex-1, eyeY-3, 5, 1, bc); if(b2) R(ex + (s<0?-1:1), eyeY-4, 3, 1, bc); } // brow
+    else { if(brow === 0) R(ex, eyeY-3, 3, 1, bc); else R(ex-1, eyeY-3, 5, 1, bc); if(brow === 2) R(ex-1, eyeY-4, 5, 1, bc); }
+    if(eyeK === 'round') R(ex, eyeY-1, 3, 1, '#E9E3DA'); else if(eyeK === 'narrow') R(ex, eyeY, 3, 1, skin[2]); else if(eyeK === 'heavy') R(ex-1, eyeY, 5, 1, skin[3]);
+    if(eyeBlack) R(ex-1, eyeY+3, 5, 2, '#111'); else if(ebK === 'stickers') R(ex, eyeY+3, 3, 2, '#151515');
   });
   // nose
   for(let y=eyeY+1; y<eyeY+7; y++) P(cx+1, y, skin[2]);
@@ -15826,10 +16033,12 @@ function drawFace(ctx, seed, c1, c2, num){
   for(let i=0;i<4;i++) P(cx+eyeDX+2, eyeY+3+i, skin[2]);
   for(let x=cx-6; x<=cx+6; x++) P(x, top+headH, skin[3]);
   // facial hair
-  const fh = shadeHex(hair, 1.05);
+  const fh = gb ? '#A3A3A3' : shadeHex(hair, 1.05);
   if(beard==='stubble'){ for(let y=my-3; y<top+headH; y++) for(let x=cx-10; x<=cx+10; x++) if(grid[y] && grid[y][x]===3 && (x+y)%2===0 && Math.abs(x-cx)>2 || (y>my+1 && grid[y]&&grid[y][x]===3 && (x+y)%2===0)) P(x,y, 'rgba(20,12,8,.45)'); }
   if(beard==='goatee'){ R(cx-3, my+2, 7, 3, fh); R(cx-2, my-1, 5, 1, fh); }
   if(beard==='mustache'){ R(cx-3, my-1, 7, 1, fh); }
+  if(beard==='short'){ for(let y=my-2; y<=top+headH; y++) for(let x=cx-12; x<=cx+12; x++) if(grid[y] && grid[y][x]===3 && (y>my || Math.abs(x-cx)>8) && (x+y)%2===0) P(x,y, fh); }
+  if(beard==='chin'){ for(let y=eyeY+5; y<=top+headH+1; y++) for(let x=cx-14; x<=cx+14; x++) if(grid[y] && grid[y][x]===3 && (!grid[y+2] || grid[y+2][x]!==3 || !grid[y][x-2] || grid[y][x-2]!==3 || !grid[y][x+2] || grid[y][x+2]!==3)) P(x,y, fh); }
   if(beard==='beard'){ for(let y=my-4; y<=top+headH+1; y++) for(let x=cx-13; x<=cx+13; x++) if(grid[y] && grid[y][x]===3 && (y>my-1 || Math.abs(x-cx)>7)) P(x,y, (x+y)%3===0 ? shadeHex(fh,1.3) : fh); R(cx-Math.floor(mw/2), my, mw, 1, '#2A1A12'); }
   // --- hair
   const hl = shadeHex(hair, 1.9), hd = shadeHex(hair, .7);
@@ -15844,6 +16053,7 @@ function drawFace(ctx, seed, c1, c2, num){
   if(style==='braids'){ capTo(top+5,false); for(let x=cx-10;x<=cx+10;x+=4) for(let y=top-2;y<top+6;y++) P(x,y,hd); for(let x=cx-9;x<=cx+9;x+=4) for(let y=top-2;y<top+6;y+=2) P(x,y,hl); }
   if(style==='mohawk'){ capTo(top+3,true); for(let y=top-6;y<top+3;y++){ const half=y<top-3?2:3; for(let x=cx-half;x<=cx+half;x++) P(x,y,((x+y)%3===0)?hl:hair); } }
   if(style==='bald'){ R(cx-7, top+2, 4, 1, 'rgba(255,255,255,.45)'); R(cx-6, top+3, 2, 1, 'rgba(255,255,255,.3)'); }
+  if(L) lookHairExtra(P, R, L, style, {cx, top, headW, headH, hy, hair, hl, hd, skin, capTo, inHead, ri:(a,b)=>a+Math.floor(rnd()*(b-a+1)), eyeY, my, shTop, c1, c2, H});
   // --- outline pass for definition
   const out = [];
   for(let y=1;y<H-1;y++) for(let x=1;x<W-1;x++){ if(grid[y][x]) continue; if(grid[y][x-1]||grid[y][x+1]||grid[y-1][x]||grid[y+1][x]) out.push([x,y]); }
@@ -15852,12 +16062,13 @@ function drawFace(ctx, seed, c1, c2, num){
   for(let y=0;y<H;y++){ P(0,y,'rgba(0,0,0,.35)'); P(W-1,y,'rgba(0,0,0,.35)'); }
 }
 const FACE_CACHE = {};
-function faceURL(seed, c1, c2, num){
-  const key = seed+'|'+c1+'|'+c2+'|'+num;
+function faceURL(seed, c1, c2, num, L){
+  if(!L && typeof G !== 'undefined' && G && G.mode === 'player' && G.lookSet && G.look && G.lookSeed === seed) L = G.look;
+  const key = seed+'|'+c1+'|'+c2+'|'+num+(L ? '|'+JSON.stringify(L) : '');
   if(FACE_CACHE[key]) return FACE_CACHE[key];
   try{
     const cv = document.createElement('canvas'); cv.width = FACE_W; cv.height = FACE_H;
-    drawFace(cv.getContext('2d'), seed, c1, c2, num);
+    drawFace(cv.getContext('2d'), seed, c1, c2, num, L);
     return FACE_CACHE[key] = cv.toDataURL();
   }catch(e){ return ''; }
 }
@@ -18073,16 +18284,18 @@ function playerHandleTag(){
   const myP = mePlayer();
   const pending = pendingUFAs(me);
   const worthTagging = pending.filter(p => (!myP || p.id !== myP.id) && (isPremiumFA(p) || interestedTeams(p).length > 0)).sort((a,b)=>b.rating-a.rating);
+  // the team saves room for your new deal before it spends on anyone else
+  const reserve = (myP && myP.years <= 0 && !myP.tagged) ? Math.max(0, userPrice(myP, 1) * 1.1 - myP.salary) : 0;
   if(!G.tagUsed && worthTagging.length){
     const target = worthTagging[0];
     const sal = tagSalaryFor(target);
-    if(sal <= capRoom(me) + target.salary) tagPlayer(target.id);
+    if(sal <= capRoom(me) + target.salary - reserve) tagPlayer(target.id);
   }
   pending.forEach(p => {
     if(myP && p.id === myP.id) return;
     if(p.tagged || p.years > 0 || p.rating < 60) return;
     const cost = userPrice(p, 1);
-    if(cost <= capRoom(me) + p.salary) resignPlayer(p.id);
+    if(cost <= capRoom(me) + p.salary - reserve) resignPlayer(p.id);
   });
   if(myP && myP.years <= 0 && !myP.tagged){
     G.playerPendingContract = pmStruct({ offer: Math.round(userPrice(myP, 1) * (1 + ((G.pmLev||0) + (G.pd && G.pd.agent === 'shark' ? 8 : 0))/100) * 10)/10, years: RI(2,3) }, meT(), myP);
@@ -18324,13 +18537,23 @@ function playContinue(){
   advanceToTag();
   save(); render();
 }
+/* auto cap deadline for teams you don't run (player and owner mode). Never stalls:
+   restructure, then the cap-deadline cuts, refill to a legal roster, carry the rest. */
+function capCutdownAuto(){
+  const me = meT();
+  if(capRoom(me) < 0) enforceCapCompliance(me, {noCut:true});
+  if(G.playerRestructureOffer) return false;
+  if(capRoom(me) < 0) capAiDeadline(me);
+  if(!meetsMinimums(me) || me.roster.length < LIMIT_REG) fillMinimums();
+  if(me.roster.length > LIMIT_REG) doAutoCut();
+  if(capRoom(me) < 0){ const carry = Math.round((-capRoom(me) + .05)*10)/10;
+    G.capRoll = G.capRoll || {}; G.capRoll[me.idx] = Math.round(((G.capRoll[me.idx]||0) + carry)*10)/10;
+    G.deadCapNext = G.deadCapNext || {}; G.deadCapNext[me.idx] = Math.round(((G.deadCapNext[me.idx]||0) + carry)*10)/10;
+    logOwnerMove(money(carry)+' still over after the roster refill. Pushed onto next year\'s cap.'); }
+  return true;
+}
 function retryCutdown(){
-  enforceCapCompliance(meT());
-  if(capRoom(meT()) < 0){
-    logOwnerMove('Still over the cap by '+money(-capRoom(meT()))+' — keep restructuring or releasing players from Front Office.');
-    save(); render();
-    return;
-  }
+  if(!capCutdownAuto()){ save(); render(); return; }
   confirmCutdown(true);
   logOwnerMove('Roster set for Week 1.');
 }
@@ -18969,14 +19192,7 @@ function ownerHandlePreseason(){
   if(G.playerRestructureOffer){ save(); render(); return; }
   if(!meetsMinimums(meT()) || meT().roster.length < LIMIT_REG) fillMinimums(); // then guarantee a legal roster size
   if(meT().roster.length > LIMIT_REG) doAutoCut();
-  enforceCapCompliance(meT()); // re-check — filling minimums can add payroll back
-  if(G.playerRestructureOffer){ save(); render(); return; }
-  if(capRoom(meT()) < 0){
-    G.gmConfidence = 5;
-    logOwnerMove('Still over the salary cap by '+money(-capRoom(meT()))+' — restructure or release players from Front Office before the season can open.');
-    save(); render();
-    return;
-  }
+  if(!capCutdownAuto()){ save(); render(); return; }
   confirmCutdown(true);
   logOwnerMove('Roster set for Week 1.');
 }
@@ -24106,25 +24322,155 @@ const L2W=(x,y)=>[((x-105)/8.5+10)-60, (y-250)/8.63];
 function lin(c){ return new THREE.Color(c).convertSRGBToLinear(); }
 function numCanvas(){ const c=document.createElement('canvas'); c.width=64; c.height=64; return c; }
 function paintNum(c,n,fg,bg){ const g=c.getContext('2d'); g.fillStyle=bg; g.fillRect(0,0,64,64); g.fillStyle=fg; g.font='900 42px "Arial Black",Arial'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(String(n),32,35); }
+/* ---------- detailed player figure (built in figure space: front +z, then turned to face +x) ---------- */
+const FIG_VIS={clear:['#d6ecf7',.32,.2],smoke:['#2a2f38',.78,.9],gold:['#c9a227',.82,1],irid:['#6a4fd8',.8,1]};
+function figTex(w,h,f){ const c=document.createElement('canvas'); c.width=w; c.height=h; f(c.getContext('2d'),w,h); const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.anisotropy=4; return t; }
+function figNumDraw(x,num,cx,cy,sz,fg,ol){ x.font='900 '+sz+'px "Arial Black",Arial'; x.textAlign='center'; x.textBaseline='alphabetic'; x.lineJoin='round'; x.lineWidth=Math.max(4,sz*.07); x.strokeStyle=ol; x.strokeText(num,cx,cy); x.fillStyle=fg; x.fillText(num,cx,cy); }
+function figBake(holder, skip){
+  holder.updateMatrixWorld(true);
+  const inv=new THREE.Matrix4().copy(holder.matrixWorld).invert(), B=new Map();
+  holder.traverse(o=>{ if(!o.isMesh) return; let q=o.parent; while(q&&q!==holder){ if(skip&&skip.indexOf(q)>=0) return; q=q.parent; }
+    const gm=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone(); gm.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));
+    if(!gm.attributes.uv) gm.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(gm.attributes.position.count*2),2));
+    if(!B.has(o.material)) B.set(o.material,[]); B.get(o.material).push(gm); o.geometry.dispose(); });
+  const out=[];
+  B.forEach((gs,mat)=>{ let n=0; gs.forEach(g=>n+=g.attributes.position.count);
+    const P=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(n*2); let k=0;
+    gs.forEach(g=>{ P.set(g.attributes.position.array,k*3); N.set(g.attributes.normal.array,k*3); U.set(g.attributes.uv.array,k*2); k+=g.attributes.position.count; g.dispose(); });
+    const bg=new THREE.BufferGeometry(); bg.setAttribute('position',new THREE.BufferAttribute(P,3)); bg.setAttribute('normal',new THREE.BufferAttribute(N,3)); bg.setAttribute('uv',new THREE.BufferAttribute(U,2));
+    const me=new THREE.Mesh(bg,mat); me.castShadow=true; me.receiveShadow=true; out.push(me); });
+  return out;
+}
+function figBuild(A){
+  const T=THREE, hi=!!A.me, sg=hi?1:.6, bz=A.big||1, th=bz>1.1?1.16:bz>1.02?1.07:1;
+  const C1=A.c1||'#555555', C2=A.c2||'#ffffff', mats=[], texs=[];
+  const M=(c,o)=>{ const m=new T.MeshStandardMaterial(Object.assign({color:lin(c),roughness:.55,metalness:.03},o||{})); mats.push(m); return m; };
+  const TX=t=>{ texs.push(t); return t; };
+  const num=A.num!=null?String(A.num):'', nm=(A.name||'').toUpperCase();
+  const torsoT=TX(figTex(512,256,(x,w,h)=>{ x.fillStyle=C1; x.fillRect(0,0,w,h);
+    if(hi) for(let i=0;i<70;i++){ x.fillStyle='rgba(70,100,45,'+(Math.random()*.2)+')'; x.beginPath(); x.arc(Math.random()*w, h*.6+Math.random()*h*.4, Math.random()*5, 0, 7); x.fill(); }
+    if(num){ figNumDraw(x,num,0,212,96,'#ffffff',C2); figNumDraw(x,num,w,212,96,'#ffffff',C2); figNumDraw(x,num,w/2,214,96,'#ffffff',C2); }
+    if(nm){ x.fillStyle='#ffffff'; x.font='800 17px Arial'; x.textAlign='center'; x.fillText(nm.slice(0,12),w/2,126); }
+    x.fillStyle=C2; x.fillRect(0,h-7,w,4); }));
+  const sleeveT=TX(figTex(128,64,(x,w,h)=>{ x.fillStyle=C1; x.fillRect(0,0,w,h); x.fillStyle=C2; x.fillRect(0,h-18,w,6); x.fillStyle='#fff'; x.fillRect(0,h-12,w,3); if(num) figNumDraw(x,num,w/2,36,30,'#ffffff',C2); }));
+  const logoT=TX(figTex(128,128,(x,w,h)=>{ x.clearRect(0,0,w,h); x.font='900 46px "Arial Black",Arial'; x.textAlign='center'; x.textBaseline='middle'; x.lineWidth=8; x.strokeStyle='#ffffff'; const ab=(A.abbr||'').slice(0,3); x.strokeText(ab,w/2,h/2+2); x.fillStyle=C2; x.fillText(ab,w/2,h/2+2); }));
+  const skinC=LOOK_SKIN[A.skin]!=null?LOOK_SKIN[A.skin]:(A.skinHex||'#B9825A'), hairC=LOOK_HAIR[A.hc]||'#17110D';
+  const team=c=>c==='team'?C2:c==='black'?'#151515':c==='white'?'#f2f2f2':c==='gold'?'#D8B04A':c;
+  const jer=M(C1,{roughness:.7}), torsoM=M('#ffffff',{map:torsoT,roughness:.7}), sleeveM=M('#ffffff',{map:sleeveT,roughness:.7});
+  const skin=M(skinC,{roughness:.6}), pants=M('#ece9e1',{roughness:.65}), stripe=M(C2), white=M('#f4f4f4'), dark=M('#141414',{roughness:.5});
+  const sockM=M(A.sock==='sleeves'?'#151515':'#ffffff'), cleat=M(team(A.cleat||'black'),{roughness:.4}), glove=A.glove==='none'?skin:M(team(A.glove||'team'),{roughness:.5});
+  const helm=M(C1,{metalness:.45,roughness:.18}), helmIn=M(C1,{metalness:.45,roughness:.18,side:T.DoubleSide});
+  const mcol=A.mcol==='black'?'#161616':A.mcol==='white'?'#f2f2f2':A.mcol==='team'?C2:'#c9ccd1', cage=M(mcol,{metalness:A.mcol==='chrome'||!A.mcol?.6:.2,roughness:.3});
+  const slC=team(A.sleeveC||'black'), slM=M(slC,{roughness:.6});
+  const R=new T.Group(), legs=[], arms=[];
+  const add=(geo,m,x,y,z,p)=>{ const o=new T.Mesh(geo,m); o.position.set(x,y,z); (p||R).add(o); return o; };
+  const sph=(r,a,b)=>new T.SphereGeometry(r,Math.max(6,Math.round(a*sg)),Math.max(4,Math.round(b*sg)));
+  const cyl=(a,b,h,n)=>new T.CylinderGeometry(a,b,h,Math.max(6,Math.round(n*sg)));
+  // legs
+  [-1,1].forEach(sd=>{ const L=new T.Group(); L.position.set(sd*.16*bz,.98,0); R.add(L); legs.push(L);
+    add(sph(1,18,12),cleat,0,-.905,.07,L).scale.set(.085*th,.07,.19); add(sph(1,14,10),cleat,0,-.88,-.03,L).scale.set(.08*th,.075,.1);
+    add(sph(1,18,8),dark,0,-.955,.06,L).scale.set(.092*th,.025,.205);
+    add(cyl(.075*th,.065*th,.36,12),sockM,0,-.7,0,L);
+    add(cyl(.1*th,.075*th,.24,14),A.sock==='low'?skin:sockM,0,-.43,0,L);
+    add(cyl(.15*th,.115*th,.5,16),pants,0,-.08,0,L);
+    add(new T.BoxGeometry(.03,.48,.05),stripe,sd*.145*th,-.08,0,L);
+    add(sph(.1*th,12,10),pants,0,-.32,.03,L).scale.set(1,.8,1); });
+  add(cyl(.33*bz,.3*bz,.22,20),pants,0,1.16,0);
+  add(new T.TorusGeometry(.31*bz,.025,6,Math.round(24*sg)),dark,0,1.24,0).rotation.x=Math.PI/2;
+  const prof=[[.29,0],[.3,.1],[.32,.2],[.35,.3],[.38,.4],[.41,.5],[.42,.58],[.36,.65],[0,.68]].map(p=>new T.Vector2(p[0]*bz,p[1]));
+  add(new T.LatheGeometry(prof,Math.round(36*sg)),torsoM,0,1.24,0);
+  const pad=add(new T.SphereGeometry(.5*bz,Math.round(24*sg),Math.round(12*sg),0,Math.PI*2,0,Math.PI/2),jer,0,1.78,0); pad.scale.set(1.18,.42,.82);
+  [-1,1].forEach(sd=>{ add(sph(.17*bz,14,10),jer,sd*.5*bz,1.8,0).scale.set(1,.75,1.05); });
+  if(A.wrist==='towel') add(new T.BoxGeometry(.16,.34,.01),white,.14,1.0,.31);
+  // arms
+  [-1,1].forEach(sd=>{ const a=new T.Group(); a.position.set(sd*.56*bz,1.78,0); R.add(a); arms.push(a); const s=new T.Group(); s.rotation.z=sd*.16; a.add(s);
+    const sl=A.sleeve==='both'||(A.sleeve==='left'&&sd<0)||(A.sleeve==='right'&&sd>0);
+    add(cyl(.13*bz,.12*bz,.26,14),sleeveM,0,-.13,0,s);
+    add(cyl(.1*bz,.085*bz,.3,12),sl?slM:skin,0,-.38,0,s);
+    add(cyl(.085*bz,.07*bz,.32,12),sl?slM:skin,0,-.68,.04,s);
+    if(A.wrist!=='none') add(cyl(.078*bz,.078*bz,.07,12),white,0,-.8,.05,s);
+    add(sph(1,12,10),glove,0,-.92,.06,s).scale.set(.075,.095,.06); });
+  // neck + helmet
+  add(cyl(.11,.13,.18,12),skin,0,1.98,0);
+  add(new T.TorusGeometry(.14,.04,6,Math.round(18*sg)),jer,0,1.92,0).rotation.x=Math.PI/2;
+  const hg=new T.Group(); hg.position.set(0,2.18,0); R.add(hg);
+  const SC=[.95,1.03,1.12], TOPT=Math.PI*.44, GAP=1.35;
+  add(new T.SphereGeometry(.25,Math.round(36*sg),Math.round(14*sg),0,Math.PI*2,0,TOPT),helm,0,0,-.02,hg).scale.set(...SC);
+  add(new T.SphereGeometry(.25,Math.round(36*sg),Math.round(18*sg),Math.PI/2+GAP/2,Math.PI*2-GAP,TOPT,Math.PI*.86-TOPT),helmIn,0,0,-.02,hg).scale.set(...SC);
+  const sgeo=new T.TorusGeometry(.249,.013,5,Math.round(36*sg),Math.PI*.74); sgeo.rotateZ(-Math.PI*.14); sgeo.rotateY(Math.PI/2); add(sgeo,stripe,0,0,-.02,hg).scale.set(...SC);
+  const lgM=new T.MeshStandardMaterial({map:logoT,transparent:true,roughness:.3,alphaTest:.1}); mats.push(lgM);
+  [-1,1].forEach(sd=>{ const lg=add(new T.CircleGeometry(.11,16),lgM,sd*.24,.02,-.03,hg); lg.rotation.y=sd*Math.PI/2; add(cyl(.035,.035,.02,10),dark,sd*.235,-.06,.02,hg).rotation.z=Math.PI/2; });
+  // face
+  const fc=new T.Group(); fc.position.set(0,-.08,.07); hg.add(fc);
+  add(sph(1,18,14),skin,0,0,0,fc).scale.set(.135,.17,.15);
+  [-1,1].forEach(sd=>{ if(A.eb==='stripe'||A.eb==='stickers') add(new T.BoxGeometry(.038,.014,.004),dark,sd*.05,.015,.138,fc);
+    if(hi){ add(sph(1,10,8),white,sd*.048,.04,.125,fc).scale.set(.022,.012,.012); add(sph(1,8,6),dark,sd*.048,.04,.135,fc).scale.set(.009,.009,.006); add(new T.BoxGeometry(.05,.01,.01),M(hairC),sd*.05,.065,.128,fc).rotation.z=-sd*.12; } });
+  if(hi){ add(sph(1,10,8),skin,0,-.02,.145,fc).scale.set(.022,.03,.022); add(new T.BoxGeometry(.045,.008,.006),M(shadeHex(skinC,.55)),0,-.075,.14,fc); }
+  // visor
+  if(A.visor&&A.visor!=='none'&&FIG_VIS[A.visor]){ const v=FIG_VIS[A.visor]; const vm=M(v[0],{metalness:v[2],roughness:.05,transparent:true,opacity:v[1],side:T.DoubleSide}); add(new T.CylinderGeometry(.25,.25,.085,Math.round(20*sg),1,true,-GAP/2,GAP),vm,0,-.04,-.02,hg).scale.set(SC[0],1,SC[2]*1.01); }
+  // face mask
+  const mg=new T.Group(); mg.scale.z=.9; hg.add(mg);
+  const tube=(pts,r)=>add(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(p[0],p[1],p[2]))),Math.round(20*sg),r||.012,5,false),cage,0,0,0,mg);
+  const arc=(y,zf,wx,zs,dip)=>[[-wx,y,zs],[-wx*.8,y-.005,zf*.7],[0,y-(dip==null?.01:dip),zf],[wx*.8,y-.005,zf*.7],[wx,y,zs]];
+  const sides=()=>[-1,1].forEach(sd=>tube([[sd*.24,-.07,.06],[sd*.235,-.14,.08],[sd*.21,-.19,.09],[sd*.15,-.25,.09]]));
+  const center=()=>tube([[0,-.09,.33],[0,-.17,.32],[0,-.25,.26]]);
+  const ms=A.mask||'open';
+  if(ms==='kick'){ tube(arc(-.12,.32,.23,.06)); [-1,1].forEach(sd=>tube([[sd*.23,-.11,.06],[sd*.2,-.19,.09],[sd*.14,-.24,.09]])); tube(arc(-.24,.24,.14,.09),.011); }
+  if(ms==='open'||ms==='eg'||ms==='jag'){ tube(arc(-.08,.33,.24,.06)); tube(arc(-.17,.32,.21,.07)); tube(arc(-.25,.26,.15,.08),.011); sides(); center(); }
+  if(ms==='eg') [-1,1].forEach(sd=>tube([[sd*.13,-.085,.305],[sd*.133,-.03,.3],[sd*.135,.035,.26]]));
+  if(ms==='jag') [-1,1].forEach(sd=>tube([[sd*.1,-.085,.32],[sd*.125,-.055,.315],[sd*.105,-.02,.305],[sd*.13,.035,.26]],.01));
+  if(ms==='v'){ tube(arc(-.07,.34,.24,.06,0)); [-1,1].forEach(sd=>{ tube([[sd*.24,-.09,.07],[sd*.17,-.14,.25],[sd*.07,-.2,.31],[0,-.235,.3]]); tube([[sd*.13,-.075,.31],[sd*.133,-.02,.3],[sd*.135,.035,.26]]); }); tube(arc(-.25,.26,.15,.08),.011); sides(); tube([[0,-.075,.34],[0,-.23,.3]],.011); }
+  if(ms==='cage'){ tube(arc(-.01,.31,.24,.05)); tube(arc(-.08,.33,.24,.06)); tube(arc(-.17,.32,.21,.07)); tube(arc(-.25,.26,.15,.08),.011); sides(); center();
+    [-1,1].forEach(sd=>{ tube([[sd*.06,-.01,.305],[sd*.065,-.08,.325],[sd*.065,-.17,.315],[sd*.05,-.25,.255]]); tube([[sd*.24,0,.05],[sd*.24,-.07,.06]]); }); }
+  if(ms==='robot'){ [.02,-.05,-.12,-.18].forEach((y,k)=>tube(arc(y,.33-k*.005,.24-k*.01,.05))); tube(arc(-.25,.26,.15,.08),.012); sides();
+    [-1,1].forEach(sd=>{ tube([[sd*.24,.01,.05],[sd*.24,-.07,.06]]); tube([[sd*.14,0,.29],[sd*.15,-.09,.305],[sd*.14,-.18,.3],[sd*.1,-.25,.25]]); tube([[sd*.06,0,.32],[sd*.065,-.09,.33],[sd*.065,-.18,.32],[sd*.05,-.25,.26]]); }); tube([[0,0,.33],[0,-.12,.335],[0,-.25,.26]]); }
+  if(ms==='retro'){ tube(arc(-.15,.31,.22,.07),.016); [-1,1].forEach(sd=>tube([[sd*.22,-.15,.07],[sd*.23,-.09,.06]],.016)); }
+  add(new T.SphereGeometry(1,Math.round(14*sg),8,0,Math.PI*2,Math.PI*.5,Math.PI*.5),white,0,-.24,.13,hg).scale.set(.06,.04,.05);
+  // hair out the back of the helmet
+  const hm=M(hairC,{roughness:.9}), hs=A.hair;
+  if(hs==='dreads'||hs==='braids'||hs==='twists'||hs==='longflow'){ const n=hs==='longflow'?9:hs==='twists'?12:14, len=hs==='twists'?.16:hs==='braids'?.36:.4, rr=hs==='braids'?.016:hs==='longflow'?.04:.024;
+    for(let i=0;i<n;i++){ const a=-Math.PI*.55+i*(Math.PI*1.1/(n-1)), r=.2; const d=add(new T.CylinderGeometry(rr,rr*.75,len+((i*37)%10)/100,5),hm,Math.sin(a)*r,-.2-len/2,-Math.cos(a)*r-.08,hg); d.rotation.x=-.35; d.rotation.z=Math.sin(a)*.2; } }
+  if(hs==='manbun'||hs==='afro'||hs==='curls') add(sph(hs==='manbun'?.06:.09,10,8),hm,0,-.2,-.25,hg);
+  if(A.band&&A.band!=='none'&&hi){ /* headband sits under the helmet: not visible */ }
+  // bake: static body + each limb, then turn the whole figure to face +x
+  const out=new T.Group(), inner=new T.Group(); inner.rotation.y=Math.PI/2; out.add(inner);
+  figBake(R,legs.concat(arms)).forEach(m=>inner.add(m));
+  const piv=g=>{ const p=new T.Group(); p.position.set(g.position.z,g.position.y,-g.position.x); const li=new T.Group(); li.rotation.y=Math.PI/2; p.add(li); g.position.set(0,0,0); figBake(g).forEach(m=>li.add(m)); out.add(p); return p; };
+  const L2=legs.map(piv), A2=arms.map(piv);
+  out.scale.setScalar(.93);
+  return {g:out, legs:L2, arms:A2, mats, texs};
+}
+function figDispose(f){ if(!f||!f.body) return; f.g.remove(f.body); f.body.traverse(o=>{ if(o.geometry) o.geometry.dispose(); }); (f.bmats||[]).forEach(m=>m.dispose()); (f.btex||[]).forEach(t=>t.dispose()); f.body=null; }
+function figApply(f, A){
+  const key=JSON.stringify(A); if(f.akey===key) return; f.akey=key;
+  figDispose(f); const B=figBuild(A); f.body=B.g; f.bmats=B.mats; f.btex=B.texs; f.legs=B.legs; f.arms=B.arms;
+  f.body.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); f.g.add(f.body);
+}
+function figAppFor(t, num, i){
+  const p=t&&t.roster?t.roster.find(q=>typeof jerseyOf==='function'&&jerseyOf(q)===num):null;
+  const base=p&&typeof lookFor3D==='function'?lookFor3D(p):{skin:[1,3,5,6,7,8][i%6],mask:(i<5||(i>=11&&i<15))?'cage':'open'};
+  const pos=p?p.pos:null, big=pos?(pos==='OL'||pos==='DL'?1.2:pos==='TE'||pos==='LB'?1.08:1):((i<5||(i>=11&&i<15))?1.18:1);
+  const me=!!(p&&typeof G!=='undefined'&&G&&G.mode==='player'&&p.id===G.playerId);
+  return Object.assign({}, base, {c1:t.c1, c2:t.c2||'#ffffff', abbr:t.abbr, num, name:me&&p?(p.name||'').split(' ').slice(-1)[0]:'', big, me});
+}
 function makeFigure(scene, i){
-  const mk=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:lin(c),roughness:.45,metalness:.05},o||{}));
-  const mats={ jersey:mk('#888'), pants:mk('#eeeeee'), helm:mk('#888',{metalness:.35,roughness:.25}), stripe:mk('#fff'), skin:mk(['#d9a066','#a86b3c','#6b3f22','#f1c7a1','#e0b48a'][i%5]), shoe:mk('#111'), mask:mk('#dddddd',{metalness:.6}) };
-  const big=(i<5||(i>=11&&i<15))?1.18:1, g=new THREE.Group();
-  const add=(geo,m,x,y,z)=>{ const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); o.castShadow=true; g.add(o); return o; };
-  add(new THREE.CylinderGeometry(.34*big,.3*big,.75,12),mats.jersey,0,1.32,0);
-  add(new THREE.BoxGeometry(.95*big,.22,.48),mats.jersey,0,1.62,0).scale.set(1,1,1);
-  const head=add(new THREE.SphereGeometry(.27,16,12),mats.helm,0,1.98,0); head.scale.set(1,1.05,1.1);
-  add(new THREE.BoxGeometry(.06,.05,.56),mats.stripe,0,2.24,0);
-  const mask=add(new THREE.TorusGeometry(.17,.025,6,12,Math.PI),mats.mask,.24,1.9,0); mask.rotation.set(0,Math.PI/2,Math.PI);
-  const legs=[],arms=[];
-  [-1,1].forEach(sd=>{ const l=new THREE.Group(); l.position.set(0,.98,sd*.15); const th=new THREE.Mesh(new THREE.CylinderGeometry(.13*big,.11,.92,8),mats.pants); th.position.y=-.46; th.castShadow=true; l.add(th); const sk=new THREE.Mesh(new THREE.BoxGeometry(.28,.12,.16),mats.shoe); sk.position.set(.06,-.92,0); l.add(sk); g.add(l); legs.push(l);
-    const a=new THREE.Group(); a.position.set(0,1.55,sd*.42*big); const ar=new THREE.Mesh(new THREE.CylinderGeometry(.09,.08,.62,8),mats.jersey); ar.position.y=-.3; ar.castShadow=true; a.add(ar); const hd=new THREE.Mesh(new THREE.SphereGeometry(.08,8,6),mats.skin); hd.position.y=-.64; a.add(hd); g.add(a); arms.push(a); });
-  const nc=numCanvas(), nt=new THREE.CanvasTexture(nc); nt.encoding=THREE.sRGBEncoding;
-  const nm=new THREE.MeshBasicMaterial({map:nt});
-  const back=new THREE.Mesh(new THREE.PlaneGeometry(.42,.42),nm); back.position.set(-.34*big,1.36,0); back.rotation.y=-Math.PI/2; g.add(back);
-  const front=new THREE.Mesh(new THREE.PlaneGeometry(.42,.42),nm); front.position.set(.34*big,1.36,0); front.rotation.y=Math.PI/2; g.add(front);
-  scene.add(g);
-  return { g, mats, legs, arms, nc, nt, ph:Math.random()*6, x:0, z:0, hd:i<11?0:Math.PI, num:null };
+  const g=new THREE.Group(); scene.add(g);
+  const f={ g, legs:[], arms:[], ph:Math.random()*6, x:0, z:0, hd:i<11?0:Math.PI, num:null };
+  figApply(f, {c1:'#777777', c2:'#ffffff', abbr:'', num:'', skin:[1,3,5,6,7,8][i%6], mask:(i<5||(i>=11&&i<15))?'cage':'open', big:(i<5||(i>=11&&i<15))?1.18:1});
+  return f;
+}
+let lkR=null;
+function lookShot(A){
+  if(!lkR){ const c=document.createElement('canvas'); c.width=340; c.height=460; lkR=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true,preserveDrawingBuffer:true}); lkR.outputEncoding=THREE.sRGBEncoding; lkR.shadowMap.enabled=true; lkR.setSize(340,460,false); }
+  const s=new THREE.Scene();
+  s.add(new THREE.HemisphereLight(lin('#e6f1ff'),lin('#3d5a2c'),.8)); const d=new THREE.DirectionalLight(lin('#fff3e0'),1.5); d.position.set(5,8,4); d.castShadow=true; d.shadow.mapSize.set(1024,1024); s.add(d);
+  const fl=new THREE.DirectionalLight(lin('#9fc4ff'),.45); fl.position.set(-4,3,-5); s.add(fl);
+  const gr=new THREE.Mesh(new THREE.CircleGeometry(1.1,40),new THREE.MeshStandardMaterial({color:lin('#2f6a2c'),roughness:1})); gr.rotation.x=-Math.PI/2; gr.receiveShadow=true; s.add(gr);
+  const B=figBuild(Object.assign({},A,{me:1})); B.g.rotation.y=-Math.PI/2+.5; s.add(B.g);
+  const cam=new THREE.PerspectiveCamera(30,340/460,.1,50); cam.position.set(1.7,1.55,4.2); cam.lookAt(0,1.12,0);
+  lkR.render(s,cam); const url=lkR.domElement.toDataURL('image/png');
+  B.g.traverse(o=>{ if(o.geometry) o.geometry.dispose(); }); B.mats.forEach(m=>m.dispose()); B.texs.forEach(t=>t.dispose()); gr.geometry.dispose(); gr.material.dispose();
+  return url;
 }
 function qbEnsure(cfg){
   ensureRenderer();
@@ -24144,10 +24490,7 @@ function qbEnsure(cfg){
 function qbTeams(off,def,nums){
   const k=off.abbr+'|'+def.abbr+'|'+nums.join(',');
   if(k===qTeamKey) return; qTeamKey=k;
-  qFig.forEach((f,i)=>{ const t=i<11?off:def, home=i<11;
-    f.mats.jersey.color.copy(lin(t.c1)); f.mats.helm.color.copy(lin(t.c1)); f.mats.stripe.color.copy(lin(t.c2||'#ffffff'));
-    f.mats.pants.color.copy(lin(home?'#f2efe7':'#e4e4e4'));
-    paintNum(f.nc, nums[i]!=null?nums[i]:'', '#ffffff', t.c1); f.nt.needsUpdate=true; f.num=nums[i]; });
+  qFig.forEach((f,i)=>{ const t=i<11?off:def; try{ figApply(f, figAppFor(t, nums[i], i)); }catch(e){ console.error('fig',e); } f.num=nums[i]; });
 }
 function qbSize(wrap){
   const w=wrap.clientWidth, h=wrap.clientHeight; if(!w||!h) return false;
@@ -25149,7 +25492,7 @@ function qbAssignShow(sp, fadeAfter){
   if(fadeAfter){ const t0=performance.now()+fadeAfter*1000, me=g; const tick=()=>{ if(qAsg!==me) return; const u=(performance.now()-t0)/600; if(u>=1){ qbAssignClear(); return; } if(u>0) me.traverse(m=>{ if(m.material) m.material.opacity=Math.max(0,(m.material.userData.op0||(m.material.userData.op0=m.material.opacity))*(1-u)); }); requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
 }
 function qbDefInfo(los){ if(!qFig) return []; return qFig.slice(11).map((f,k)=>({i:11+k, dx:f.x-los, z:f.z, qz:qFig[5].z, num:f.num})); }
-return { qbAssignShow, qbAssignClear, teamPlan, liveTeamStart, qbDefInfo, liveQBStart, liveRouteStart, liveRunStart, liveRunInput, liveRunStop, liveRunState, camGesture, qbFormation, qbFrame, qbLiveStart, qbLiveStop, qbHide, buildScene, ok, gameMount, gameDetach, previewMount, goCam, orb, invalidateGame, get canvas(){return canvas;}, layout };
+return { lookShot, qbAssignShow, qbAssignClear, teamPlan, liveTeamStart, qbDefInfo, liveQBStart, liveRouteStart, liveRunStart, liveRunInput, liveRunStop, liveRunState, camGesture, qbFormation, qbFrame, qbLiveStart, qbLiveStop, qbHide, buildScene, ok, gameMount, gameDetach, previewMount, goCam, orb, invalidateGame, get canvas(){return canvas;}, layout };
 })();
 }catch(e){ console.error('S3D module failed',e); window.S3D={ok:()=>false}; }
 /* ===== Stadium parts (owner builds) + 3D hookup ===== */
