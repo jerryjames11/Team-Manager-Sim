@@ -1074,6 +1074,27 @@ table.tbl.lt-tbl td,table.tbl.lt-tbl th{padding:3px 4px}
 .cs-meter{display:flex;gap:4px;margin:8px 0}.cs-seg{flex:1;height:10px;border-radius:4px;background:rgba(0,0,0,.3)}.cs-seg.sweet{outline:1px solid var(--gold)}.cs-seg.on{background:var(--green)}
 .cs-addrow{padding:8px 0;border-top:1px solid var(--line)}.cs-addrow>div{margin-top:5px;display:flex;flex-wrap:wrap;gap:4px}.cs-dec{padding:8px 0;border-top:1px solid var(--line)}.cs-dec>div{margin-top:5px}
 .half-talk{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px;border:1px solid var(--gold);border-radius:8px;margin-bottom:6px}
+.of-ov2{position:absolute;z-index:2;pointer-events:none}
+.of-mon2{width:100%;height:100%;background:#0b1830;color:#cfe0ff;font-family:ui-monospace,Menlo,'Courier New',monospace;padding:1.4em 1.8em;box-sizing:border-box;overflow:hidden;position:relative}
+.of-mon2 b{display:block;font-size:2.5em;color:#8fb3ff;letter-spacing:.06em;margin-bottom:.35em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.of-mon2 div{display:flex;justify-content:space-between;gap:1em;font-size:2.25em;line-height:1.45;white-space:nowrap}.of-mon2 div span:first-child{overflow:hidden;text-overflow:ellipsis}
+.of-mon2 i{position:absolute;right:1.5em;bottom:.8em;font-size:1.9em;color:#ffd447;font-style:normal}
+.of-pad2{width:100%;height:100%;padding:.6em 1.2em;box-sizing:border-box;color:#222;font-family:Georgia,serif;overflow:hidden}
+.of-pad2 h5{margin:0 0 .4em;font-size:2.4em;letter-spacing:.03em;white-space:nowrap}.of-pad2 h5 span{font-family:Inter,sans-serif;font-size:.62em;color:#555;font-weight:600}
+.of-pdays{display:flex;gap:.6em}.of-pdays>div{flex:1;min-width:0;font-family:Inter,sans-serif;font-size:1.6em;line-height:1.22;border:.08em solid #c9c2ad;border-radius:.3em;padding:.15em .3em;height:6.6em;overflow:hidden;color:#333}
+.of-pdays b{display:block;font-size:1.05em}.of-pdays .t{border-color:#d4a017;background:#fff6d6}.of-pdays .g{background:#1b3a1b;color:#ffd447;border-color:#1b3a1b}.of-pdays .p{opacity:.45}.of-pdays .wide{flex:1;height:auto}
+.of-field{position:absolute;left:24em;top:24em;z-index:6;width:46em;background:rgba(8,20,12,.96);border:.3em solid var(--of-accent,#ffd447);border-radius:1.6em;padding:1.8em;color:#eee}
+.of-field b{color:var(--of-accent,#ffd447);font-size:2.6em;letter-spacing:.06em}.of-field button{display:block;width:100%;margin-top:.5em;text-align:left;padding:.55em .9em;border-radius:.5em;border:.08em solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#eee;font-weight:800;font-size:2.5em;cursor:pointer}
+.of-field button.p{background:var(--of-accent,#ffd447);color:#14100A;border-color:var(--of-accent,#ffd447)}.of-fx{cursor:pointer;font-size:3em;color:#aaa}
+.of-pan-wrap{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:2vh 2vw}
+.of-pan{width:min(96vw,1500px);height:94vh;background:#1c1f24;border-radius:18px;padding:12px 12px 26px;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.6);display:flex}
+.of-pan-scr{flex:1;min-width:0;background:var(--bg,#0b1830);border:2px solid #2d4d8a;border-radius:6px;padding:10px 14px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.of-pan-top{display:flex;align-items:center;gap:10px}.of-pan-top>b{font-size:18px;color:#8fb3ff;letter-spacing:.06em}.of-pan-body{flex:1;min-height:0;overflow:auto}
+.of-pan-stand{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);width:60px;height:6px;border-radius:3px;background:#333}
+.of-pan.zoom-mon{animation:ofZoom .34s cubic-bezier(.2,.8,.2,1)}@keyframes ofZoom{from{transform:translate(9%,14%) scale(.17);opacity:.3}to{transform:none;opacity:1}}
+.of-tabs{display:flex;gap:6px}.of-tabs button{padding:5px 12px;border-radius:7px;border:1px solid #2d4d8a;background:transparent;color:#dbe7ff;font-weight:800;font-size:12px;cursor:pointer}.of-tabs button.on{background:var(--gold);color:#14100A;border-color:var(--gold)}
+.of-scout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.of-scout .lt-card{font-size:13px;line-height:1.9}.of-h{font-size:12px;color:#8fb3ff;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.of-says{margin-top:10px;padding:8px 10px;border-radius:8px;background:rgba(255,212,71,.08);border:1px solid rgba(255,212,71,.35);font-size:13px}.of-says b{color:var(--gold);margin-right:6px}
+.of-rtbl{overflow:auto}
 .cap-ban{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:60;background:#3a1212;border:1px solid var(--red);color:#ffb3b3;padding:4px 10px;border-radius:8px;font-size:12px;display:flex;gap:10px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.5)}.ps-wrap{display:flex;flex-direction:column;height:100%;min-height:0}.ps-scroll{flex:1;min-height:0;overflow:auto}
 .pp-modal{width:min(96vw,1080px);max-width:none;background:#0d1f16;border:1px solid var(--gold);border-radius:12px;padding:10px 12px}.pp-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}.pp-scroll{max-height:62vh;overflow:auto}.pp-tbl td{vertical-align:middle}.pp-tag{font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:6px;white-space:nowrap}.pp-tag.r{background:rgba(192,57,43,.25);color:#ff8a8a}.pp-tag.y{background:rgba(242,162,74,.2);color:#F2A24A}.pp-tag.g{background:rgba(76,208,125,.18);color:#7fe0a1}.pp-tag.n{background:rgba(255,255,255,.07);color:#aab}.at-grid{display:grid;grid-template-columns:1fr 1fr 2fr;gap:6px;flex:1;min-height:0}.at-grid .at-wide2{grid-column:span 2}.at-row{display:flex;align-items:center;gap:6px;font-size:11.5px;padding:2px 0;border-bottom:1px solid var(--line)}.at-row b{width:28px;color:var(--gold)}.at-row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.at-row .pl-sel{max-width:84px}.at-top5{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;overflow:auto;max-height:100%}.at-ph{color:var(--gold);font-weight:800;font-size:11px}.at-t{display:flex;flex-direction:column;font-size:11px;padding:1px 0;border-bottom:1px solid var(--line)}.th-card{border:1px solid var(--line);border-radius:8px;padding:5px 7px;margin-bottom:5px;font-size:12px}
 .gm-run{font-size:10.5px;border:1px solid var(--line);border-radius:6px;padding:3px 6px;margin-bottom:4px;max-height:64px;overflow:auto}.btn.gm-on{background:#2f7a4a;color:#fff;border-color:#2f7a4a}.btn.gm-off{background:#8a2a1a;color:#fff;border-color:#8a2a1a}
@@ -3080,8 +3101,8 @@ let csTab = 'plan';
 function csOn(){ return G && G.mode === 'coachgm' && !G.unemployed && G.userTeam != null && !isCoord() && !isPosCoach(); }
 function csAuto(){ return (G.cs && G.cs.mode === 'auto') || (typeof window !== 'undefined' && window.__noRender) || !!G.__capAuto; }
 function csS(){
-  if(!G.cs) G.cs = {en:80, mood:60, capt:null, cl:{}, beef:[], roomV:{}, char:{y:G.year, n:0, log:[]}, tree:[], trust:{OC:50, DC:50, GM:50, TR:50, SC:50}, ovr:{OC:0, DC:0}, owner:50, mode:'ask', post:null, lastRes:null, log:[]};
-  const S = G.cs; if(!S.char || S.char.y !== G.year) S.char = {y:G.year, n:0, log:[]};
+  if(!G.cs) G.cs = {en:80, mood:60, capt:null, cl:{}, beef:[], roomV:{}, char:{y:csLY(), n:0, log:[]}, tree:[], trust:{OC:50, DC:50, GM:50, TR:50, SC:50}, ovr:{OC:0, DC:0}, owner:50, mode:'ask', post:null, lastRes:null, log:[]};
+  const S = G.cs; if(!S.char || S.char.y !== csLY()) S.char = {y:csLY(), n:0, log:[]};
   return S;
 }
 function csWkIdx(){ return G.year*40 + (G.week||0); }
@@ -3392,7 +3413,7 @@ function csRunAct(a, rc){
   csEnergy(-cost);
   const m = tired ? .6 : 1, back = tired && Math.random() < .2;
   if(a.t === 'family'){ rc.push('Family time. Energy +10.'); return; }
-  if(a.t === 'film'){ G.wk.fx.prep += 1*m; rc.push('Extra film study. Game prep +1.'); return; }
+  if(a.t === 'film'){ if(G.wk) G.wk.fx.prep += 1*m; rc.push('Extra film study. Game prep +1.'); return; }
   if(a.t === 'room'){
     const g = a.g, ps = me.roster.filter(p => csGrpOf(p) === g && !p.psElev); S.roomV[g] = csWkIdx();
     let dev = 0; ps.forEach(p => { bumpRel(p, 'coach', back ? -1 : 2*m); p.form = clamp((p.form==null?100:p.form) + 1, 0, 100); if(p.age <= 24 && !back && Math.random() < .2*m && p.rating < (p.pot || p.ceiling || p.rating + 3)){ p.rating++; dev++; } });
@@ -3540,7 +3561,7 @@ function weekPageHTML(){
   if(csTab === 'staff') body = csStaffTabHTML();
   else if(csTab === 'room') body = csRoomTabHTML();
   else if(csTab === 'comm') body = csCommTabHTML();
-  else body = W ? csPlanTabHTML() : '<div class="lt-card"><p class="sub">The week plan runs during the season and playoffs.</p></div>';
+  else body = W ? csPlanTabHTML() : csOffHTML();
   return '<div class="fit-page">'+bar+body+'</div>';
 }
 function csPlanTabHTML(){
@@ -3677,6 +3698,171 @@ function wkRunToday(){
   csRunDay(d, false);
   save();
   openModal('wkrecap');
+}
+
+/* ================= OFFICE HUB: monitor, pad, field menu, panels ================= */
+let oppTab = 'scout', oppSort = {k:'ovr', d:-1}, oppPos = 'ALL', oppGrouped = false, ofFieldMenu = false, ofZoom = null;
+function csLY(){ return G.phase === 'offseason' ? G.year + 1 : G.year; }
+function ofUserGame(){ return G.phase === 'hub' ? userGame() : G.phase === 'playoffs' ? playoffUserGame() : null; }
+function ofOpp(){
+  if(G.phase === 'preseason' && G.preOpps && G.preOpps[G.preWeek-1] != null) return G.teams[G.preOpps[G.preWeek-1]];
+  const g = ofUserGame(); if(!g) return null; return G.teams[g.a === G.userTeam ? g.b : g.a];
+}
+function ofHome(){ const g = ofUserGame(); if(G.phase === 'preseason') return G.preWeek !== 2; return g ? g.a === G.userTeam : true; }
+function ofTend(opp){ const h = n => (csHash(opp.idx*97 + G.year*13 + (G.week||0)*7 + n) % 1000) / 1000;
+  return [['Blitz on 3rd down', Math.round(25 + h(1)*22)+'%'], ['Run on 1st down', Math.round(46 + h(2)*20)+'%'], ['Deep shots', Math.round(10 + h(3)*12)+'%'], ['Man coverage in red zone', Math.round(48 + h(4)*26)+'%']]; }
+function ofKeyPlayers(t, n){ return t.roster.filter(p => !p.ir && !p.psElev && !['K','P','LS'].includes(p.pos)).sort((a,b) => b.rating - a.rating).slice(0, n||4); }
+function ofNextPick(){ try { for(let i = G.draftPickIdx||0; i < DRAFT_ROUNDS*16; i++){ const rd = Math.floor(i/16)+1, orig = G.draftOrderList[i%16], pk = G.draftPicks.find(x => x.year === G.year && x.round === rd && x.orig === orig); if(pk && pk.team === G.userTeam) return {i, rd, away:i - (G.draftPickIdx||0)}; } } catch(e){} return null; }
+/* right monitor lines */
+function ofMonData(){
+  const me = meT(), opp = ofOpp(), ph = G.phase;
+  if(opp && (ph === 'hub' || ph === 'playoffs' || ph === 'preseason')){
+    const edge = teamOverall(me) - teamOverall(opp), key = ofKeyPlayers(opp, 1)[0], tn = ofTend(opp)[0];
+    const recs = (G.wk ? G.wk.recs.filter(r => !r.st).length : 0) + (typeof pendingRecs === 'function' ? pendingRecs().length : 0);
+    return {hdr:'NEXT: '+(ofHome() ? 'vs ' : '@ ')+opp.abbr+' · '+(ph === 'preseason' ? 'PRESEASON' : opp.w+'-'+opp.l)+' · '+teamOverall(opp)+' OVR',
+      rows:[['Edge', edge >= 0 ? 'YOU +'+edge : 'THEM +'+(-edge), edge >= 0 ? '#7dff9a' : '#ff8a8a'], key ? ['Key: '+key.spot+' '+key.name.split(' ').pop(), String(key.rating)] : null, [tn[0], tn[1]], ['Staff recs', recs ? recs+' waiting' : 'all set', recs ? '#ffd447' : null]].filter(Boolean), hint:'click to open ▸'};
+  }
+  const info = OFFICE_PHASE_INFO[ph]; if(!info) return {hdr:'FILM ROOM', rows:[], hint:''};
+  const rows = [[clipStatus(ph), '']];
+  if(ph === 'draft'){ const np = ofNextPick(); rows.push(['Your next pick', np ? '#'+(np.i+1)+' · Rd '+np.rd : 'none', '#ffd447']); if(np) rows.push(['On the clock', np.away === 0 ? 'NOW' : np.away+' pick'+(np.away === 1 ? '' : 's')+' away', np.away === 0 ? '#ff8a8a' : null]); }
+  if(ph === 'fa') rows.push(['Free agents', String((G.fa||[]).length)]);
+  rows.push(['Roster', me.roster.length+' · '+teamOverall(me)+' OVR']); rows.push(['Cap room', money(capRoom(me)), capRoom(me) < 0 ? '#ff8a8a' : null]);
+  return {hdr:info[0].toUpperCase(), rows:rows.slice(0, 4), hint:'click to open ▸'};
+}
+function ofMonHTML(){
+  const D0 = ofMonData();
+  return '<div class="of-mon2"><b>'+E2(D0.hdr)+'</b>'+D0.rows.map(r => '<div><span>'+E2(r[0])+'</span><span'+(r[2] ? ' style="color:'+r[2]+'"' : '')+'>'+E2(r[1])+'</span></div>').join('')+(D0.hint ? '<i>'+D0.hint+'</i>' : '')+'</div>';
+}
+function E2(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+/* desk pad: the week at a glance */
+function ofPadHTML(){
+  if(!csOn()) return '';
+  const S = csS(), W = wk(), opp = ofOpp();
+  let days = '';
+  if(W){ const pl = prPlan(), today = G.practiceDay||0;
+    for(let d = 0; d <= W.gd; d++){ const isG = d === W.gd, acts = isG ? [] : (W.plan[d]||[]).map(a => csActLabel(a).replace(/^Charity: /,'').replace(/^1-on-1: /,'1:1 ').replace(/^Room: /,'').replace(' +10','')).slice(0, 2);
+      days += '<div class="'+(isG ? 'g' : d === today ? 't' : d < today ? 'p' : '')+'"><b>'+PL_DN[d]+(d === today && !isG ? ' ●' : '')+'</b>'+(isG ? 'GAME' : (pl.days[d]||'full')+(acts.length ? '<br>'+acts.map(E2).join('<br>') : ''))+'</div>'; } }
+  else { const done = (S.offLog||[]).filter(x => x.k === csOffKey()).slice(0, 5);
+    days = '<div class="wide">'+(done.length ? done.map(x => E2(x.t)).join('<br>') : 'Nothing planned yet. Tap to plan this phase.')+'</div>'; }
+  const title = W ? (G.phase === 'playoffs' ? 'PLAYOFFS' : 'WEEK '+G.week)+(opp ? ' '+(ofHome() ? 'vs ' : '@ ')+opp.abbr : '') : (OFFICE_PHASE_INFO[G.phase] ? OFFICE_PHASE_INFO[G.phase][0].toUpperCase() : 'THIS WEEK');
+  return '<div class="of-pad2"><h5>'+E2(title)+' <span>Energy '+Math.round(S.en)+' · Mood '+csMoodWord(S.mood)+' '+S.mood+'</span></h5><div class="of-pdays">'+days+'</div></div>';
+}
+/* stadium window field menu */
+function ofFieldHTML(){
+  if(!ofFieldMenu) return '';
+  const ph = G.phase, g = ofUserGame(), opp = ofOpp(), b = [];
+  const bt = (lbl, fn, pri) => b.push('<button class="'+(pri?'p':'')+'" onclick="ofFieldMenu=false;'+fn+'">'+lbl+'</button>');
+  let sub = '';
+  if(ph === 'hub' || (ph === 'playoffs' && g)){
+    const ws = {canPractice: inGameWeek() && (G.practiceDay||0) < userGameDow()}; sub = opp ? 'Next game '+(ofHome() ? 'vs ' : '@ ')+esc(opp.city) : '';
+    if(ws.canPractice){ bt('Run practice ('+PL_DN[G.practiceDay||0]+')', 'simToNextDay()'); bt('Watch practice live', 'enterPracticeScene()'); }
+    bt('Practice plan', "openModal('prplan')");
+    if(ph === 'hub'){ bt('▶ Coach the game', 'playWeek()', 1); bt('Sim the game', 'simWeek()'); }
+    else { bt('▶ Coach the game', 'playPlayoffGame()', 1); bt('Sim the game', 'simPlayoffUser()'); }
+  } else if(ph === 'playoffs'){ sub = 'Watching from home'; bt('Sim the round', 'simPlayoffRound()', 1); }
+  else if(ph === 'preseason'){ sub = opp ? 'Preseason '+(ofHome() ? 'vs ' : '@ ')+esc(opp.city) : ''; bt('▶ Coach the game', 'playPre()', 1); bt('Sim the game', 'simPre()'); bt('Preseason desk', 'officeOpenDesk()'); }
+  else if(ph === 'ota' || ph === 'camp'){ sub = ph === 'ota' ? 'OTAs on the field' : 'Training camp'; bt('Open '+(ph === 'ota' ? 'OTAs' : 'camp'), 'officeOpenDesk()', 1); }
+  else sub = 'Field closed until OTAs.';
+  return '<div class="of-field" onclick="event.stopPropagation()"><div style="display:flex;justify-content:space-between;align-items:center"><b>THE FIELD</b><span class="of-fx" onclick="ofFieldMenu=false;render()">✕</span></div><div class="sub" style="font-size:2.6em;margin:.3em 0 .4em">'+sub+'</div>'+b.join('')+'</div>';
+}
+/* zoom panels */
+function ofPanelWrap(title, tabs, body, closeFn){
+  const z = ofZoom; ofZoom = null;
+  return '<div class="of-pan-wrap" onclick="if(event.target===this){'+closeFn+'}"><div class="of-pan'+(z ? ' zoom-'+z : '')+'"><div class="of-pan-scr"><div class="of-pan-top"><b class="disp">'+title+'</b>'+tabs+'<span style="margin-left:auto"></span><button class="btn tiny" onclick="'+closeFn+'">✕ Close</button></div><div class="of-pan-body">'+body+'</div></div><div class="of-pan-stand"></div></div></div>';
+}
+function deskPanelOn(){ return G && G.mode === 'coachgm' && !G.officeOff && !G.unemployed && officeOffseason() && G.phaseDesk === G.phase && !G.activePage; }
+function phaseBodyHTML(ph){
+  if(ph === 'tag') return tagHTML(); if(ph === 'fa') return faHTML(); if(ph === 'draft') return draftHTML(); if(ph === 'ota') return otaHTML();
+  if(ph === 'camp') return campHTML(); if(ph === 'preseason') return preseasonHTML(); if(ph === 'cutdown') return cutdownHTML(); if(ph === 'offseason') return offseasonHTML();
+  return '';
+}
+function deskPanelHTML(){
+  if(!deskPanelOn()) return '';
+  let body = ''; try { body = phaseBodyHTML(G.phase); } catch(e){ console.error('desk panel', e); body = '<p class="sub">Could not load this screen.</p>'; }
+  return ofPanelWrap(E2((OFFICE_PHASE_INFO[G.phase]||['Desk'])[0]), '', '<div class="phase-body">'+body+'</div>', 'officeBackFromDesk()');
+}
+function ofOpenOpp(){ ofZoom = 'mon'; oppTab = 'scout'; openModal('opppanel'); }
+function ofOpenDesk(){ ofZoom = 'mon'; officeOpenDesk(); }
+function ofOpenWeek(){ G.activePage = 'week'; csTab = 'plan'; save(); render(); }
+function oppPanelHTML(){
+  const opp = ofOpp(); if(!opp) return '<div class="modal-wrap" onclick="closeModal()"><div class="modal pp-modal"><p class="sub">No opponent scheduled.</p></div></div>';
+  const recN = (G.wk ? G.wk.recs.filter(r => !r.st).length : 0) + (typeof pendingRecs === 'function' ? pendingRecs().length : 0);
+  const tabs = '<span class="of-tabs">'+[['scout','Scouting report'],['roster','Full roster'],['plan','Game plan'],['staff','Staff'+(recN ? ' · '+recN : '')]].filter(x => G.phase !== 'preseason' || x[0] === 'scout' || x[0] === 'roster').map(x => '<button class="'+(oppTab===x[0]?'on':'')+'" onclick="oppTab=\''+x[0]+'\';render()">'+x[1]+'</button>').join('')+'</span>';
+  let body = '';
+  if(oppTab === 'roster') body = oppRosterHTML(opp);
+  else if(oppTab === 'plan') body = '<div class="pcard plcard" style="max-width:none;margin:0">'+gamePlanHTML()+'</div>';
+  else if(oppTab === 'staff') body = '<div class="cs-grid" style="grid-template-columns:1fr 1fr"><div class="lt-card" style="overflow:auto">'+(G.wk ? csRecsHTML() : '<p class="sub">Staff meetings run in season.</p>')+'</div><div class="lt-card" style="overflow:auto"><div class="disp" style="font-size:15px;color:var(--gold);margin-bottom:6px">Game plan calls</div>'+officeModalBody('recs')+'</div></div>';
+  else body = oppScoutHTML(opp);
+  return ofPanelWrap((G.phase === 'playoffs' ? 'PLAYOFFS' : G.phase === 'preseason' ? 'PRESEASON' : 'WEEK '+G.week)+' · '+(ofHome() ? 'vs ' : '@ ')+E2(opp.city.toUpperCase()), tabs, body, 'closeModal()');
+}
+function oppScoutHTML(opp){
+  const me = meT(), ur = unitRanks(), mr = ur[me.idx]||{}, or = ur[opp.idx]||{}, fc = (() => { try { return G.phase === 'hub' ? userForecast() : null; } catch(e){ return null; } })();
+  const last = userResults().slice().reverse().find(r => (r.a === me.idx && r.b === opp.idx) || (r.b === me.idx && r.a === opp.idx));
+  const stat = p => wlStatLine(p) || '';
+  const key = ofKeyPlayers(opp, 6).map(p => '<div><span class="pname" onclick="openModal(\'player\','+p.id+')">'+esc(p.spot)+' '+esc(p.name)+'</span> <b style="color:var(--gold)">'+p.rating+'</b> <span class="sub">'+stat(p)+'</span></div>').join('');
+  const W = G.wk, says = W ? W.recs.map(r => esc(r.who)+': '+r.txt.split('.')[0]).slice(0, 3).join(' · ') : '';
+  return '<div class="of-scout"><div class="lt-card"><div class="of-h">Matchup</div><div>Overall: '+me.abbr+' <b>'+teamOverall(me)+'</b> vs '+opp.abbr+' <b>'+teamOverall(opp)+'</b></div><div>Their record: <b>'+opp.w+'-'+opp.l+'</b> · yours '+me.w+'-'+me.l+'</div>' +
+    '<div>Their offense rank: <b>'+(or.off||'-')+'</b> · defense rank: <b>'+(or.def||'-')+'</b></div><div>Your offense rank: <b>'+(mr.off||'-')+'</b> · defense rank: <b>'+(mr.def||'-')+'</b></div>' +
+    (fc ? '<div>Weather: '+(fc.type === 'dome' ? 'Dome 72°' : fc.temp+'° · '+fc.chance+'% '+fc.precipType.toLowerCase())+'</div>' : '') +
+    (last ? '<div>Last meeting: '+(last.a === me.idx ? (last.as > last.bs ? 'W ' : 'L ')+last.as+'-'+last.bs : (last.bs > last.as ? 'W ' : 'L ')+last.bs+'-'+last.as)+'</div>' : '') + '</div>' +
+    '<div class="lt-card"><div class="of-h">Key players</div>'+key+'</div><div class="lt-card"><div class="of-h">Tendencies (scouts)</div>'+ofTend(opp).map(t => '<div>'+t[0]+': <b>'+t[1]+'</b></div>').join('')+'</div></div>' +
+    (says ? '<div class="of-says"><b>Staff says</b> '+says+' <button class="btn tiny primary" onclick="oppTab=\'staff\';render()">Review in Staff tab</button></div>' : '');
+}
+function oppStatVal(p){ const s = p.st || {}; if(p.pos === 'QB') return s.py||0; if(p.pos === 'RB') return (s.ry||0)+(s.cy||0); if(['WR','TE'].includes(p.pos)) return s.cy||0; if(['DL','LB'].includes(p.pos)) return (s.sk||0)*10 + (s.tk||0); if(['CB','S'].includes(p.pos)) return (s.int||0)*10 + (s.tk||0); return 0; }
+function oppRoles(t){
+  const role = {};
+  try { [[offFormOf(t), offFormKeyOf(t)], [defFormOf(t), defFormKeyOf(t)]].forEach(x => { lineupFor(t, x[0], x[1]).forEach(l => { if(l.p) role[l.p.id] = 'Starter'; }); }); } catch(e){}
+  t.roster.forEach(p => { if(role[p.id]) return; const same = t.roster.filter(x => x.spot === p.spot && !x.ir && !role[x.id]).sort((a,b) => b.rating - a.rating); role[p.id] = same.indexOf(p) === 0 ? '2nd' : 'Backup'; });
+  return role;
+}
+function setOppSort(k){ if(oppSort.k === k) oppSort.d = -oppSort.d; else oppSort = {k, d: k === 'name' || k === 'pos' ? 1 : -1}; render(); }
+function setOppPos(v){ oppPos = v; render(); }
+function oppRosterHTML(t){
+  const role = oppRoles(t), yrs = p => p.ent && p.ent.y != null ? G.year - p.ent.y : Math.max(0, p.age - 22);
+  let list = t.roster.filter(p => !p.psElev && (oppPos === 'ALL' || p.pos === oppPos || p.spot === oppPos));
+  const val = {name:p => p.name, pos:p => POS_ORDER.indexOf(p.pos)*20 + (SPOTS[p.pos]||[]).indexOf(p.spot), ovr:p => p.rating, age:p => p.age, exp:yrs, cap:p => p.salary, role:p => role[p.id] === 'Starter' ? 2 : role[p.id] === '2nd' ? 1 : 0, stat:oppStatVal};
+  const f = val[oppSort.k] || val.ovr; list.sort((a,b) => { const x = f(a), y = f(b); return (x < y ? -1 : x > y ? 1 : 0) * oppSort.d; });
+  const th = (k, l) => '<th style="cursor:pointer" onclick="setOppSort(\''+k+'\')">'+l+(oppSort.k === k ? (oppSort.d > 0 ? ' ▲' : ' ▼') : '')+'</th>';
+  const row = p => '<tr><td><span class="pname" onclick="openModal(\'player\','+p.id+')">'+esc(p.name)+'</span>'+(p.ir ? ' <span class="tag inj">IR</span>' : p.injWeeks ? ' <span class="tag inj">OUT</span>' : '')+'</td><td>'+p.spot+'</td><td><b style="color:var(--gold)">'+p.rating+'</b></td><td>'+p.age+'</td><td>'+yrs(p)+'</td><td>'+money(p.salary)+'</td><td>'+(role[p.id] === 'Starter' ? '<span class="tag up">Starter</span>' : '<span class="sub">'+role[p.id]+'</span>')+'</td><td class="sub" style="font-size:11px">'+(wlStatLine(p)||'')+'</td></tr>';
+  let rows = '';
+  if(oppGrouped) POS_ORDER.forEach(pos => { const g = list.filter(p => p.pos === pos); if(!g.length) return; rows += '<tr class="rg-h"><th colspan="8" style="text-align:left;color:'+(POS_COL[pos]||'var(--gold)')+'">'+pos+' <span class="sub">'+g.length+'</span></th></tr>' + g.map(row).join(''); });
+  else rows = list.map(row).join('');
+  const dd = posDDHTML(oppPos, 'setOppPos', (pos, sp) => { const n = t.roster.filter(p => p.pos === pos && (sp === pos || p.spot === sp)).length; return {txt: n+' players'}; }, t.roster.length+' players');
+  return '<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">'+dd+'<span class="pl-seg"><button class="'+(oppGrouped?'':'on')+'" onclick="oppGrouped=false;render()">Flat list</button><button class="'+(oppGrouped?'on':'')+'" onclick="oppGrouped=true;render()">By position</button></span><span class="sub" style="margin-left:auto;font-size:11px">Click a column to sort. Practice squad not shown.</span></div>' +
+    '<div class="of-rtbl"><table class="tbl lt-tbl"><tr>'+th('name','Player')+th('pos','Pos')+th('ovr','OVR')+th('age','Age')+th('exp','Yrs')+th('cap','Cap hit')+th('role','Role')+th('stat','Season stats')+'</tr>'+rows+'</table></div>';
+}
+/* ---------- offseason week: do-now actions ---------- */
+function csOffKey(){ let sub = ''; try { if(G.phase === 'camp') sub = ':'+campState().wk; if(G.phase === 'preseason') sub = ':'+G.preWeek; } catch(e){} return G.year+':'+G.phase+sub; }
+function csOffEnsure(){ const S = csS(), k = csOffKey(); if(S.offK !== k){ if(S.offK) csEnergy(50); S.offK = k; } }
+function csOffDo(a){
+  csOffEnsure(); const S = csS(), rc = [];
+  if(a.t === 'charity' && (S.offLog||[]).some(x => x.k === csOffKey() && x.c)){ alert('One community event per phase.'); return; }
+  if(a.t === 'recruit'){ const p = G.fa.find(x => x.id === a.pid); if(!p) return; if(S.en < 6){ alert('Not enough energy.'); return; } csEnergy(-6); p.csPitch = {y:G.year}; rc.push('Recruiting call with '+p.name+'. He is more open to your offer.'); }
+  else if(a.t === 'visit'){ const pr = (G.draftPool||[]).find(x => x.id === a.pid); if(!pr) return; if(S.en < 6){ alert('Not enough energy.'); return; } csEnergy(-6);
+    const tr = pr.trueRating; pr.scoutLo = Math.min(tr, pr.scoutLo + 2); pr.scoutHi = Math.max(tr, pr.scoutHi - 2); pr.visited = true; rc.push('Brought in '+pr.name+' for a visit. Range now '+pr.scoutLo+'-'+pr.scoutHi+'.'); }
+  else { if(a.t === 'one' && !a.tone){ const p = meT().roster.find(x => x.id === a.pid); a.tone = p ? csOneDefault(p) : 'personal'; } csRunAct(a, rc); }
+  S.offLog = (S.offLog||[]); rc.forEach(t => S.offLog.unshift({k:csOffKey(), t, c:a.t === 'charity'})); S.offLog = S.offLog.slice(0, 30);
+  save(); render();
+}
+function csOffHTML(){
+  csOffEnsure();
+  const S = csS(), me = meT(), ph = G.phase, info = OFFICE_PHASE_INFO[ph];
+  const rooms = ['ota','camp','preseason','cutdown'].includes(ph);
+  const pl = me.roster.filter(p => !p.psElev).sort((a,b) => relCoach(a) - relCoach(b)).slice(0, 40);
+  const sel = (id, opts) => '<select class="pl-sel w" id="'+id+'">'+opts+'</select>';
+  const rows = [];
+  if(rooms) rows.push('<b>Position room</b> <span class="sub">-5</span><div>'+CS_ROOMS.map(g => '<button class="btn tiny" onclick="csOffDo({t:\'room\',g:\''+g+'\'})">'+g+'</button>').join('')+'</div>');
+  rows.push('<b>1-on-1 meeting</b> <span class="sub">-6</span><div>'+sel('csOffP', pl.map(p => '<option value="'+p.id+'">'+esc(p.name)+' · '+p.spot+' '+p.rating+' · trust '+Math.round(relCoach(p))+(p.persK ? ' · '+CS_PERS_NAME[csPers(p)] : '')+'</option>').join(''))+' '+[['praise','Praise'],['challenge','Challenge'],['role','His role'],['personal','Personal']].map(t => '<button class="btn tiny" onclick="csOffDo({t:\'one\',pid:+document.getElementById(\'csOffP\').value,tone:\''+t[0]+'\'})">'+t[1]+'</button>').join('')+'</div>');
+  if(ph === 'fa'){ const fa = (G.fa||[]).slice().sort((a,b) => b.rating - a.rating).slice(0, 40);
+    rows.push('<b>Recruiting call</b> <span class="sub">-6 · makes a free agent more open to your offer</span><div>'+sel('csOffF', fa.map(p => '<option value="'+p.id+'">'+esc(p.name)+' · '+p.spot+' '+p.rating+(p.csPitch && p.csPitch.y === G.year ? ' · called' : '')+'</option>').join(''))+' <button class="btn tiny primary" onclick="csOffDo({t:\'recruit\',pid:+document.getElementById(\'csOffF\').value})">Call</button></div>'); }
+  if(['tag','fa','draft'].includes(ph) && (G.draftPool||[]).length){ const pool = G.draftPool.slice().sort((a,b) => (b.scoutLo+b.scoutHi) - (a.scoutLo+a.scoutHi)).slice(0, 50);
+    rows.push('<b>Prospect visit</b> <span class="sub">-6 · tightens your scouting range on him</span><div>'+sel('csOffV', pool.map(p => '<option value="'+p.id+'">'+esc(p.name)+' · '+p.spot+' '+p.scoutLo+'-'+p.scoutHi+(p.visited ? ' · visited' : '')+'</option>').join(''))+' <button class="btn tiny primary" onclick="csOffDo({t:\'visit\',pid:+document.getElementById(\'csOffV\').value})">Bring him in</button></div>'); }
+  rows.push('<b>Community event</b> <span class="sub">one per phase · counts toward this league year</span><div>'+sel('csOffB', '<option value="">Bring nobody</option>'+me.roster.filter(p => !p.psElev).sort((a,b) => b.rating - a.rating).slice(0, 30).map(p => '<option value="'+p.id+'">'+esc(p.name)+' '+p.spot+'</option>').join(''))+' '+CS_CHARITY.map(c => '<button class="btn tiny" onclick="csOffDo({t:\'charity\',c:\''+c[0]+'\',pid:+(document.getElementById(\'csOffB\').value)||null})">'+c[1]+' (-'+c[2]+')</button>').join('')+'</div>');
+  rows.push('<b>Front office</b><div><button class="btn tiny" onclick="csOffDo({t:\'owner\'})">Owner lunch (-8)</button><button class="btn tiny" onclick="csOffDo({t:\'gm\'})">GM meeting (-6)</button></div>');
+  rows.push('<b>Coach</b><div><button class="btn tiny" onclick="csOffDo({t:\'family\'})">Family time (+10)</button></div>');
+  const log = (S.offLog||[]).filter(x => x.k === csOffKey()).map(x => '<div style="font-size:12px;padding:3px 0;border-top:1px solid var(--line)">'+esc(x.t)+'</div>').join('');
+  return '<div class="cs-grid"><div class="lt-card" style="overflow:auto"><div class="cs-top"><span class="disp" style="font-size:17px">'+(info ? esc(info[0]) : 'Offseason')+' · this phase</span>'+(info ? '<button class="btn primary" onclick="ofOpenDesk()">'+info[2]+'</button>' : '')+'</div><div class="sub" style="font-size:11px;margin:4px 0">Actions happen right away. Energy refills +50 each new phase.</div>'+rows.map(r => '<div class="cs-addrow">'+r+'</div>').join('')+'</div>' +
+    '<div class="lt-card cs-side"><div class="disp" style="font-size:15px;color:var(--gold)">Done this phase</div>'+(log || '<p class="sub">Nothing yet.</p>')+'<div class="sub" style="font-size:11px;margin-top:10px">Charity this league year: <b>'+S.char.n+'</b>. Sweet spot is 3 to 4.</div></div></div>';
 }
 
 /* ================= PRO WATCHLIST ================= */
@@ -5396,7 +5582,7 @@ function fzCtd(t){ const rec = t.lastRecord, wr = (rec && (rec.w+rec.l)>0) ? rec
 function fzPT(t, p){ const better = t.roster.filter(x => x.spot === p.spot && x.rating >= p.rating && !x.ir).length, n = FZ_START[p.spot] || 1; return better < n ? 1 : better < n+1 ? .5 : .15; }
 function fzHome(t, p){ return hometownDisc(t, p) < 1 ? 1 : 0; }
 function fzFit(t, p){ const q = fzPri(p); return q.w*(fzCtd(t)-.5)*2 + q.pt*(fzPT(t,p)-.5)*2 + q.h*fzHome(t,p); }
-function fzRelB(t, p){ return t.idx === G.userTeam ? 1 - relationshipMult(p) : 0; }
+function fzRelB(t, p){ return t.idx === G.userTeam ? 1 - relationshipMult(p) + (p.csPitch && p.csPitch.y === G.year ? .04 : 0) : 0; }
 function fzScore(t, p, o){ const apy = o.counter ? o.counter.sal : (o.worth || o.sal); return fzVal(apy, o.yrs) / fzAskVal(p) + fzFit(t,p)*.12 + fzRelB(t,p); }
 function fzThr(){ const F = fzF(); return F && F.day >= 5 ? .96 : 1; }
 function fzMinFor(t, p, yrs){ yrs = yrs || fzYrs(p); const need = fzThr() - fzFit(t,p)*.12 - fzRelB(t,p); return Math.max(0.5, Math.ceil(need * fzAskVal(p) / (1+(yrs-1)*.05) * 10) / 10); }
@@ -11324,8 +11510,8 @@ function headerHTML(){
     hdrTimelineHTML() + '<div class="meta">'+(dt ? '<span class="hdr-date">'+dt+'</span><br>' : '')+metaLine+'</div></header>';
 }
 function timelineHTML(){ return ''; } // timeline now lives in the header bar
-function tlAway(){ return !!(G && (G.activePage || (G.phaseDesk !== G.phase && !['hub','game','playoffs','offseason'].includes(G.phase)) || modalView)); }
-function tlGoCurrent(){ if(!G) return; modalView = null; modalArg = null; if(['hub','game','playoffs','offseason'].includes(G.phase)){ G.activePage = null; save(); render(); } else officeOpenDesk(); }
+function tlAway(){ return !!(G && (G.activePage || (G.phaseDesk !== G.phase && !['hub','game','playoffs'].includes(G.phase)) || modalView)); }
+function tlGoCurrent(){ if(!G) return; modalView = null; modalArg = null; if(['hub','game','playoffs'].includes(G.phase) || (G.phase === 'offseason' && (G.mode !== 'coachgm' || G.officeOff))){ G.activePage = null; save(); render(); } else { G.activePage = null; ofZoom = 'mon'; officeOpenDesk(); } }
 function hdrTimelineHTML(){
   if(!G || G.phase === 'retired' || G.phase === 'jobs') return '';
   const steps = [['tag','Tag','TAG'],['fa','Free Agency','FA'],['draft','Draft','DRAFT'],['ota','OTAs','OTA'],['camp','Camp','CAMP'],['preseason','Preseason','PRE'],['cutdown','Cutdown','CUT'],['hub','Season','SZN'],['playoffs','Playoffs','PO']];
@@ -12171,7 +12357,7 @@ function relBarHTML(v){
 }
 function goToHub(){ if(G.mode === 'coachgm' && !G.officeOff) G.phaseDesk = null; G.activePage = null; modalView = null; modalArg = null; modalBack = null; save(); render(); }
 function navHTML(){
-  const items = [['roster','📋 Rosters'],['depth','🏈 Depth Chart'],['staff','🧢 Staff'],['front','🏛️ Front Office'],['gm', G.mode === 'player' ? '🏢 GM\'s Office' : '🔭 Scouting'],['league','🏆 League'],['media','📰 Media']].concat(csOn() && (G.phase === 'hub' || G.phase === 'playoffs') ? [['week','📅 Week']] : []);
+  const items = [['roster','📋 Rosters'],['depth','🏈 Depth Chart'],['staff','🧢 Staff'],['front','🏛️ Front Office'],['gm', G.mode === 'player' ? '🏢 GM\'s Office' : '🔭 Scouting'],['league','🏆 League'],['media','📰 Media']].concat(csOn() && !['game','pregame','fired','jobs','retired'].includes(G.phase) ? [['week','📅 Week']] : []);
   if(G.mode === 'player') items.splice(0, 0, ['life','💰 Life']);
   if(G.mode === 'coachgm' && !G.unemployed) items.splice(0, 0, ['coach','🎓 Career']);
   const offNav = G.mode === 'coachgm' && !G.officeOff && !G.unemployed;
@@ -13363,6 +13549,7 @@ function modalHTML(){
   if(modalView === 'wkrecap') return csRecapHTML();
   if(modalView === 'wkspeech') return csSpeechHTML();
   if(modalView === 'wkpost') return csPostHTML();
+  if(modalView === 'opppanel') return oppPanelHTML();
   if(modalView === 'pspoach') return psPoachHTML();
   if(modalView === 'retnotice') return retireNoticeHTML();
   if(modalView === 'gameplan') return '<div class="modal-wrap pk-wrap" onclick="if(event.target===this)closeModal()"><div class="pcard plcard">'+gamePlanHTML()+'</div></div>';
@@ -13676,8 +13863,8 @@ function scene(P){
     const PL=D.plan||{lines:[]};
     P.poly([[114,138],[268,138],[273,166],[109,166]],'#1c1c1c');
     P.poly([[138,141],[244,141],[247,164],[135,164]],'#f6f1e2');
-    P.text(PL.title||'GAME PLAN',140,147,3.1,'#222',{bold:1});
-    if(PL.lines.length) PL.lines.slice(0,3).forEach((l,i)=>P.text(P.fit(l[0],100,2.6),139.5-i*.4,152.5+i*4.4,2.6,l[1]?'#2a2018':'#8a857a'));
+    if(!csOn()) P.text(PL.title||'GAME PLAN',140,147,3.1,'#222',{bold:1});
+    if(csOn()){} else if(PL.lines.length) PL.lines.slice(0,3).forEach((l,i)=>P.text(P.fit(l[0],100,2.6),139.5-i*.4,152.5+i*4.4,2.6,l[1]?'#2a2018':'#8a857a'));
     else P.text('No calls yet this week',139.5,153,2.7,'#8a857a');
     P.line(214,162,236,153,'#111',1.3); P.rect(234,152.4,3,1.5,'#d8b04a');
     // newspaper
@@ -13798,6 +13985,9 @@ function drawRoom(t){
   function ov(x,y,html,css,w){ return '<div class="of-ov" style="left:'+x+'em;top:'+y+'em;'+(w?'width:'+w+'em;text-align:center;':'')+'"><span style="display:inline-block;'+(css||'')+'">'+html+'</span></div>'; }
   function overlays(S){
     const {fc}=S; let s='';
+    try { s+='<div class="of-ov2" style="left:202.2em;top:89.8em;width:59.6em;height:27.6em">'+ofMonHTML()+'</div>'; } catch(e){ console.error('mon', e); }
+    try { if(csOn()) s+='<div class="of-ov2" style="left:142.5em;top:135.2em;width:96em;height:18.6em">'+ofPadHTML()+'</div>'; } catch(e){ console.error('pad', e); }
+    try { s+=ofFieldHTML(); } catch(e){}
     if(fc){ const ic=fc.type==='dome'?'🏟':fc.chance>=50?(fc.precipType==='Snow'?'🌨':'🌧'):fc.tod==='Night'?'🌙':'☀';
       s+=ov(4,104,'NEXT GAME · '+E(fc.slotLabel.toUpperCase())+'  '+ic+' '+(fc.type==='dome'?'Dome 72°':fc.temp+'° · '+fc.chance+'% '+fc.precipType.toLowerCase()),'font-size:2.6em;color:#fff;background:rgba(5,7,11,.75);padding:.15em .4em;border-radius:.3em;font-family:Inter,Arial,sans-serif'); }
     return s;
@@ -13817,11 +14007,11 @@ function drawRoom(t){
       {k:'board', x:271,y:36,w:25,h:64, n:'BOARDROOM DOOR', o:'Staff', pk:'Coaches, scouts, trainers'},
       {k:'wb', x:305,y:14,w:76,h:92, n:'WHITEBOARD', o: phase==='playoffs'?'Playoff bracket':'Depth Chart', below:1, pk: me.roster.filter(p=>p.injWeeks>0).length+' injured'},
       {k:'mon1', x:121,y:90,w:63,h:32, n:'COMPUTER', o:'Roster · Scouting', bd: freshReports()?String(freshReports()):'', pk: me.roster.length+' players · '+teamOverall(me)+' OVR'+(freshReports()?' · '+freshReports()+' scout reports':'')},
-      {k:'mon2', x:200,y:90,w:63,h:32, n:'FILM SCREEN', o:'Scout next opponent', pk: opp ? opp.city+' · '+teamOverall(opp)+' OVR · '+opp.w+'-'+opp.l : 'No opponent yet'},
+      {k:'mon2', x:200,y:90,w:70,h:34, n: OFFICE_PHASE_INFO[G.phase] && !ofOpp() ? 'PHASE SCREEN' : 'OPPONENT SCREEN', o: OFFICE_PHASE_INFO[G.phase] && !ofOpp() ? OFFICE_PHASE_INFO[G.phase][0] : 'Opponent, game plan, staff', pk: opp ? opp.city+' · '+teamOverall(opp)+' OVR · '+opp.w+'-'+opp.l : 'No opponent yet'},
       {k:'phone', x:274,y:120,w:28,h:14, n:'PHONE', o:"Scouting", pk: tradesOpen() ? 'Trade market open' : 'Trades closed · '+(G.fa||[]).length+' free agents'},
       {k:'journal', x:33,y:138,w:45,h:24, n:'JOURNAL', o:'This Week', bd: fcnt?String(fcnt):'', pk: fcnt ? fcnt+' new update'+(fcnt>1?'s':'') : 'All caught up'},
       {k:'clip', x:79,y:133,w:33,h:27, n: OFFICE_PHASE_INFO[phase] ? OFFICE_PHASE_INFO[phase][0].toUpperCase() : 'CLIPBOARD', o: OFFICE_PHASE_INFO[phase] ? OFFICE_PHASE_INFO[phase][2].replace(/^\S+\s/,'')+' ›' : ws.canPractice?'Practice':'Week calendar', pk: phase==='season' ? (ws.canPractice ? DAYS[ws.today]+': drills open' : 'Game day') : clipStatus(phase)},
-      {k:'pad', x:117,y:133,w:148,h:26, n:'GAME PLAN', o:'Staff recommendations', bd: pr?String(pr):'', pk: pr ? pr+' call'+(pr>1?'s':'')+' to make' : 'All calls made'},
+      {k:'pad', x:117,y:133,w:148,h:26, n: csOn() ? 'WEEK PLAN' : 'GAME PLAN', o: csOn() ? 'Week' : 'Staff recommendations', bd: pr?String(pr):'', pk: pr ? pr+' call'+(pr>1?'s':'')+' to make' : 'All calls made'},
       {k:'news', x:273,y:138,w:55,h:21, n:'NEWSPAPER', o:'League News', pk: L1 ? L1.name+' ('+L1.team+')' : 'Season preview'},
       {k:'books', x:316,y:121,w:27,h:15, n:'BINDERS', o:'Season results', pk: lr ? 'Last: '+lr : me.w+'-'+me.l},
       {k:'keys', x:329,y:142,w:18,h:12, n:'CAR KEYS', o:'Save & Quit', pk:'Head home for the night'},
@@ -13839,9 +14029,15 @@ function drawRoom(t){
     if(phase==='season'){
       const ws=weekState();
       b+='<div class="of-wk">'+DAYS.map((d,i)=>'<div class="'+(i<ws.today?'past':'')+(i===ws.today&&i!==ws.gd?' today':'')+(i===ws.gd?' game':'')+'"><small>'+d+'</small><b>'+(i===ws.gd?'GAME':i<ws.today?'✓':'')+'</b></div>').join('')+'</div><div class="of-acts">';
+      if(G.mode==='coachgm' && !isStaffJob()){
+        b+=prHudBtns().replace(/<button onclick="openModal\('prplan'\)">[^<]*<\/button>/,'');
+        if(ws.canPractice) b+='<button class="pri" onclick="simToNextDay()">Next day: '+DAYS[ws.today]+' ▸</button>'; else b+='<span class="of-m" style="font-size:3.4em;color:var(--of-accent)">Game day: click the stadium</span>';
+        if(g) b+='<button onclick="simWeek()">Sim Week</button>';
+      } else {
       b+=prHudBtns();
       if(ws.canPractice) b+='<button onclick="enterPracticeScene()">🏃 Practice</button><button onclick="simToNextDay()">Sim Day →</button>';
       if(g) b+='<button class="pri" onclick="playWeek()">▶ Coach Game</button><button onclick="simWeek()">Sim Week</button>'+(G.mode==='coachgm'&&!isStaffJob()?'<button onclick="openModal(\'gameplan\')">Game Plan</button>':'');
+      }
       b+='</div>';
     } else if(phase==='preseason' && G.preOpps && G.preOpps[G.preWeek-1]!=null){
       const po=G.teams[G.preOpps[G.preWeek-1]], home=G.preWeek!==2;
@@ -13854,7 +14050,7 @@ function drawRoom(t){
     } else {
       const pg=playoffUserGame();
       b+='<span class="of-m" style="font-size:4.2em;color:var(--chalk)"><b style="color:var(--of-accent)">PLAYOFFS</b> · '+E(roundName())+(pg?' · '+(pg.a===G.userTeam?'vs ':'@ ')+E(G.teams[pg.a===G.userTeam?pg.b:pg.a].abbr):' · watching from home')+'</span><div class="of-acts">';
-      if(pg){ const ws=weekState(); b+='</div><div class="of-wk">'+DAYS.map((d,i)=>'<div class="'+(i<ws.today?'past':'')+(i===ws.today&&i!==ws.gd?' today':'')+(i===ws.gd?' game':'')+'"><small>'+d+'</small><b>'+(i===ws.gd?'GAME':i<ws.today?'✓':'')+'</b></div>').join('')+'</div><div class="of-acts">'+prHudBtns()+(ws.canPractice?'<button onclick="enterPracticeScene()">🏃 Practice</button><button onclick="simToNextDay()">Sim Day →</button>':'')+'<button class="pri" onclick="playPlayoffGame()">▶ Coach Game</button><button onclick="simPlayoffUser()">Sim Game</button>'+(G.mode==='coachgm'&&!isStaffJob()?'<button onclick="openModal(\'gameplan\')">Game Plan</button>':''); }
+      if(pg){ const ws=weekState(); b+='</div><div class="of-wk">'+DAYS.map((d,i)=>'<div class="'+(i<ws.today?'past':'')+(i===ws.today&&i!==ws.gd?' today':'')+(i===ws.gd?' game':'')+'"><small>'+d+'</small><b>'+(i===ws.gd?'GAME':i<ws.today?'✓':'')+'</b></div>').join('')+'</div><div class="of-acts">'+(G.mode==='coachgm'&&!isStaffJob() ? prHudBtns().replace(/<button onclick="openModal\('prplan'\)">[^<]*<\/button>/,'')+(ws.canPractice?'<button class="pri" onclick="simToNextDay()">Next day: '+DAYS[ws.today]+' ▸</button>':'<span class="of-m" style="font-size:3.4em;color:var(--of-accent)">Game day: click the stadium</span>')+'<button onclick="simPlayoffUser()">Sim Game</button>' : prHudBtns()+(ws.canPractice?'<button onclick="enterPracticeScene()">🏃 Practice</button><button onclick="simToNextDay()">Sim Day →</button>':'')+'<button class="pri" onclick="playPlayoffGame()">▶ Coach Game</button><button onclick="simPlayoffUser()">Sim Game</button>'+(G.mode==='coachgm'&&!isStaffJob()?'<button onclick="openModal(\'gameplan\')">Game Plan</button>':'')); }
       else b+='<button class="pri" onclick="simPlayoffRound()">Sim Round</button>';
       b+='</div>';
     }
@@ -13893,7 +14089,7 @@ function drawRoom(t){
   function act(k){
     const g = phase==='season' ? userGame() : phase==='playoffs' ? playoffUserGame() : null;
     switch(k){
-      case 'window': if(phase==='season' && g) return playWeek(); if(phase==='playoffs' && g) return playPlayoffGame(); if(phase==='preseason') return playPre(); return toast('No game to play right now.');
+      case 'window': if(G.mode==='coachgm' && !isStaffJob()){ ofFieldMenu = !ofFieldMenu; return render(); } if(phase==='season' && g) return playWeek(); if(phase==='playoffs' && g) return playPlayoffGame(); if(phase==='preseason') return playPre(); return toast('No game to play right now.');
       case 'cal': leagueTab='schedule'; return openPage('league');
       case 'tv': if(phase==='playoffs') return openModal('office','bracket'); leagueTab='standings'; return openPage('league');
       case 'trophyR': leagueTab='stats'; return openPage('league');
@@ -13903,11 +14099,11 @@ function drawRoom(t){
       case 'board': return openPage('staff');
       case 'wb': if(phase==='playoffs') return openModal('office','bracket'); return openPage('depth');
       case 'mon1': return officePop('mon1');
-      case 'mon2': { const o=oppOf(g); return o ? openModal('team', o.idx) : toast('No opponent scheduled.'); }
+      case 'mon2': { if(G.mode==='coachgm' && !isStaffJob()){ if(ofOpp()) return ofOpenOpp(); if(OFFICE_PHASE_INFO[G.phase]) return ofOpenDesk(); } const o=oppOf(g); return o ? openModal('team', o.idx) : toast('No opponent scheduled.'); }
       case 'phone': return openPage('gm');
       case 'journal': markFeedSeen(); return openModal('office','feed');
       case 'clip': { if(OFFICE_PHASE_INFO[phase]) return officeOpenDesk(); const ws=weekState(); if(phase==='season' && ws.canPractice) return enterPracticeScene(); return openModal('office','week'); }
-      case 'pad': return openModal('office','recs');
+      case 'pad': return csOn() ? ofOpenWeek() : openModal('office','recs');
       case 'news': return G.lastGameReport ? openModal('postgame', G.lastGameReport) : openModal('office','news');
       case 'books': return openModal('office','results');
       case 'keys': return quitToMenu();
@@ -13929,8 +14125,8 @@ function officeTap(el,k){ OFFICE.tap(el,k); }
 function officeDrawer(){ OFFICE.drawer(); }
 function officeLabels(){ OFFICE.labels(); }
 function setOfficeView(on){ G.officeOff = !on; OFFICE.closeDrawer(); G.activePage = null; save(); render(); }
-const OFFICE_OFFSEASON = ['tag','fa','draft','ota','camp','preseason','cutdown'];
-const OFFICE_PHASE_INFO = { tag:['Franchise Tags','Tag or extend key players before free agency opens.','🏷 Open Tag Desk'], fa:['Free Agency','Sign free agents and work the trade market.','✍️ Open Free Agency'],
+const OFFICE_OFFSEASON = ['offseason','tag','fa','draft','ota','camp','preseason','cutdown'];
+const OFFICE_PHASE_INFO = { offseason:['Offseason','Season review, player plans and re-signings.','📋 Open Offseason Desk'], tag:['Franchise Tags','Tag or extend key players before free agency opens.','🏷 Open Tag Desk'], fa:['Free Agency','Sign free agents and work the trade market.','✍️ Open Free Agency'],
   draft:['The Draft','Run the war room and make your picks.','🎓 Open War Room'], ota:['OTAs','Install the playbook and set early reps.','📋 Open OTAs'],
   camp:['Training Camp','Position battles and camp reps.','⛺ Open Camp'], preseason:['Preseason','Exhibition games and evaluations.','🏈 Open Preseason'], cutdown:['Final Cuts','Trim the roster to the limit.','✂️ Open Cutdown'] };
 function officeOffseason(){ return G && OFFICE_OFFSEASON.includes(G.phase); }
@@ -13943,6 +14139,7 @@ function clipStatus(ph){
     if(ph === 'draft') return 'War room ready';
     if(ph === 'tag') return G.tagUsed ? 'Tag used' : 'Tag window open';
     if(ph === 'ota') return 'Install the playbook';
+    if(ph === 'offseason') return 'Season review';
   } catch(e){}
   return 'Tap to open';
 }
@@ -13952,7 +14149,7 @@ function officeActive(){
   if(G && G.activePage === 'hub') G.activePage = null;
   if(G && G.phase === 'hub' && window.__healG !== G){ window.__healG = G; try { healStrandedPreseason(); } catch(e){} }
   return G && G.mode === 'coachgm' && G.userTeam != null && !G.unemployed && !G.officeOff && !G.activePage && !G.practiceScene &&
-    (G.phase === 'hub' || G.phase === 'playoffs' || (officeOffseason() && G.phaseDesk !== G.phase));
+    (G.phase === 'hub' || G.phase === 'playoffs' || officeOffseason());
 }
 function officeModalTitle(a){ return {legacy:'Franchise Legacy', bracket:'Playoffs', feed:'This Week', week:'Week Calendar', recs:'Game Plan', news:'League News', results:'Season Results'}[a] || 'Office'; }
 function officeModalBody(a){
@@ -14437,7 +14634,7 @@ function renderCore(){
     catch(err){ console.error('Practice field render failed, falling back to classic practice:', err); }
   }
   if(officeActive()){
-    try { app.innerHTML = OFFICE.html() + modalHTML() + posPopupHTML() + capBannerHTML(); OFFICE.mount(); return; }
+    try { app.innerHTML = OFFICE.html() + deskPanelHTML() + modalHTML() + posPopupHTML() + capBannerHTML(); OFFICE.mount(); return; }
     catch(err){ console.error('Office render failed, falling back to classic hub:', err); }
   }
   let body = '';
