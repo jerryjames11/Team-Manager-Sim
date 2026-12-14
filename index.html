@@ -1062,6 +1062,18 @@ table.tbl.lt-tbl td,table.tbl.lt-tbl th{padding:3px 4px}
 .mp-nh{font-size:9.5px!important;color:var(--muted,#9ab);text-transform:uppercase;letter-spacing:.05em}.mp-need{display:grid;grid-template-columns:30px 36px 86px 66px 1fr;gap:4px;align-items:center;font-size:11.5px;padding:3px 0;border-bottom:1px solid var(--line)}.mp-up{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:2px 7px;margin:0 4px 4px 0;font-size:11px}.mp-up.on{border-color:var(--gold);color:var(--gold)}
 .wl-grid{display:grid;grid-template-columns:1fr 260px;gap:8px}.wl-side{padding:8px 10px;overflow:auto;max-height:calc(100vh - 190px)}.wl-al{font-size:11px;padding:3px 0;border-bottom:1px solid var(--line)}
 .pp-plan td{vertical-align:top;padding:4px 5px}.pp-plan .pl-sel{max-width:62px;margin-right:2px}.pp-opt{display:flex;align-items:center;gap:4px;font-size:11.5px;padding:1px 0}.pp-opt a{color:var(--chalk);font-weight:600}.pp-clock{background:rgba(255,200,60,.08);outline:1px solid var(--gold)}.pp-pk{white-space:nowrap}
+.cs-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;flex:1;min-height:0}.cs-grid>.lt-card{min-height:0}
+.cs-plan{display:flex;flex-direction:column;gap:8px}.cs-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.cs-days{display:flex;gap:7px;flex:1;min-height:0}
+.cs-day{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;padding:7px;border-radius:10px;background:rgba(0,0,0,.18);border:1px solid var(--line);overflow:auto}.cs-day.today{border-color:var(--gold);background:rgba(255,212,71,.07)}.cs-day.done{opacity:.5}
+.cs-dh{display:flex;justify-content:space-between;align-items:baseline}.cs-dh b{font-size:15px}.cs-dh .sub{font-size:10.5px}
+.cs-chip{font-size:11px;padding:4px 7px;border-radius:7px;position:relative;line-height:1.3}.cs-lk{background:rgba(255,255,255,.06);color:var(--muted)}.cs-pr{background:rgba(255,255,255,.1);color:var(--chalk)}
+.cs-s{background:rgba(127,119,221,.22);color:#CECBF6;border:1px solid rgba(175,169,236,.45)}.cs-c{background:rgba(29,158,117,.22);color:#9FE1CB;border:1px solid rgba(93,202,165,.45)}.cs-o{background:rgba(216,90,48,.2);color:#F5C4B3;border:1px solid rgba(240,153,123,.45)}.cs-f{background:rgba(76,175,110,.18);color:#C0DD97;border:1px solid rgba(151,196,89,.4)}.cs-sp{background:rgba(255,212,71,.14);color:var(--gold);border:1px solid rgba(255,212,71,.4)}.cs-g{background:var(--gold);color:#14100A;font-weight:800;text-align:center}
+.cs-x{position:absolute;right:4px;top:1px;cursor:pointer;opacity:.7}.cs-add{font-size:11px;padding:3px;border-radius:7px;border:1px dashed var(--line);text-align:center;color:var(--muted);cursor:pointer}
+.cs-side{overflow:auto}.cs-rec{padding:7px 0;border-top:1px solid var(--line)}.cs-bar{width:160px;height:9px;border-radius:6px;background:rgba(0,0,0,.35);overflow:hidden;display:flex}
+.cs-cap{padding:5px 0;border-top:1px solid var(--line);display:flex;gap:6px;align-items:center;flex-wrap:wrap}.cs-beef{padding:8px;border-radius:8px;background:rgba(232,52,63,.12);border:1px solid rgba(232,52,63,.35);margin-bottom:6px;font-size:12px}
+.cs-meter{display:flex;gap:4px;margin:8px 0}.cs-seg{flex:1;height:10px;border-radius:4px;background:rgba(0,0,0,.3)}.cs-seg.sweet{outline:1px solid var(--gold)}.cs-seg.on{background:var(--green)}
+.cs-addrow{padding:8px 0;border-top:1px solid var(--line)}.cs-addrow>div{margin-top:5px;display:flex;flex-wrap:wrap;gap:4px}.cs-dec{padding:8px 0;border-top:1px solid var(--line)}.cs-dec>div{margin-top:5px}
+.half-talk{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px;border:1px solid var(--gold);border-radius:8px;margin-bottom:6px}
 .cap-ban{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:60;background:#3a1212;border:1px solid var(--red);color:#ffb3b3;padding:4px 10px;border-radius:8px;font-size:12px;display:flex;gap:10px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.5)}.ps-wrap{display:flex;flex-direction:column;height:100%;min-height:0}.ps-scroll{flex:1;min-height:0;overflow:auto}
 .pp-modal{width:min(96vw,1080px);max-width:none;background:#0d1f16;border:1px solid var(--gold);border-radius:12px;padding:10px 12px}.pp-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}.pp-scroll{max-height:62vh;overflow:auto}.pp-tbl td{vertical-align:middle}.pp-tag{font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:6px;white-space:nowrap}.pp-tag.r{background:rgba(192,57,43,.25);color:#ff8a8a}.pp-tag.y{background:rgba(242,162,74,.2);color:#F2A24A}.pp-tag.g{background:rgba(76,208,125,.18);color:#7fe0a1}.pp-tag.n{background:rgba(255,255,255,.07);color:#aab}.at-grid{display:grid;grid-template-columns:1fr 1fr 2fr;gap:6px;flex:1;min-height:0}.at-grid .at-wide2{grid-column:span 2}.at-row{display:flex;align-items:center;gap:6px;font-size:11.5px;padding:2px 0;border-bottom:1px solid var(--line)}.at-row b{width:28px;color:var(--gold)}.at-row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.at-row .pl-sel{max-width:84px}.at-top5{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;overflow:auto;max-height:100%}.at-ph{color:var(--gold);font-weight:800;font-size:11px}.at-t{display:flex;flex-direction:column;font-size:11px;padding:1px 0;border-bottom:1px solid var(--line)}.th-card{border:1px solid var(--line);border-radius:8px;padding:5px 7px;margin-bottom:5px;font-size:12px}
 .gm-run{font-size:10.5px;border:1px solid var(--line);border-radius:6px;padding:3px 6px;margin-bottom:4px;max-height:64px;overflow:auto}.btn.gm-on{background:#2f7a4a;color:#fff;border-color:#2f7a4a}.btn.gm-off{background:#8a2a1a;color:#fff;border-color:#8a2a1a}
@@ -3056,6 +3068,617 @@ function psTabHTML(t){
   }
   return '<div class="ps-wrap">'+head+'<div class="ps-scroll">'+body+'</div><div class="sub" style="font-size:10px;margin-top:4px">16 spots, 6 veterans. Young = 2 or fewer seasons in the league. Promote up to 2 per game, 3 times per player each season. Other teams can sign your squad players to their 53. Squad pay counts on the cap.</div></div>';
 }
+/* ================= COACH WEEK: schedule, energy, locker room, community ================= */
+const CS_COST = {room:5, one:6, owner:8, gm:6, charity:12, family:-10, film:5};
+const CS_ACT_NAME = {room:'Room', one:'1-on-1', owner:'Owner lunch', gm:'GM meeting', charity:'Charity', family:'Family time', film:'Extra film'};
+const CS_CHARITY = [['camp','Kids camp',12],['hosp','Hospital visit',10],['food','Food drive',10],['school','School talk',8],['gala','Charity gala',14]];
+const CS_ROOMS = ['QB','RB','WR','TE','OL','DL','LB','CB','S','ST'];
+const CS_CLIQUES = {vets:'Vets', young:'Young core', skill:'Skill players', ol:'O-line', front:'Front seven', db:'Secondary'};
+const CS_PERS = ['leader','hothead','quiet','diva','pro'];
+const CS_PERS_NAME = {leader:'Leader', hothead:'Hothead', quiet:'Quiet', diva:'Diva', pro:'Pro'};
+let csTab = 'plan';
+function csOn(){ return G && G.mode === 'coachgm' && !G.unemployed && G.userTeam != null && !isCoord() && !isPosCoach(); }
+function csAuto(){ return (G.cs && G.cs.mode === 'auto') || (typeof window !== 'undefined' && window.__noRender) || !!G.__capAuto; }
+function csS(){
+  if(!G.cs) G.cs = {en:80, mood:60, capt:null, cl:{}, beef:[], roomV:{}, char:{y:G.year, n:0, log:[]}, tree:[], trust:{OC:50, DC:50, GM:50, TR:50, SC:50}, ovr:{OC:0, DC:0}, owner:50, mode:'ask', post:null, lastRes:null, log:[]};
+  const S = G.cs; if(!S.char || S.char.y !== G.year) S.char = {y:G.year, n:0, log:[]};
+  return S;
+}
+function csWkIdx(){ return G.year*40 + (G.week||0); }
+function csKey(){ return G.year+':'+G.week+':'+G.phase; }
+function csHash(n){ n = (n*2654435761) >>> 0; return n; }
+function csPers(p){ if(!p.pers) p.pers = CS_PERS[csHash(p.id*13+7) % CS_PERS.length]; return p.pers; }
+function csCoordStyle(c){ if(!c) return 'balanced'; if(!c.style) c.style = ['aggressive','conservative','balanced'][csHash((c.id||1)*31+3) % 3]; return c.style; }
+function csGrpOf(p){ return ['K','P','LS'].includes(p.pos) ? 'ST' : p.pos; }
+function csCliqueKeys(p){ const k = []; const yrs = p.ent && p.ent.y != null ? G.year - p.ent.y : Math.max(0, p.age - 22);
+  if(p.age >= 29) k.push('vets'); else if(yrs <= 2) k.push('young');
+  if(['QB','RB','WR','TE'].includes(p.pos)) k.push('skill'); else if(p.pos === 'OL') k.push('ol'); else if(['DL','LB'].includes(p.pos)) k.push('front'); else if(['CB','S'].includes(p.pos)) k.push('db');
+  return k; }
+function csRoomClique(g){ return ['QB','RB','WR','TE'].includes(g) ? 'skill' : g === 'OL' ? 'ol' : ['DL','LB'].includes(g) ? 'front' : ['CB','S'].includes(g) ? 'db' : null; }
+function csMembers(k){ return meT().roster.filter(p => !p.psElev && csCliqueKeys(p).includes(k)); }
+function csLeader(k){ const S = csS(), cap = (S.capt && S.capt.ids) || []; return csMembers(k).sort((a,b) => (b.rating + b.age*.6 + (cap.includes(b.id)?8:0)) - (a.rating + a.age*.6 + (cap.includes(a.id)?8:0)))[0] || null; }
+function csClique(k){ const S = csS(); if(!S.cl[k]) S.cl[k] = {m:60, lead:null}; return S.cl[k]; }
+function csMoodCalc(){ const S = csS(); const ks = Object.keys(CS_CLIQUES), ms = ks.map(k => csClique(k).m); S.mood = Math.round(clamp(ms.reduce((a,b)=>a+b,0)/ms.length, 0, 100)); return S.mood; }
+function csBumpClique(k, d){ const c = csClique(k); c.m = clamp(Math.round((c.m + d)*10)/10, 0, 100); }
+function csBumpAll(d){ Object.keys(CS_CLIQUES).forEach(k => csBumpClique(k, d)); csMoodCalc(); }
+function csBumpPlayer(p, d){ csCliqueKeys(p).forEach(k => csBumpClique(k, d)); csMoodCalc(); }
+function csMoodWord(m){ return m >= 75 ? 'Great' : m >= 60 ? 'Good' : m >= 45 ? 'Uneasy' : m >= 30 ? 'Tense' : 'Toxic'; }
+function csMoodCol(m){ return m >= 60 ? 'var(--green)' : m >= 45 ? 'var(--gold)' : 'var(--red)'; }
+function csEnergy(d){ const S = csS(); S.en = clamp(Math.round((S.en + d)*10)/10, 0, 100); }
+function csTired(){ return csS().en < 30; }
+function csLog(line){ const W = G.wk; if(W && W.rc) W.rc.push(line); }
+function csFeed(txt){ try { const M = ensureMedia(); if(M && M.feed) M.feed.unshift({who:'League Ledger', txt, y:G.year, w:G.week, likes:0}); } catch(e){} }
+/* ---------- captains ---------- */
+function csVoteCaptains(){
+  const me = meT(), S = csS();
+  const sc = p => p.rating*.5 + Math.min(10, p.age - 21)*1.6 + relCoach(p)*.2 + (p.pos === 'QB' ? 6 : 0) + (csPers(p) === 'leader' ? 10 : csPers(p) === 'pro' ? 4 : csPers(p) === 'diva' ? -6 : csPers(p) === 'hothead' ? -4 : 0);
+  const ids = me.roster.filter(p => !p.psElev && !p.ir).sort((a,b) => sc(b) - sc(a)).slice(0, 4).map(p => p.id);
+  S.capt = {y:G.year, ids, voted:ids.slice(), own:[]};
+}
+function csCaptains(){ const S = csS(); if(!S.capt || S.capt.y !== G.year) csVoteCaptains(); const me = meT(); S.capt.ids = S.capt.ids.filter(id => me.roster.some(p => p.id === id)); return S.capt; }
+function csAppoint(outId, inId){
+  const C = csCaptains(), me = meT(), o = me.roster.find(p => p.id === outId), n = me.roster.find(p => p.id === inId); if(!o || !n || C.ids.includes(inId)) return;
+  C.ids = C.ids.map(id => id === outId ? inId : id); C.own.push(inId);
+  if(C.voted.includes(outId)){ bumpRel(o, 'coach', -6); csBumpPlayer(o, -8); }
+  bumpRel(n, 'coach', 5); logEv(n, 'ct', 'Named a team captain', 1);
+  save(); render();
+}
+/* ---------- weekly locker room drift, beefs ---------- */
+function csAfterGame(r){
+  const S = csS(); if(!r) return;
+  const d = r.won ? 2 : (r.op - r.my >= 17 ? -4 : -2);
+  Object.keys(CS_CLIQUES).forEach(k => { const c = csClique(k); c.m += (60 - c.m) * .12; });
+  csBumpAll(d);
+  // clique leaders that left the building
+  Object.keys(CS_CLIQUES).forEach(k => { const c = csClique(k), L = csLeader(k);
+    if(c.lead && (!L || L.id !== c.lead) && !meT().roster.some(p => p.id === c.lead)){ csBumpClique(k, -15); csLog(CS_CLIQUES[k]+' lost their leader. Mood -15.'); }
+    c.lead = L ? L.id : null; });
+  // rooms you ignore start to feel it
+  const now = csWkIdx(); CS_ROOMS.forEach(g => { const v = S.roomV[g]; const k = csRoomClique(g); if(k && (v == null ? now - (G.year*40) : now - v) >= 4) csBumpClique(k, -1.5); });
+  const C = csCaptains(), me = meT(); const cr = C.ids.map(id => me.roster.find(p => p.id === id)).filter(Boolean);
+  if(cr.length && cr.reduce((a,p)=>a+relCoach(p),0)/cr.length >= 55) csBumpAll(1);
+  // beef heat
+  S.beef = S.beef.filter(b => !b.done && me.roster.some(p => p.id === b.a) && me.roster.some(p => p.id === b.b));
+  S.beef.forEach(b => { b.heat++; if(b.heat >= 3){ csBumpAll(-2); [b.a,b.b].forEach(id => { const p = me.roster.find(x => x.id === id); if(p) p.form = clamp((p.form==null?100:p.form) - 3, 0, 100); }); } });
+  if(csAuto()) S.beef.filter(b => !b.done && b.heat >= 2 && S.en >= 20).forEach(b => csBeefAct(b.id, 'private', true));
+  if(S.beef.length < 2 && Math.random() < .10 + (r.won ? 0 : .08) + (S.mood < 45 ? .08 : 0)) csNewBeef(r);
+  csMoodCalc();
+}
+function csNewBeef(r){
+  const me = meT(), S = csS(), pool = me.roster.filter(p => !p.psElev && !p.ir && p.rating >= 60);
+  const pairs = [];
+  ['WR','RB','TE','CB','DL','LB'].forEach(pos => { const g = pool.filter(p => p.pos === pos).sort((a,b) => b.rating - a.rating); if(g.length >= 2) pairs.push([g[0], g[1], pos === 'WR' || pos === 'TE' ? 'targets' : 'snaps']); });
+  const v = pool.filter(p => p.age >= 30), y = pool.filter(p => p.age <= 24 && p.rating >= 70); if(v.length && y.length) pairs.push([pick(v), pick(y), 'respect']);
+  const hot = pool.filter(p => csPers(p) === 'hothead'); if(hot.length && pool.length > 2) pairs.push([pick(hot), pick(pool.filter(p => !hot.includes(p))), 'words']);
+  if(!pairs.length) return; const [a, b, why] = pick(pairs); if(!a || !b || a.id === b.id) return;
+  const txt = {targets:'fighting over targets', snaps:'fighting over snaps', respect:'vet vs rookie respect', words:'trading words in the film room'}[why];
+  S.beef.push({id:G.nextId++, a:a.id, b:b.id, why:txt, heat:1, wk:csWkIdx(), done:false});
+  csLog('Locker room: '+a.name+' and '+b.name+' are '+txt+'.');
+}
+function csBeefAct(id, how, quiet){
+  const S = csS(), b = S.beef.find(x => x.id === id), me = meT(); if(!b) return;
+  const A = me.roster.find(p => p.id === b.a), B = me.roster.find(p => p.id === b.b); if(!A || !B){ b.done = true; render(); return; }
+  if(how === 'a' || how === 'b'){ const W = how === 'a' ? A : B, L = how === 'a' ? B : A; bumpRel(W, 'coach', 6); bumpRel(L, 'coach', -10); L.form = clamp((L.form==null?100:L.form) - 4, 0, 100); csBumpPlayer(L, -4); b.done = true; csNote('Sided with '+W.name+' over '+L.name+'.'); }
+  else if(how === 'private'){ if(csS().en < 6){ alert('Not enough energy.'); return; } csEnergy(-6);
+    const C = csCaptains(), capHelp = C.ids.some(cid => { const c = me.roster.find(p => p.id === cid); return c && csCliqueKeys(c).some(k => csCliqueKeys(A).includes(k) || csCliqueKeys(B).includes(k)); }) ? .15 : 0;
+    const odds = clamp(.5 + capHelp + (relCoach(A) + relCoach(B) - 100)/200 - (csTired() ? .15 : 0), .15, .9);
+    if(Math.random() < odds){ b.done = true; bumpRel(A, 'coach', 3); bumpRel(B, 'coach', 3); csBumpAll(2); csNote('Squashed the beef between '+A.name+' and '+B.name+' in a private meeting.'); }
+    else { b.heat++; csNote('Private meeting with '+A.name+' and '+B.name+' went badly. It is getting worse.'); } }
+  else if(how === 'ignore'){ b.ign = true; }
+  if(!quiet){ save(); render(); }
+}
+function csNote(t){ const S = csS(); S.log.unshift({y:G.year, w:G.week, t}); if(S.log.length > 40) S.log.length = 40; }
+/* ---------- the week ---------- */
+function csOpp(){ const g = inGameWeek() ? (G.phase === 'playoffs' ? playoffUserGame() : userGame()) : null; if(!g) return null; return G.teams[g.a === G.userTeam ? g.b : g.a]; }
+function csMeetDays(gd){ const pl = prPlan(), out = []; for(let d = 0; d < gd - 1; d++) if((pl.days[d]||'full') !== 'off') out.push(d); return out; }
+function csMeetTheme(d, gd){ const ds = csMeetDays(gd), i = ds.indexOf(d); if(i < 0) return null; return i === 0 ? 'film' : i === ds.length - 1 ? 'keys' : i === 1 ? 'install' : 'standard'; }
+const CS_MEET = {
+  film:{n:'Own the film', tones:[['acc','Accountability'],['enc','Encourage'],['move','Move on']]},
+  install:{n:'Install', tones:[['focus','Focused install'],['quick','Quick and loose']]},
+  standard:{n:'The standard', tones:[['tight','Tighten up'],['loose','Lighten up']]},
+  keys:{n:'Opponent keys', tones:[['star','Stop their star'],['to','Win turnovers'],['run','Run our game']]}
+};
+const CS_SPEECH = [['fire','Fire them up'],['calm','Calm focus'],['loose','No pressure'],['challenge','Challenge them']];
+function wk(){
+  if(!csOn() || !inGameWeek()) return null;
+  const k = csKey(); if(G.wk && G.wk.k === k) return G.wk;
+  const S = csS(), prev = G.wk;
+  // close out anything left from last week
+  if(S.post && !S.post.done) csPostTalk(S.post.def, true);
+  if(prev && prev.rest) prev.rest.forEach(id => { const pl = prPlan(); if(pl.inten[id] === 'rest') delete pl.inten[id]; });
+  if(prev && prev.script0 != null) prPlan().script = prev.script0;
+  { const gap = S.lastWkIdx != null ? Math.max(1, csWkIdx() - S.lastWkIdx) : 0; csEnergy(35 * Math.min(3, gap)); S.lastWkIdx = csWkIdx(); }
+  csCaptains();
+  const gd = userGameDow();
+  G.wk = {k, gd, plan:{}, done:{}, dec:{}, recs:[], msgs:[], fx:{prep:0, sp:0}, rc:[], recap:null, sp:{}, coord:null, rest:[], script0:null};
+  const r = lastUserResult(); if(r && S.lastRes !== G.year+':'+(G.week-1)+':'+r.my+'-'+r.op){ S.lastRes = G.year+':'+(G.week-1)+':'+r.my+'-'+r.op; csAfterGame(r); }
+  csMakeRecs(); csMakeMsgs(); csMakeCoord(); wkAutoPlan();
+  return G.wk;
+}
+function wkAutoPlan(){
+  const W = G.wk, S = csS(), me = meT(), gd = W.gd, pl = prPlan(); W.plan = {};
+  for(let d = 0; d < gd; d++) W.plan[d] = [];
+  let bank = S.en + 35 - 75 - csLockedCost();
+  const add = (d, a) => { if(d < 0 || d >= gd) return false; const c = CS_COST[a.t]||0; if(c > 0 && bank - c < 0) return false; bank -= c; W.plan[d].push(a); return true; };
+  const days = []; for(let d = 0; d < gd; d++) days.push(d);
+  const off = days.find(d => (pl.days[d]||'full') === 'off'); const freeDay = off != null ? off : Math.min(1, gd-1);
+  if(S.en < 45) add(freeDay, {t:'family'});
+  const now = csWkIdx(), rooms = CS_ROOMS.filter(g => g !== 'ST').sort((a,b) => (S.roomV[a]==null ? -1 : S.roomV[a]) - (S.roomV[b]==null ? -1 : S.roomV[b]));
+  add(0, {t:'room', g:rooms[0]});
+  const low = me.roster.filter(p => !p.psElev && p.rating >= 70 && relCoach(p) < 48).sort((a,b) => relCoach(a) - relCoach(b))[0];
+  if(low) add(Math.min(2, gd-1), {t:'one', pid:low.id});
+  const pace = Math.min(3, Math.floor(((G.week||1) + 2) / 5));
+  if(G.phase === 'hub' && S.char.n < Math.min(4, pace)) add(freeDay, {t:'charity', c:'camp', pid:null});
+  if(G.confidence < 45 && (G.week % 3 === 0)) add(Math.min(3, gd-1), {t:'owner'});
+  if(G.week % 4 === 1) add(Math.min(3, gd-1), {t:'gm'});
+  if(rooms[1]) add(Math.min(2, gd-1), {t:'room', g:rooms[1]});
+}
+function csLockedCost(){ const W = G.wk; if(!W) return 0; return 3 + csMeetDays(W.gd).length*2 + 3 + 2 + 4; }
+function csPlanCost(){ const W = G.wk; if(!W) return 0; let c = 0; Object.keys(W.plan).forEach(d => { if(!W.done[d]) W.plan[d].forEach(a => c += CS_COST[a.t]||0); }); return c; }
+function csLockedLeft(){ const W = G.wk; if(!W) return 0; let c = 0; for(let d = G.practiceDay||0; d < W.gd; d++){ if(d === 0) c += 3; if(csMeetTheme(d, W.gd)) c += 2; if(d === W.gd-1) c += 5; } return c + 4; }
+function csAddAct(d, a){ const W = wk(); if(!W || W.done[d]) return; if(a.t === 'charity' && Object.values(W.plan).some(l => l.some(x => x.t === 'charity'))){ alert('One charity event per week.'); return; } W.plan[d].push(a); closeModal(); save(); render(); }
+function csDelAct(d, i){ const W = wk(); if(!W || W.done[d]) return; W.plan[d].splice(i, 1); save(); render(); }
+function csResetPlan(){ wk(); wkAutoPlan(); save(); render(); }
+function csSetMode(m){ csS().mode = m; save(); render(); }
+/* ---------- Monday staff recommendations ---------- */
+function csMakeRecs(){
+  const W = G.wk, me = meT(), opp = csOpp(), r = lastUserResult(), st = G.staff || {};
+  const add = (who, role, txt, kind, data) => W.recs.push({id:W.recs.length+1, who, role, txt, kind, data:data||{}, st:null});
+  const oc = st.OC, dc = st.DC;
+  if(r && r.my < 20) add(oc ? 'OC '+oc.name.split(' ').pop() : 'Offense', 'OC', 'We scored '+r.my+'. Run the red zone script this week.', 'script', {s:'rz'});
+  else add(oc ? 'OC '+oc.name.split(' ').pop() : 'Offense', 'OC', csCoordStyle(oc) === 'aggressive' ? 'Add shot plays and tempo looks in install.' : 'Keep it simple: base script, protect the ball.', 'prep');
+  if(opp){ const star = opp.roster.filter(p => ['QB','WR','TE','RB'].includes(p.pos) && !p.ir).sort((a,b) => b.rating - a.rating)[0];
+    if(star) add(dc ? 'DC '+dc.name.split(' ').pop() : 'Defense', 'DC', star.name+' ('+star.spot+' '+star.rating+') is their engine. '+(csCoordStyle(dc) === 'aggressive' ? 'Blitz him off his spot.' : 'Bracket him and keep it in front.'), 'prep'); }
+  const tired = me.roster.filter(p => !p.psElev && !p.ir && !p.injWeeks && (p.fatigue||0) >= 55 && p.rating >= 68).sort((a,b) => (b.fatigue||0) - (a.fatigue||0))[0];
+  if(tired) add('Trainer', 'TR', tired.name+' is worn down (fatigue '+Math.round(tired.fatigue)+'). Rest him this week.', 'rest', {pid:tired.id});
+  if(opp) add('Scouts', 'SC', esc(opp.city)+' '+pick(['blitzes '+RI(30,46)+'% on 3rd down','runs '+RI(55,68)+'% of 1st downs','goes deep '+RI(14,22)+'% of the time','plays man '+RI(55,72)+'% in the red zone'])+'. Build the plan around it.', 'prep');
+  const need = typeof teamNeedSpot === 'function' ? teamNeedSpot(me) : null;
+  if(need && activeCount(me) < rosterLimit() && capRoom(me) > minSalary()){
+    const worst = me.roster.filter(p => matchesUnit(p, need) && !p.ir).sort((a,b) => a.rating - b.rating)[0];
+    const fa = G.fa.filter(p => matchesUnit(p, need) && !p.injWeeks && p.rating > (worst ? worst.rating : 0) && salaryFor(p.rating, p.pos, p.age) <= Math.max(minSalary()*1.6, capRoom(me)*.4)).sort((a,b) => b.rating - a.rating)[0];
+    if(fa) add(G.gm ? 'GM '+G.gm.name.split(' ').pop() : 'GM', 'GM', need+' depth is thin. '+fa.name+' ('+fa.rating+') is available for '+money(salaryFor(fa.rating, fa.pos, fa.age))+'.', 'claim', {pid:fa.id});
+  }
+}
+function csRec(id, ok){
+  const W = wk(); if(!W) return; const r = W.recs.find(x => x.id === id); if(!r || r.st) return;
+  const S = csS(), pl = prPlan(), me = meT();
+  r.st = ok ? 'ok' : 'no';
+  if(S.trust[r.role] != null) S.trust[r.role] = clamp(S.trust[r.role] + (ok ? 1 : -1.5), 0, 100);
+  if(ok){
+    if(r.kind === 'script'){ if(W.script0 == null) W.script0 = pl.script; pl.script = r.data.s; W.fx.prep += 1; }
+    else if(r.kind === 'prep') W.fx.prep += 1;
+    else if(r.kind === 'rest'){ pl.inten[r.data.pid] = 'rest'; W.rest.push(r.data.pid); }
+    else if(r.kind === 'claim'){ const i = G.fa.findIndex(p => p.id === r.data.pid); if(i >= 0 && activeCount(me) < rosterLimit()){ const p = G.fa[i]; G.fa.splice(i, 1); p.salary = salaryFor(p.rating, p.pos, p.age); p.years = 1; p.contract = null; p.dressed = true; joinSet(p, me, 'fa', 'GM claim'); me.roster.push(p); logOwnerMove('Signed '+p.name+' ('+p.spot+') on the GM\'s recommendation.'); } else r.st = 'gone'; }
+    if(r.role === 'OC' || r.role === 'DC'){ const c = (G.staff||{})[r.role]; if(c) bumpCoachRel(c, 1); }
+  } else if(r.role === 'OC' || r.role === 'DC'){ const c = (G.staff||{})[r.role]; if(c) bumpCoachRel(c, -1); }
+  save(); render();
+}
+function csRecsDefault(){ const W = G.wk; if(!W) return; W.recs.filter(r => !r.st).forEach(r => csRec(r.id, r.kind !== 'claim' || csS().trust.GM >= 45)); }
+/* ---------- Saturday coaches meeting ---------- */
+function csMakeCoord(){
+  const W = G.wk, st = G.staff || {}, opp = csOpp(), me = meT();
+  const stronger = opp ? ovr(opp) > ovr(me) + 2 : false;
+  W.coord = {};
+  ['OC','DC'].forEach(role => { const c = st[role]; const sty = csCoordStyle(c);
+    const sug = role === 'OC' ? (sty === 'aggressive' ? 'Push tempo, go for it on 4th and short' : sty === 'conservative' ? 'Lean on the run, play field position' : 'Balanced: take shots off play action')
+      : (sty === 'aggressive' ? 'Send pressure on passing downs' : sty === 'conservative' ? 'Play coverage, keep everything in front' : 'Mix it: disguise and rotate');
+    const fit = sty === 'balanced' ? .55 : (sty === 'aggressive') === stronger ? .7 : .4;
+    W.coord[role] = {name: c ? c.name : (role === 'OC' ? 'Offense' : 'Defense'), sty, sug, fit, st:null}; });
+}
+function csCoord(role, ok){
+  const W = wk(); if(!W || !W.coord || !W.coord[role] || W.coord[role].st) return;
+  const C = W.coord[role], S = csS(), c = (G.staff||{})[role];
+  C.st = ok ? 'ok' : 'no';
+  if(ok){ S.ovr[role] = 0; if(c) bumpCoachRel(c, 2); if(Math.random() < C.fit) W.fx.prep += 1; }
+  else { S.ovr[role] = (S.ovr[role]||0) + 1; if(c) bumpCoachRel(c, -2); if(S.ovr[role] >= 3 && c){ bumpCoachRel(c, -4); csNote((role)+' '+c.name+' is frustrated: overridden '+S.ovr[role]+' weeks running.'); } W.fx.prep += .5; }
+  save(); render();
+}
+/* ---------- player messages ---------- */
+const CS_MSG = {
+  targets:{need:p => ['WR','TE','RB'].includes(p.pos) && p.rating >= 68, txt:p => '"Coach, I barely saw the ball last week. I want my shot."', ch:[['promise','Promise more looks'],['earn','Earn it in practice'],['meet','Meet tomorrow (-6)']], def:'earn'},
+  baby:{need:p => p.age >= 24 && p.rating >= 65, txt:p => '"My wife is due this weekend. Can I miss the game to be there?"', ch:[['go','Go be with family'],['fly','Fly back for kickoff'],['stay','We need you here']], def:'go'},
+  apology:{need:p => p.rating >= 60, txt:p => '"Sorry about last week. That one is on me."', ch:[['forgive','Forgive him'],['fine','Fine him'],['bench','Sit him a series']], def:'forgive'},
+  celebrate:{need:p => ['WR','RB','TE','CB'].includes(p.pos), txt:p => '"I got a new TD celebration ready. You good with it?"', ch:[['yes','Have fun'],['no','Act like you have been there']], def:'yes'},
+  snaps:{need:p => p.rating >= 66 && p.dressed !== false, txt:p => '"I can start for this team. When do I get real snaps?"', ch:[['promise','Promise snaps'],['role','Explain his role'],['meet','Meet tomorrow (-6)']], def:'role'},
+  charity:{need:p => relCoach(p) >= 50, txt:p => '"I am doing a youth clinic Tuesday. Want to come out?"', ch:[['join','Join him (charity event)'],['pass','Pass this time']], def:'join', defF:() => csS().char.n < 3 ? 'join' : 'pass'},
+  family:{need:p => p.age >= 23, txt:p => '"Family emergency back home. I need a few days."', ch:[['leave','Take the time, miss the game'],['support','Go, be back for the game']], def:'support'}
+};
+function csMakeMsgs(){
+  const W = G.wk, me = meT(), n = Math.random() < .55 ? 1 : Math.random() < .5 ? 2 : 0;
+  const used = new Set();
+  for(let i = 0; i < n; i++){
+    const keys = Object.keys(CS_MSG).filter(k => !used.has(k)), k = pick(keys); used.add(k);
+    const cand = me.roster.filter(p => !p.psElev && !p.ir && !p.injWeeks && CS_MSG[k].need(p));
+    if(!cand.length) continue;
+    const p = pick(cand), d = Math.min(W.gd - 1, RI(0, Math.max(0, W.gd - 2)));
+    W.msgs.push({id:i+1, k, pid:p.id, d, ch:null});
+  }
+}
+function csMsg(id, c){
+  const W = wk(); if(!W) return; const m = W.msgs.find(x => x.id === id); if(!m || m.ch) return;
+  m.ch = c; const p = meT().roster.find(x => x.id === m.pid); if(!p){ save(); render(); return; }
+  const rel = v => bumpRel(p, 'coach', v), form = v => p.form = clamp((p.form==null?100:p.form) + v, 0, 100);
+  const out = v => { p.injWeeks = Math.max(p.injWeeks||0, v); p.injName = 'Personal leave'; };
+  switch(m.k + ':' + c){
+    case 'targets:promise': rel(5); { const r2 = meT().roster.filter(x => x.pos === p.pos && x.id !== p.id).sort((a,b) => b.rating - a.rating)[0]; if(r2) bumpRel(r2, 'coach', -2); } break;
+    case 'targets:earn': rel(-3); form(2); break;
+    case 'snaps:promise': rel(5); { const st = meT().roster.filter(x => x.spot === p.spot && x.id !== p.id).sort((a,b) => b.rating - a.rating)[0]; if(st) bumpRel(st, 'coach', -3); } break;
+    case 'snaps:role': rel(-1); break;
+    case 'targets:meet': case 'snaps:meet': { const d = Math.min(W.gd - 1, (G.practiceDay||0) + 1); if(W.plan[d]) W.plan[d].push({t:'one', pid:p.id}); } break;
+    case 'baby:go': rel(8); out(1); csBumpPlayer(p, 2); break;
+    case 'baby:fly': rel(2); form(-6); break;
+    case 'baby:stay': rel(-10); csBumpPlayer(p, -3); break;
+    case 'apology:forgive': rel(4); break;
+    case 'apology:fine': rel(-4); csBumpAll(1); G.cash = Math.round(((G.cash||0) + .05)*100)/100; break;
+    case 'apology:bench': rel(-2); csBumpAll(1); form(-2); break;
+    case 'celebrate:yes': rel(3); break;
+    case 'celebrate:no': rel(-2); break;
+    case 'charity:join': { rel(5); const d = W.plan[1] && !W.done[1] ? 1 : Math.min(W.gd - 1, (G.practiceDay||0)); if(W.plan[d] && !Object.values(W.plan).some(l => l.some(x => x.t === 'charity'))) W.plan[d].push({t:'charity', c:'camp', pid:p.id}); } break;
+    case 'charity:pass': rel(-2); break;
+    case 'family:leave': rel(10); out(1); break;
+    case 'family:support': rel(4); form(-4); break;
+  }
+  if(!p.persK && Math.random() < .3) p.persK = true;
+  save(); render();
+}
+/* ---------- running a day ---------- */
+function csDayDecisions(d){
+  const W = G.wk; if(!W) return [];
+  const out = [];
+  if(d === 0 && W.recs.some(r => !r.st)) out.push('recs');
+  const th = csMeetTheme(d, W.gd); if(th && !(W.dec[d] && W.dec[d].meet)) out.push('meet');
+  W.msgs.filter(m => m.d === d && !m.ch).forEach(m => out.push('msg'+m.id));
+  if(d === W.gd - 1){ if(W.coord && Object.values(W.coord).some(c => !c.st)) out.push('coord'); if(!W.sp.sat) out.push('sat'); }
+  W.plan[d] && W.plan[d].forEach((a, i) => { if(a.t === 'one' && !a.tone) out.push('one'+i); });
+  return out;
+}
+function csSetMeet(d, tone){ const W = wk(); if(!W) return; W.dec[d] = W.dec[d] || {}; W.dec[d].meet = tone; save(); render(); }
+function csSetOneTone(d, i, tone){ const W = wk(); if(!W || !W.plan[d] || !W.plan[d][i]) return; W.plan[d][i].tone = tone; save(); render(); }
+function csSetSat(t){ const W = wk(); if(!W) return; W.sp.sat = t; save(); render(); }
+function csMeetDefault(th){ const r = lastUserResult(); if(th === 'film') return r && !r.won ? 'acc' : 'enc'; if(th === 'install') return 'focus'; if(th === 'standard') return csS().mood < 50 ? 'loose' : 'tight'; return 'star'; }
+function csOneDefault(p){ if(!p.persK) return 'personal'; return {leader:'challenge', pro:'challenge', quiet:'personal', diva:'praise', hothead:'role'}[csPers(p)]; }
+function csSpeechScore(t, kind){
+  const S = csS(), me = meT(), opp = csOpp(), r = lastUserResult(), dog = opp && ovr(opp) > ovr(me) + 2, fav = opp && ovr(me) > ovr(opp) + 2;
+  const rival = opp && typeof rivalHeat === 'function' && rivalHeat(G.userTeam, opp.idx) >= 2;
+  let v = 0;
+  if(t === 'fire') v = (dog || rival) ? .008 : .002;
+  if(t === 'calm') v = fav ? .006 : .003;
+  if(t === 'loose') v = (S.mood < 45 || (r && !r.won)) ? .006 : .001;
+  if(t === 'challenge') v = (r && !r.won && S.mood >= 50) ? .008 : S.mood < 40 ? -.004 : .002;
+  if(t === 'fire' && S.mood < 35) v -= .004;
+  if(S.lastSp && S.lastSp.filter(x => x === t).length >= 2) v *= .5;
+  if(csTired()) v *= .6;
+  return v;
+}
+function csSpeechBest(){ return CS_SPEECH.map(x => x[0]).sort((a,b) => csSpeechScore(b) - csSpeechScore(a))[0]; }
+function csApplySpeech(t, kind){
+  const W = G.wk, S = csS(); if(!W) return 0; const v = csSpeechScore(t, kind) * (kind === 'sat' ? .6 : 1);
+  W.fx.sp = clamp((W.fx.sp||0) + v, -.008, .014);
+  S.lastSp = (S.lastSp||[]).concat([t]).slice(-3);
+  return v;
+}
+function csRunDay(d, auto){
+  const W = wk(); if(!W || W.done[d]) return;
+  const S = csS(), me = meT(), rc = W.rc = [];
+  if(auto) csResolveDay(d);
+  // forced rest when burned out
+  const burned = S.en < 10;
+  if(burned){ rc.push('Burned out. You stayed home today. Planned actions skipped.'); csEnergy(12); if(!W.burnHit){ W.burnHit = true; G.confidence = clamp(G.confidence - 2, 0, 100); csFeed('Is '+esc(me.city)+'\'s head coach running on empty? Staff say he is exhausted.'); } }
+  if(d === 0 && W.recs.length){ csEnergy(-3); const ok = W.recs.filter(r => r.st === 'ok').length; rc.push('Staff meeting: approved '+ok+' of '+W.recs.length+' recommendations.'); }
+  const th = csMeetTheme(d, W.gd);
+  if(th){ csEnergy(-2); const t = (W.dec[d] && W.dec[d].meet) || csMeetDefault(th), r = lastUserResult(), mult = csTired() ? .6 : 1;
+    const fx = {acc: r && !r.won ? [1,1] : [-1,0], enc:[r && !r.won ? 2 : 1, 0], move:[0,0], focus:[0,1], quick:[1,0], tight:[0,0], loose:[2,0], star:[0,1], to:[0,1], run:[0,1]}[t] || [0,0];
+    csBumpAll(fx[0]*mult); W.fx.prep += fx[1]*mult; if(t === 'tight') me.roster.forEach(p => p.form = clamp((p.form==null?100:p.form) + 1, 0, 100));
+    rc.push('Team meeting ('+CS_MEET[th].n+'): '+((CS_MEET[th].tones.find(x => x[0] === t)||[0,t])[1])+'.'); }
+  if(!burned) (W.plan[d]||[]).forEach(a => csRunAct(a, rc));
+  W.msgs.filter(m => m.d === d && m.ch).forEach(m => { const p = me.roster.find(x => x.id === m.pid); if(p) rc.push('Answered '+p.name+': '+((CS_MSG[m.k].ch.find(x => x[0] === m.ch)||[0,m.ch])[1])+'.'); });
+  if(d === W.gd - 1){ csEnergy(-3); const C = W.coord || {}; Object.keys(C).forEach(role => rc.push('Coaches meeting: '+(C[role].st === 'ok' ? 'went with ' : 'overrode ')+role+' plan ('+C[role].sug.toLowerCase()+').'));
+    csEnergy(-2); const t = W.sp.sat || csSpeechBest(); W.sp.sat = t; const v = csApplySpeech(t, 'sat'); rc.push('Team speech: '+CS_SPEECH.find(x => x[0] === t)[1]+'. '+(v >= .004 ? 'The room was locked in.' : v > 0 ? 'It landed okay.' : 'It fell flat.')); }
+  W.done[d] = true;
+  W.recap = {d, lines:rc.slice(), en:S.en};
+  csMoodCalc();
+}
+function csResolveDay(d){
+  const W = G.wk; if(!W) return;
+  if(d === 0) csRecsDefault();
+  const th = csMeetTheme(d, W.gd); if(th){ W.dec[d] = W.dec[d] || {}; if(!W.dec[d].meet) W.dec[d].meet = csMeetDefault(th); }
+  W.msgs.filter(m => m.d === d && !m.ch).forEach(m => csMsg(m.id, CS_MSG[m.k].defF ? CS_MSG[m.k].defF() : CS_MSG[m.k].def));
+  (W.plan[d]||[]).forEach(a => { if(a.t === 'one' && !a.tone){ const p = meT().roster.find(x => x.id === a.pid); a.tone = p ? csOneDefault(p) : 'personal'; } });
+  if(d === W.gd - 1){ if(W.coord) Object.keys(W.coord).forEach(r => { if(!W.coord[r].st) csCoord(r, true); }); if(!W.sp.sat) W.sp.sat = csSpeechBest(); }
+}
+function csRunAct(a, rc){
+  const S = csS(), me = meT(), tired = csTired(), cost = CS_COST[a.t]||0;
+  if(cost > 0 && S.en < cost){ rc.push('Too tired for '+CS_ACT_NAME[a.t].toLowerCase()+'. Skipped.'); return; }
+  csEnergy(-cost);
+  const m = tired ? .6 : 1, back = tired && Math.random() < .2;
+  if(a.t === 'family'){ rc.push('Family time. Energy +10.'); return; }
+  if(a.t === 'film'){ G.wk.fx.prep += 1*m; rc.push('Extra film study. Game prep +1.'); return; }
+  if(a.t === 'room'){
+    const g = a.g, ps = me.roster.filter(p => csGrpOf(p) === g && !p.psElev); S.roomV[g] = csWkIdx();
+    let dev = 0; ps.forEach(p => { bumpRel(p, 'coach', back ? -1 : 2*m); p.form = clamp((p.form==null?100:p.form) + 1, 0, 100); if(p.age <= 24 && !back && Math.random() < .2*m && p.rating < (p.pot || p.ceiling || p.rating + 3)){ p.rating++; dev++; } });
+    const k = csRoomClique(g); if(k) csBumpClique(k, back ? -1 : 3*m);
+    const pc = G.staff && G.staff.pos && G.staff.pos[g]; if(pc) bumpCoachRel(pc, 2);
+    rc.push((back ? 'Tired and short in the '+g+' room. It did not land.' : 'Spent time in the '+g+' room.')+(dev ? ' '+dev+' young player'+(dev>1?'s':'')+' improved.' : ''));
+    return;
+  }
+  if(a.t === 'one'){
+    const p = me.roster.find(x => x.id === a.pid); if(!p){ rc.push('1-on-1 canceled: player gone.'); return; }
+    const t = a.tone || csOneDefault(p), pr = csPers(p);
+    const tab = {praise:{quiet:[5,3], diva:[5,3], pro:[2,1], leader:[2,1], hothead:[1,1]}, challenge:{leader:[3,4], pro:[3,4], hothead:[-6,-2], diva:[-4,-2], quiet:[-3,-1]}, role:{diva:[4,2], leader:[2,1], pro:[2,1], quiet:[2,1], hothead:[3,1]}, personal:{quiet:[6,1], leader:[3,1], pro:[2,0], diva:[2,0], hothead:[3,1]}};
+    let [rel, frm] = tab[t][pr]; if(back){ rel = -2; frm = 0; } rel *= m;
+    bumpRel(p, 'coach', rel); p.form = clamp((p.form==null?100:p.form) + frm, 0, 100);
+    const learned = !p.persK; p.persK = true;
+    if(t === 'challenge' && rel > 0 && p.age <= 26 && Math.random() < .25 && p.rating < (p.pot || p.ceiling || p.rating + 3)) p.rating++;
+    rc.push('1-on-1 with '+p.name+' ('+{praise:'praise',challenge:'challenge',role:'his role',personal:'personal'}[t]+'): '+(rel >= 3 ? 'went great' : rel > 0 ? 'went fine' : 'went badly')+'.'+(learned ? ' You learned he is a '+CS_PERS_NAME[pr].toLowerCase()+'.' : ''));
+    if(rel < 0 && pr === 'hothead' && Math.random() < .3) csNewBeef(null);
+    return;
+  }
+  if(a.t === 'owner'){
+    const recent = (S.ownerMeets||[]).filter(w => csWkIdx() - w < 4).length; S.ownerMeets = (S.ownerMeets||[]).concat([csWkIdx()]).slice(-6);
+    let v = (recent ? 1 : 3) * m; if(back) v = -1; G.confidence = clamp(G.confidence + v, 0, 100); S.owner = clamp(S.owner + v*2, 0, 100);
+    rc.push('Owner lunch: '+(v >= 2 ? 'good talk. Owner support +'+Math.round(v)+'.' : v > 0 ? 'fine. Owner support +'+Math.round(v)+'.' : 'awkward. Owner support -1.'));
+    return;
+  }
+  if(a.t === 'gm'){ S.trust.GM = clamp(S.trust.GM + (back ? -1 : 4*m), 0, 100); rc.push('Met with the GM on the roster. GM trust '+(back ? '-1' : '+'+Math.round(4*m))+'.'); return; }
+  if(a.t === 'charity'){
+    const ty = CS_CHARITY.find(c => c[0] === a.c) || CS_CHARITY[0], r = lastUserResult(), blow = r && r.op - r.my >= 17;
+    const roll = Math.random(), bad = blow ? .3 : .15, great = .3;
+    const p = a.pid ? me.roster.find(x => x.id === a.pid) : me.roster.filter(x => !x.psElev).sort((x,y) => relCoach(y) - relCoach(x))[0];
+    S.char.n++; let txt;
+    if(roll < bad){ G.fanApproval = clamp((G.fanApproval||50) - 1, 0, 100); txt = pick(['a player no-showed', 'a bad photo went viral', 'turnout was thin']); csFeed(esc(me.city)+' coach\'s '+ty[1].toLowerCase()+' draws criticism: '+txt+'.'); txt = ty[1]+': rough day, '+txt+'. Fans -1.'; }
+    else if(roll < bad + great){ G.fanApproval = clamp((G.fanApproval||50) + 3, 0, 100); me.fol = Math.round((me.fol||400) * 1.02); try { mediaBuzz(1, 'community event'); } catch(e){} if(p) bumpRel(p, 'coach', 4); txt = ty[1]+': great turnout. Fans +3, followers up.'+(p ? ' Brought '+p.name+': relationship +4.' : ''); csFeed(esc(me.city)+' coach hosts a '+ty[1].toLowerCase()+'. Feel-good moment of the week.'); }
+    else { G.fanApproval = clamp((G.fanApproval||50) + 1, 0, 100); if(p) bumpRel(p, 'coach', 2); txt = ty[1]+': solid event. Fans +1.'+(p ? ' Brought '+p.name+'.' : ''); }
+    S.char.log.push({w:G.week, c:ty[1], txt}); rc.push(txt+' Charity this season: '+S.char.n+'.');
+    return;
+  }
+}
+/* ---------- pregame, halftime, postgame ---------- */
+function csPregame(t){ const W = wk(); if(!W) return 0; if(W.sp.pre) return 0; W.sp.pre = t || csSpeechBest(); csEnergy(-2); return csApplySpeech(W.sp.pre, 'pre'); }
+function csPregamePick(t){ csPregame(t); closeModal(); if(G.phase === 'playoffs') playPlayoffGame(); else playWeek(); }
+function csHalfChoose(t){
+  if(typeof GM === 'undefined' || !GM || GM.halfEdge) return;
+  const me = G.userTeam, us = GM.home === me ? GM.hs : GM.as, them = GM.home === me ? GM.as : GM.hs, lead = (us||0) - (them||0);
+  let v = t === 'adjust' ? (lead < 0 ? .005 : .002) : t === 'fire' ? (lead < 0 && lead >= -14 ? .009 : lead >= 0 ? -.002 : .003) : (lead >= 0 ? .005 : -.001);
+  if(csTired()) v *= .6; GM.halfEdge = {t:me, v};
+  const el = document.getElementById('halfTalk'); if(el) el.innerHTML = '<span class="sub">Halftime talk: '+{adjust:'calm adjustments',fire:'fired them up',keep:'stay the course'}[t]+'.</span>';
+}
+function csHalftime(){
+  if(!csOn() || typeof GM === 'undefined' || !GM || (GM.home !== G.userTeam && GM.away !== G.userTeam) || GM.halfEdge) return;
+  if(csAuto() || G.cs.mode === 'auto'){ const me = G.userTeam, lead = ((GM.home === me ? GM.hs : GM.as)||0) - ((GM.home === me ? GM.as : GM.hs)||0); csHalfChoose(lead < 0 ? 'fire' : 'keep'); return; }
+  const el = document.getElementById('halfTalk'); if(el) el.innerHTML = '<div class="half-talk"><b class="disp" style="color:var(--gold)">Halftime talk</b> <button class="btn tiny" onclick="csHalfChoose(\'adjust\')">Calm adjustments</button><button class="btn tiny" onclick="csHalfChoose(\'fire\')">Fire them up</button><button class="btn tiny" onclick="csHalfChoose(\'keep\')">Stay the course</button></div>';
+}
+function csHalfEdge(ti){ return (typeof GM !== 'undefined' && GM && GM.halfEdge && GM.halfEdge.t === ti && GM.q >= 3) ? GM.halfEdge.v : 0; }
+function csPostQueue(){
+  if(!csOn()) return; const r = lastUserResult(); if(!r) return; const S = csS();
+  const k = G.year+':'+G.week+':'+r.my+'-'+r.op; if(S.post && S.post.k === k) return;
+  S.post = {k, won:r.won, my:r.my, op:r.op, def: r.won ? 'praise' : (r.op - r.my >= 14 ? 'truth' : 'move'), done:false};
+  if(csAuto()) csPostTalk(S.post.def, true);
+}
+function csPostTalk(t, quiet){
+  const S = csS(), P = S.post; if(!P || P.done) return;
+  P.done = true; P.t = t;
+  const d = P.won ? {praise:3, truth:-1, move:1}[t] : {praise:1, truth:2, move:1}[t];
+  csBumpAll(d * (csTired() ? .6 : 1)); csEnergy(-2);
+  if(!P.won && t === 'truth') S.nextPrep = 1;
+  if(!quiet){ closeModal(); save(); render(); }
+}
+function csPostHTML(){
+  const P = csS().post; if(!P || P.done) return '';
+  const opts = [['praise', P.won ? 'Celebrate the win' : 'Credit the fight'], ['truth', 'Hard truths'], ['move', 'Flush it, move on']];
+  return '<div class="modal-wrap"><div class="modal pp-modal" style="width:min(92vw,620px)"><div class="pp-top"><span class="disp" style="font-size:16px;color:var(--gold)">POSTGAME LOCKER ROOM</span><span class="sub">'+(P.won ? 'Won ' : 'Lost ')+P.my+'-'+P.op+'</span></div>' +
+    '<p class="sub" style="margin:4px 0 10px">What do you tell the team? Locker room mood '+csS().mood+'.</p><div style="display:flex;gap:8px;flex-wrap:wrap">'+opts.map(o => '<button class="btn'+(o[0]===P.def?' primary':'')+'" onclick="csPostTalk(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div></div></div>';
+}
+function csSpeechHTML(){
+  const opp = csOpp();
+  return '<div class="modal-wrap"><div class="modal pp-modal" style="width:min(92vw,620px)"><div class="pp-top"><span class="disp" style="font-size:16px;color:var(--gold)">PREGAME TALK</span><span class="sub">'+(opp ? 'vs '+esc(opp.city) : '')+' · mood '+csS().mood+'</span><span style="margin-left:auto"></span><button class="btn tiny" onclick="closeModal()">Back</button></div>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+CS_SPEECH.map(x => '<button class="btn'+(x[0]===csSpeechBest()?' primary':'')+'" onclick="csPregamePick(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div><p class="sub" style="margin-top:8px;font-size:11px">The highlighted tone fits this matchup best. Repeating the same speech wears thin.</p></div></div>';
+}
+/* ---------- game edge ---------- */
+function csEdge(ti){
+  if(!G || ti !== G.userTeam || !csOn()) return 0;
+  const S = csS(), W = G.wk;
+  let e = (S.mood - 55) / 45 * .007;
+  if(W){ e += (W.fx.sp||0) + Math.min(4, W.fx.prep||0) * .0025; }
+  if(S.en < 10) e -= .006;
+  return clamp(e, -.02, .02);
+}
+/* ---------- season end: charity verdict, energy reset ---------- */
+function csSeasonEnd(){
+  if(!G.cs || G.mode !== 'coachgm') return;
+  const S = csS(), n = S.char.n, st = lastStandings ? lastStandings().find(s => s.idx === G.userTeam) : null, losing = st && st.w < st.l;
+  let own = 0, fan = 0, txt;
+  if(n === 0){ own = -5; fan = -4; txt = 'Fans and the owner noticed: no community events all season.'; csFeed('Where was '+esc(meT().city)+'\'s coach this year? Zero community appearances.'); }
+  else if(n === 1){ own = -2; fan = -1; txt = 'Only one community event. Seen as the bare minimum.'; }
+  else if(n === 2){ own = 1; fan = 1; txt = 'Two community events. A small boost.'; }
+  else if(n <= 4){ own = 4; fan = 3; meT().fol = Math.round((meT().fol||400)*1.03); txt = n+' community events. Fans and the owner love it.'; }
+  else { own = losing ? -2 : 4; fan = 3; txt = losing ? n+' events during a losing year. Media asks if the coach is distracted.' : n+' community events. Diminishing returns, but well received.'; if(losing) csFeed('Is the '+esc(meT().city)+' coach more focused on events than wins?'); }
+  G.confidence = clamp(G.confidence + own, 0, 100); G.fanApproval = clamp((G.fanApproval||50) + fan, 0, 100);
+  csNote('Season community verdict: '+txt);
+  S.en = 100; S.char = {y:G.year + 1, n:0, log:[]};
+}
+/* ---------- coaching tree ---------- */
+function csTreeCheck(){
+  if(G.mode !== 'coachgm' || G.unemployed || !G.staff) return;
+  const S = csS(), ranks = unitRanks();
+  ['OC','DC'].forEach(role => { const c = G.staff[role]; if(!c) return;
+    const rk = role === 'OC' ? (ranks[G.userTeam]||{}).off : (ranks[G.userTeam]||{}).def;
+    const odds = c.rating >= 80 && rk <= 6 ? .35 : c.rating >= 75 && rk <= 10 ? .12 : 0;
+    if(Math.random() >= odds) return;
+    const open = G.teams.filter(t => t.idx !== G.userTeam && t.cs && !ccGet(t.cs.HC)); if(!open.length) return;
+    const t = pick(open), n = ccNew('HC'); n.name = c.name; n.rating = c.rating; n.age = c.age || n.age;
+    ccHire(n, t, 'HC', RI(4,5)); ccLog(t.abbr+' hired '+c.name+' ('+meT().abbr+' '+role+') as Head Coach.');
+    S.tree.push({id:n.id, name:c.name, role, y:G.year, team:t.idx});
+    G.staff[role] = null; logOwnerMove('Your '+role+' '+c.name+' was hired as head coach of '+t.city+'. He joins your coaching tree.');
+  });
+}
+function csTreeOf(ti){ const S = G.cs; if(!S || !S.tree) return null; return S.tree.find(x => { const c = ccGet(x.id); return c && c.team === ti && !c.free; }) || null; }
+function csTreeBonus(){ try { if(typeof tradeTeam === 'undefined' || tradeTeam == null) return 0; return csTreeOf(tradeTeam) ? 8 : 0; } catch(e){ return 0; } }
+function csTreeRehire(id){
+  const S = csS(), x = S.tree.find(y => y.id === id), c = ccGet(id); if(!x || !c || !c.free) return;
+  const role = x.role; if(G.staff[role] && !confirm('Replace your current '+role+' '+G.staff[role].name+'?')) return;
+  const nc = makeCoach(role); nc.name = c.name; nc.rating = c.rating; nc.rel = 75; nc.salary = coachSalaryFor(c.rating, role) * .9;
+  G.staff[role] = nc; G.coachFA = (G.coachFA||[]).filter(i => i !== id); c.retired = true; x.back = G.year;
+  logOwnerMove(c.name+' returns to your staff as '+role+'.'); save(); render();
+}
+/* ---------- UI ---------- */
+const CS_CHIP = {lk:'cs-lk', s:'cs-s', c:'cs-c', o:'cs-o', f:'cs-f', sp:'cs-sp', g:'cs-g', pr:'cs-pr'};
+function csActLabel(a){ const me = meT();
+  if(a.t === 'room') return 'Room: '+a.g;
+  if(a.t === 'one'){ const p = me.roster.find(x => x.id === a.pid); return '1-on-1: '+(p ? p.name.split(' ').pop() : '?'); }
+  if(a.t === 'charity'){ const c = CS_CHARITY.find(x => x[0] === a.c); const p = a.pid ? me.roster.find(x => x.id === a.pid) : null; return 'Charity: '+(c ? c[1].toLowerCase() : 'event')+(p ? ' w/ '+p.name.split(' ').pop() : ''); }
+  if(a.t === 'family') return 'Family time +10';
+  return CS_ACT_NAME[a.t]; }
+function csActCls(a){ return a.t === 'charity' ? 'c' : (a.t === 'owner' || a.t === 'gm') ? 'o' : a.t === 'family' ? 'f' : 's'; }
+function weekPageHTML(){
+  if(!csOn()) return '<div class="panel"><p class="sub">The coach week is for head coaches.</p></div>';
+  const W = wk(), S = csS();
+  const tabs = [['plan','Week plan'],['staff','Staff'],['room','Locker room'],['comm','Community']].map(x => '<button class="fbtn'+(csTab===x[0]?' on':'')+'" onclick="csTab=\''+x[0]+'\';render()">'+x[1]+'</button>').join('');
+  const after = Math.round(S.en - (W ? csPlanCost() + csLockedLeft() : 0));
+  const en = '<div style="display:flex;align-items:center;gap:8px"><span class="disp" style="font-size:12px;color:var(--muted)">Energy</span><div class="cs-bar"><div style="width:'+Math.max(0,Math.min(100,after))+'%;background:var(--green)"></div><div style="width:'+Math.max(0,Math.min(100,S.en)-Math.max(0,after))+'%;background:rgba(76,175,110,.45)"></div></div><b style="color:'+(S.en<10?'var(--red)':S.en<30?'var(--gold)':'var(--chalk)')+'">'+Math.round(S.en)+'</b><span class="sub" style="font-size:11px">'+after+' after plan · +35 next week'+(S.en<30?' · <b style="color:var(--gold)">tired</b>':'')+'</span></div>';
+  const bar = '<div class="lt-bar">'+tabs+'<div class="lt-info">'+en+'</div><div class="lt-filt"><span class="pl-seg"><button class="'+(S.mode==='ask'?'on':'')+'" onclick="csSetMode(\'ask\')">Ask me</button><button class="'+(S.mode==='auto'?'on':'')+'" onclick="csSetMode(\'auto\')">Auto</button></span><span class="fz-pill">Mood <b style="color:'+csMoodCol(S.mood)+'">'+csMoodWord(S.mood)+' '+S.mood+'</b></span><span class="fz-pill">Charity <b>'+S.char.n+'/3</b></span></div></div>';
+  let body = '';
+  if(csTab === 'staff') body = csStaffTabHTML();
+  else if(csTab === 'room') body = csRoomTabHTML();
+  else if(csTab === 'comm') body = csCommTabHTML();
+  else body = W ? csPlanTabHTML() : '<div class="lt-card"><p class="sub">The week plan runs during the season and playoffs.</p></div>';
+  return '<div class="fit-page">'+bar+body+'</div>';
+}
+function csPlanTabHTML(){
+  const W = G.wk, pl = prPlan(), today = G.practiceDay||0, opp = csOpp(), g = G.phase === 'playoffs' ? playoffUserGame() : userGame();
+  const cols = [];
+  for(let d = 0; d <= W.gd; d++){
+    const done = d < today, isG = d === W.gd, chips = [];
+    if(!isG){
+      if(d === 0) chips.push(['lk','Staff meeting']);
+      const th = csMeetTheme(d, W.gd); if(th) chips.push(['lk','Team mtg: '+CS_MEET[th].n.toLowerCase()]);
+      const ty = pl.days[d] || 'full'; chips.push(['pr','Practice: '+ty+(W.script0 != null && ['full','light'].includes(ty) ? ' · staff' : '')]);
+      if(d === W.gd - 1){ chips.push(['lk','Coaches meeting']); chips.push(['sp','Team speech'+(W.sp.sat ? ': '+CS_SPEECH.find(x => x[0] === W.sp.sat)[1].toLowerCase() : '')]); }
+      W.msgs.filter(m => m.d === d).forEach(m => { const p = meT().roster.find(x => x.id === m.pid); if(p) chips.push(['o','Msg: '+p.name.split(' ').pop()+(m.ch ? ' ✓' : '')]); });
+    } else { chips.push(['sp','Pregame'+(W.sp.pre ? ': '+CS_SPEECH.find(x => x[0] === W.sp.pre)[1].toLowerCase() : '')]); chips.push(['g','GAME']); chips.push(['sp','Postgame']); }
+    const acts = !isG ? (W.plan[d]||[]).map((a, i) => '<div class="cs-chip '+CS_CHIP[csActCls(a)]+'">'+csActLabel(a)+(done ? '' : '<span class="cs-x" onclick="csDelAct('+d+','+i+')">×</span>')+'</div>').join('') : '';
+    cols.push('<div class="cs-day'+(d === today && !isG ? ' today' : '')+(done ? ' done' : '')+'"><div class="cs-dh"><b class="disp">'+PL_DN[d]+'</b><span class="sub">'+(done ? 'Done' : d === today && !isG ? 'Today' : isG ? (opp ? 'vs '+esc(opp.abbr) : '') : '')+'</span></div>' +
+      chips.map(c => '<div class="cs-chip '+CS_CHIP[c[0]]+'"'+(c[0]==='pr'?' onclick="openModal(\'prplan\')" style="cursor:pointer"':'')+'>'+c[1]+'</div>').join('') + acts +
+      (!done && !isG ? '<div class="cs-add" onclick="openModal(\'wkadd\','+d+')">+ Add</div>' : '') + '</div>');
+  }
+  const S = csS(), fx = W.fx, me = meT(), now = csWkIdx();
+  const ign = CS_ROOMS.filter(g2 => g2 !== 'ST').map(g2 => ({g:g2, w: S.roomV[g2] == null ? 99 : now - S.roomV[g2]})).sort((a,b) => b.w - a.w)[0];
+  const lowRel = me.roster.filter(p => !p.psElev && p.rating >= 70).sort((a,b) => relCoach(a) - relCoach(b))[0];
+  const foot = (ign ? ign.g+' room '+(ign.w >= 99 ? 'not visited yet' : 'last visit '+ign.w+' wk ago') : '')+(lowRel ? ' · Lowest trust: '+esc(lowRel.name)+' '+Math.round(relCoach(lowRel)) : '')+' · Burnout risk: '+(S.en < 15 ? '<b style="color:var(--red)">high</b>' : S.en < 35 ? '<b style="color:var(--gold)">medium</b>' : 'low');
+  const left = '<div class="lt-card cs-plan"><div class="cs-top"><span class="disp" style="font-size:17px">'+(G.phase === 'playoffs' ? 'Playoffs' : 'Week '+G.week)+(opp ? ' · vs '+esc(opp.city) : '')+'</span><span><button class="btn tiny" onclick="csResetPlan()">Reset to balanced</button><button class="btn tiny" onclick="simWeek()">Sim week</button>'+(today < W.gd ? '<button class="btn primary" onclick="wkNextDay()">Next day: '+PL_DN[today]+' ▶</button>' : '<button class="btn primary" onclick="playWeek()">Coach the game ▶</button>')+'</span></div>' +
+    '<div class="cs-days">'+cols.join('')+'</div><div class="sub" style="font-size:11px">'+foot+'</div></div>';
+  const right = '<div class="lt-card cs-side">'+csRecsHTML(true)+'<div class="cs-fx"><div class="disp sub" style="font-size:11px;margin:8px 0 4px">This week so far</div>Game prep <b>'+(Math.round(fx.prep*10)/10)+'</b>/4 · Speech <b>'+(fx.sp >= .004 ? 'strong' : fx.sp > 0 ? 'okay' : fx.sp < 0 ? 'flat' : 'none yet')+'</b> · Mood <b style="color:'+csMoodCol(S.mood)+'">'+S.mood+'</b><br><span class="sub" style="font-size:11px">Prep, speeches and mood give your team a small edge on game day.</span></div></div>';
+  return '<div class="cs-grid">'+left+right+'</div>';
+}
+function csRecsHTML(compact){
+  const W = G.wk; if(!W) return '';
+  const S = csS();
+  const head = '<div style="display:flex;justify-content:space-between;align-items:center"><span class="disp" style="font-size:15px;color:var(--gold)">Monday staff meeting</span><span class="sub" style="font-size:11px">'+(lastUserResult() ? (lastUserResult().won ? 'after a win' : 'after a loss') : '')+'</span></div>';
+  if(!W.recs.length) return head + '<p class="sub">No recommendations this week.</p>';
+  return head + W.recs.map(r => { const c = r.role === 'OC' || r.role === 'DC' ? (G.staff||{})[r.role] : null, sty = c ? csCoordStyle(c) : null;
+    return '<div class="cs-rec"><div style="display:flex;gap:6px;align-items:center"><b style="font-size:12px;color:'+({OC:'#CECBF6',DC:'#9FE1CB',TR:'#F5C4B3',SC:'#F4C0D1',GM:'#FAC775'}[r.role]||'var(--chalk)')+'">'+esc(r.who)+'</b>'+(sty && sty !== 'balanced' ? '<span class="tag l">'+sty+'</span>' : '')+'<span class="sub" style="font-size:10.5px;margin-left:auto">trust '+Math.round(S.trust[r.role]||50)+'</span></div><div style="font-size:12px;margin:3px 0 5px">'+r.txt+'</div>' +
+      (r.st === 'ok' ? '<span class="tag up">APPROVED</span>' : r.st === 'no' ? '<span class="tag l">DISMISSED</span>' : r.st === 'gone' ? '<span class="tag l">NO LONGER AVAILABLE</span>' : '<button class="btn tiny primary" onclick="csRec('+r.id+',true)">'+(r.kind === 'claim' ? 'Sign him' : 'Approve')+'</button><button class="btn tiny" onclick="csRec('+r.id+',false)">Dismiss</button>') + '</div>'; }).join('');
+}
+function csStaffTabHTML(){
+  const W = G.wk, S = csS(), st = G.staff || {};
+  const coords = ['OC','DC','STC'].map(r => { const c = st[r]; if(!c) return '<tr><td>'+r+'</td><td class="sub">Vacant</td><td></td><td></td><td></td></tr>';
+    return '<tr><td>'+r+'</td><td><b>'+esc(c.name)+'</b></td><td>'+c.rating+'</td><td><span class="tag l">'+csCoordStyle(c)+'</span></td><td>Relationship '+Math.round(c.rel==null?50:c.rel)+(S.ovr[r] ? ' · overridden '+S.ovr[r]+' wk' : '')+'</td></tr>'; }).join('');
+  const coordMeet = W && W.coord ? Object.keys(W.coord).map(role => { const C = W.coord[role];
+    return '<div class="cs-rec"><b>'+role+' '+esc(C.name)+'</b> <span class="tag l">'+C.sty+'</span><div style="font-size:12px;margin:3px 0 5px">'+C.sug+'</div>'+(C.st ? '<span class="tag '+(C.st==='ok'?'up':'l')+'">'+(C.st==='ok'?'GOING WITH IT':'OVERRIDDEN')+'</span>' : '<button class="btn tiny primary" onclick="csCoord(\''+role+'\',true)">Go with it</button><button class="btn tiny" onclick="csCoord(\''+role+'\',false)">Override</button>')+'</div>'; }).join('') : '<p class="sub">Coaches meeting happens the day before the game.</p>';
+  return '<div class="cs-grid"><div class="lt-card" style="overflow:auto">'+(W ? csRecsHTML() : '<p class="sub">Staff meetings run during the season.</p>')+'</div><div class="lt-card" style="overflow:auto"><div class="disp" style="font-size:15px;color:var(--gold);margin-bottom:6px">Coaches meeting (day before game)</div>'+coordMeet+
+    '<div class="disp" style="font-size:13px;margin:12px 0 4px">Coordinators</div><table class="tbl lt-tbl"><tr><th>Role</th><th>Coach</th><th>OVR</th><th>Style</th><th></th></tr>'+coords+'</table>' +
+    '<div class="sub" style="font-size:11px;margin-top:8px">Staff trust: '+['OC','DC','TR','SC','GM'].map(k => k+' '+Math.round(S.trust[k]||50)).join(' · ')+'. Going with their calls builds trust. Overriding a coordinator 3 weeks running frustrates him.</div></div></div>';
+}
+function csRoomTabHTML(){
+  const S = csS(), me = meT(), C = csCaptains(), W = G.wk;
+  const caps = C.ids.map(id => me.roster.find(p => p.id === id)).filter(Boolean);
+  const cand = me.roster.filter(p => !p.psElev && !C.ids.includes(p.id) && p.rating >= 65).sort((a,b) => b.rating - a.rating).slice(0, 25);
+  const capH = caps.map(p => '<div class="cs-cap"><b>'+pn(p)+'</b> <span class="sub">'+p.spot+' · '+p.age+'</span>'+(C.own.includes(p.id) ? ' <span class="tag up">YOUR PICK</span>' : ' <span class="tag l">VOTED</span>')+' <select class="pl-sel" style="min-width:170px" onchange="if(this.value)csAppoint('+p.id+',+this.value)"><option value="">Replace with...</option>'+cand.map(c => '<option value="'+c.id+'">'+esc(c.name)+' '+c.spot+' '+c.rating+'</option>').join('')+'</select></div>').join('');
+  const cl = Object.keys(CS_CLIQUES).map(k => { const c = csClique(k), L = csLeader(k), n = csMembers(k).length; if(!n) return '';
+    return '<tr><td><b>'+CS_CLIQUES[k]+'</b></td><td>'+n+'</td><td>'+(L ? pn(L) + (L.persK ? ' <span class="sub">'+CS_PERS_NAME[csPers(L)]+'</span>' : '') : '')+'</td><td><b style="color:'+csMoodCol(c.m)+'">'+csMoodWord(c.m)+' '+Math.round(c.m)+'</b></td></tr>'; }).join('');
+  const beefs = S.beef.filter(b => !b.done).map(b => { const A = me.roster.find(p => p.id === b.a), B = me.roster.find(p => p.id === b.b); if(!A || !B) return '';
+    return '<div class="cs-beef"><b>'+esc(A.name)+'</b> vs <b>'+esc(B.name)+'</b> · '+b.why+' · heat '+b.heat+(b.heat >= 3 ? ' <b style="color:var(--red)">hurting the team</b>' : '')+'<div style="margin-top:6px"><button class="btn tiny" onclick="csBeefAct('+b.id+',\'a\')">Side with '+esc(A.name.split(' ').pop())+'</button><button class="btn tiny" onclick="csBeefAct('+b.id+',\'b\')">Side with '+esc(B.name.split(' ').pop())+'</button><button class="btn tiny primary" onclick="csBeefAct('+b.id+',\'private\')">Private meeting (-6)</button><button class="btn tiny" onclick="csBeefAct('+b.id+',\'ignore\')">Ignore</button></div></div>'; }).join('');
+  const known = me.roster.filter(p => p.persK && !p.psElev).sort((a,b) => b.rating - a.rating).slice(0, 14).map(p => '<span class="fz-pill">'+esc(p.name.split(' ').pop())+' <b>'+CS_PERS_NAME[csPers(p)]+'</b></span>').join(' ');
+  const log = S.log.slice(0, 6).map(x => '<div class="sub" style="font-size:11px">Wk '+x.w+': '+esc(x.t)+'</div>').join('');
+  return '<div class="cs-grid"><div class="lt-card" style="overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center"><span class="disp" style="font-size:16px">Locker room</span><span>Mood <b style="color:'+csMoodCol(S.mood)+'">'+csMoodWord(S.mood)+' '+S.mood+'</b></span></div>' +
+    '<div class="disp sub" style="font-size:11px;margin:10px 0 4px">Captains · voted in camp</div>'+capH +
+    '<div class="disp sub" style="font-size:11px;margin:12px 0 4px">Cliques</div><table class="tbl lt-tbl"><tr><th>Group</th><th>Size</th><th>Leader</th><th>Mood</th></tr>'+cl+'</table>' +
+    '<div class="sub" style="font-size:11px;margin-top:6px">Cutting or trading a group leader drops that group\'s mood. Rooms you skip for 4+ weeks get uneasy.</div></div>' +
+    '<div class="lt-card" style="overflow:auto"><div class="disp" style="font-size:15px;color:var(--gold);margin-bottom:6px">Beefs</div>'+(beefs || '<p class="sub">No beefs right now.</p>') +
+    '<div class="disp sub" style="font-size:11px;margin:12px 0 4px">Personalities you know</div>'+(known || '<p class="sub">Meet players 1-on-1 to learn their personality.</p>') +
+    '<div class="disp sub" style="font-size:11px;margin:12px 0 4px">Recent</div>'+(log || '<p class="sub">Quiet so far.</p>')+'</div></div>';
+}
+function csCommTabHTML(){
+  const S = csS(), n = S.char.n;
+  const meter = [0,1,2,3,4,5].map(i => '<div class="cs-seg'+(i < n ? ' on' : '')+(i >= 2 && i <= 3 ? ' sweet' : '')+'"></div>').join('');
+  const verdict = n === 0 ? 'None yet. Zero events hurts with fans and the owner.' : n === 1 ? 'One event reads as the bare minimum.' : n === 2 ? 'Two events: small boost. One more hits the sweet spot.' : n <= 4 ? 'In the sweet spot. Full boost at season end.' : 'Past 4, returns shrink. In a losing year it reads as distracted.';
+  const types = CS_CHARITY.map(c => '<tr><td>'+c[1]+'</td><td>-'+c[2]+' energy</td></tr>').join('');
+  const log = S.char.log.map(x => '<div style="font-size:12px">Wk '+x.w+': '+esc(x.txt)+'</div>').join('');
+  const tree = S.tree.map(x => { const c = ccGet(x.id), t = c && c.team != null ? G.teams[c.team] : null;
+    return '<tr><td><b>'+esc(x.name)+'</b></td><td>'+x.role+' → HC '+x.y+'</td><td>'+(t ? teamLogo(t,16)+' '+esc(t.abbr) : c && c.free ? '<span class="sub">Free agent</span>' : '<span class="sub">Out of coaching</span>')+'</td><td>'+(c && c.free && !c.retired ? '<button class="btn tiny primary" onclick="csTreeRehire('+x.id+')">Bring back as '+x.role+'</button>' : t ? '<span class="sub">Friendly in trades</span>' : '')+'</td></tr>'; }).join('');
+  return '<div class="cs-grid"><div class="lt-card" style="overflow:auto"><div class="disp" style="font-size:16px">Community · '+G.year+'</div><div class="cs-meter">'+meter+'</div><div style="font-size:13px;margin:6px 0">'+n+' event'+(n===1?'':'s')+' this season. '+verdict+'</div>' +
+    '<div class="sub" style="font-size:11px">Sweet spot is 3 to 4 a season. Add events from the week plan (+ Add). Bring a player to build your bond with him. Events right after blowout losses draw more criticism.</div>' +
+    '<table class="tbl lt-tbl" style="margin-top:8px"><tr><th>Event</th><th>Cost</th></tr>'+types+'</table><div style="margin-top:8px">'+(log || '<p class="sub">No events yet.</p>')+'</div></div>' +
+    '<div class="lt-card" style="overflow:auto"><div class="disp" style="font-size:15px;color:var(--gold)">Owner and GM</div><div style="font-size:12px;margin:6px 0 12px">Owner support '+Math.round(G.confidence)+' · relationship '+Math.round(S.owner)+' · GM trust '+Math.round(S.trust.GM)+'<br><span class="sub" style="font-size:11px">Owner lunches help most when spaced out. GM meetings build trust, and a trusted GM brings better roster calls.</span></div>' +
+    '<div class="disp" style="font-size:15px;color:var(--gold)">Coaching tree</div><div class="sub" style="font-size:11px;margin:4px 0">Coordinators who leave to be head coaches stay in your tree. Their teams trade with you more easily. If they get fired, you can bring them back.</div>' +
+    (tree ? '<table class="tbl lt-tbl"><tr><th>Coach</th><th>Path</th><th>Now</th><th></th></tr>'+tree+'</table>' : '<p class="sub">Nobody from your staff has become a head coach yet.</p>')+'</div></div>';
+}
+function csAddHTML(d){
+  const me = meT(), W = wk(); if(!W) return '';
+  const groups = CS_ROOMS.map(g => '<button class="btn tiny" onclick="csAddAct('+d+',{t:\'room\',g:\''+g+'\'})">'+g+' room</button>').join('');
+  const pl = me.roster.filter(p => !p.psElev).sort((a,b) => relCoach(a) - relCoach(b)).slice(0, 40);
+  const one = '<select class="pl-sel w" onchange="if(this.value)csAddAct('+d+',{t:\'one\',pid:+this.value})"><option value="">Pick a player...</option>'+pl.map(p => '<option value="'+p.id+'">'+esc(p.name)+' · '+p.spot+' '+p.rating+' · trust '+Math.round(relCoach(p))+(p.persK ? ' · '+CS_PERS_NAME[csPers(p)] : '')+'</option>').join('')+'</select>';
+  const brings = '<select class="pl-sel" id="csBring"><option value="">Bring nobody</option>'+me.roster.filter(p => !p.psElev).sort((a,b) => b.rating - a.rating).slice(0, 30).map(p => '<option value="'+p.id+'">'+esc(p.name)+' '+p.spot+'</option>').join('')+'</select>';
+  const ch = CS_CHARITY.map(c => '<button class="btn tiny" onclick="csAddAct('+d+',{t:\'charity\',c:\''+c[0]+'\',pid:+(document.getElementById(\'csBring\').value)||null})">'+c[1]+' (-'+c[2]+')</button>').join('');
+  return '<div class="modal-wrap" onclick="if(event.target===this)closeModal()"><div class="modal pp-modal" style="width:min(92vw,720px)"><div class="pp-top"><span class="disp" style="font-size:16px;color:var(--gold)">ADD TO '+PL_DN[d]+'</span><span class="sub">Energy '+Math.round(csS().en)+'</span><span style="margin-left:auto"></span><button class="btn tiny" onclick="closeModal()">Close</button></div>' +
+    '<div class="cs-addrow"><b>Position room</b> <span class="sub">-5 · trust and small growth for that room</span><div>'+groups+'</div></div>' +
+    '<div class="cs-addrow"><b>1-on-1 meeting</b> <span class="sub">-6 · tone picked on the day</span><div>'+one+'</div></div>' +
+    '<div class="cs-addrow"><b>Community event</b> <span class="sub">one per week</span><div>'+brings+' '+ch+'</div></div>' +
+    '<div class="cs-addrow"><b>Front office</b><div><button class="btn tiny" onclick="csAddAct('+d+',{t:\'owner\'})">Owner lunch (-8)</button><button class="btn tiny" onclick="csAddAct('+d+',{t:\'gm\'})">GM meeting (-6)</button></div></div>' +
+    '<div class="cs-addrow"><b>Coach</b><div><button class="btn tiny" onclick="csAddAct('+d+',{t:\'film\'})">Extra film (-5, prep +1)</button><button class="btn tiny" onclick="csAddAct('+d+',{t:\'family\'})">Family time (+10)</button></div></div></div></div>';
+}
+function csDayHTML(){
+  const W = wk(); if(!W) return ''; const d = G.practiceDay||0, me = meT(), list = csDayDecisions(d);
+  let s = '';
+  if(list.includes('recs')) s += '<div class="cs-dec">'+csRecsHTML()+'</div>';
+  const th = csMeetTheme(d, W.gd);
+  if(th){ const cur = (W.dec[d]||{}).meet || csMeetDefault(th); s += '<div class="cs-dec"><b>Team meeting: '+CS_MEET[th].n+'</b><div>'+CS_MEET[th].tones.map(t => '<button class="btn tiny'+(cur===t[0]?' primary':'')+'" onclick="csSetMeet('+d+',\''+t[0]+'\')">'+t[1]+'</button>').join('')+'</div></div>'; }
+  (W.plan[d]||[]).forEach((a, i) => { if(a.t !== 'one') return; const p = me.roster.find(x => x.id === a.pid); if(!p) return; const cur = a.tone || csOneDefault(p);
+    s += '<div class="cs-dec"><b>1-on-1: '+esc(p.name)+'</b> <span class="sub">'+p.spot+' · trust '+Math.round(relCoach(p))+' · '+(p.persK ? CS_PERS_NAME[csPers(p)] : 'personality unknown')+'</span><div>'+[['praise','Praise'],['challenge','Challenge'],['role','His role'],['personal','Personal life']].map(t => '<button class="btn tiny'+(cur===t[0]?' primary':'')+'" onclick="csSetOneTone('+d+','+i+',\''+t[0]+'\')">'+t[1]+'</button>').join('')+'</div></div>'; });
+  W.msgs.filter(m => m.d === d).forEach(m => { const p = me.roster.find(x => x.id === m.pid); if(!p) return; const T = CS_MSG[m.k];
+    s += '<div class="cs-dec"><b>Message · '+esc(p.name)+'</b> <span class="sub">'+p.spot+' · '+p.rating+'</span><p style="font-size:13px;margin:4px 0 6px">'+T.txt(p)+'</p><div>'+(m.ch ? '<span class="tag up">'+T.ch.find(x => x[0] === m.ch)[1]+'</span>' : T.ch.map(c => '<button class="btn tiny" onclick="csMsg('+m.id+',\''+c[0]+'\')">'+c[1]+'</button>').join(''))+'</div></div>'; });
+  if(d === W.gd - 1){
+    if(W.coord) Object.keys(W.coord).forEach(role => { const C = W.coord[role]; s += '<div class="cs-dec"><b>Coaches meeting · '+role+' '+esc(C.name)+'</b> <span class="tag l">'+C.sty+'</span><p style="font-size:12px;margin:4px 0 6px">'+C.sug+'</p>'+(C.st ? '<span class="tag '+(C.st==='ok'?'up':'l')+'">'+(C.st==='ok'?'GOING WITH IT':'OVERRIDDEN')+'</span>' : '<button class="btn tiny primary" onclick="csCoord(\''+role+'\',true)">Go with it</button><button class="btn tiny" onclick="csCoord(\''+role+'\',false)">Override</button>')+'</div>'; });
+    const cur = W.sp.sat || csSpeechBest(); s += '<div class="cs-dec"><b>Saturday team speech</b><div>'+CS_SPEECH.map(t => '<button class="btn tiny'+(cur===t[0]?' primary':'')+'" onclick="csSetSat(\''+t[0]+'\')">'+t[1]+'</button>').join('')+'</div></div>';
+  }
+  return '<div class="modal-wrap" onclick="if(event.target===this)closeModal()"><div class="modal pp-modal" style="width:min(94vw,860px)"><div class="pp-top"><span class="disp" style="font-size:16px;color:var(--gold)">'+PL_DN[d]+' · TODAY</span><span class="sub">Energy '+Math.round(csS().en)+'</span><span style="margin-left:auto"></span><button class="btn tiny" onclick="closeModal()">Back</button></div><div class="pp-scroll">'+(s || '<p class="sub">Nothing to decide today.</p>')+'</div>' +
+    '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px"><span class="sub" style="margin-right:auto;font-size:11px">Highlighted choices are the defaults. Anything left open uses them.</span><button class="btn primary" onclick="wkRunToday()">Run '+PL_DN[d]+' ▶</button></div></div></div>';
+}
+function csRecapHTML(){
+  const W = G.wk; if(!W || !W.recap) return '';
+  const R = W.recap, d = R.d, next = G.practiceDay||0;
+  return '<div class="modal-wrap" onclick="if(event.target===this)closeModal()"><div class="modal pp-modal" style="width:min(92vw,760px)"><div class="pp-top"><span class="disp" style="font-size:16px;color:var(--gold)">'+PL_DN[d]+' RECAP</span><span class="sub">Energy '+Math.round(R.en)+' · mood '+csS().mood+'</span><span style="margin-left:auto"></span><button class="btn tiny" onclick="closeModal()">Close</button></div>' +
+    '<div style="font-size:13px;line-height:1.8">'+(R.lines.length ? R.lines.map(l => '<div>'+l+'</div>').join('') : '<div class="sub">A quiet day.</div>')+'</div>' +
+    '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px"><button class="btn" onclick="openModal(\'prreport\')">Practice report</button><button class="btn" onclick="closeModal();G.activePage=\'week\';render()">Week plan</button>'+(next < W.gd ? '<button class="btn primary" onclick="closeModal();wkNextDay()">Next day: '+PL_DN[next]+' ▶</button>' : '<button class="btn primary" onclick="closeModal();playWeek()">Coach the game ▶</button>')+'</div></div></div>';
+}
+/* ---------- flow ---------- */
+function wkNextDay(){
+  const W = wk(); if(!W){ simToNextDayCore(); return; }
+  const S = csS(); if(S.post && !S.post.done) csPostTalk(S.post.def, true);
+  const d = G.practiceDay||0; if(d >= W.gd) return;
+  if(S.mode === 'ask' && !(W.dec[d] && W.dec[d].seen) && csDayDecisions(d).length){ W.dec[d] = W.dec[d] || {}; openModal('wkday'); return; }
+  wkRunToday();
+}
+function wkRunToday(){
+  const W = wk(); if(!W) return; const d = G.practiceDay||0;
+  W.dec[d] = W.dec[d] || {}; W.dec[d].seen = true;
+  closeModal();
+  csResolveDay(d);
+  simToNextDayCore(true);
+  csRunDay(d, false);
+  save();
+  openModal('wkrecap');
+}
+
 /* ================= PRO WATCHLIST ================= */
 function wl(){ if(!G.watch) G.watch = {ids:[], meta:{}, alerts:[], auto:true, seen:0}; return G.watch; }
 function isWatched(id){ return !!(G && G.watch && G.watch.ids.includes(id)); }
@@ -5513,7 +6136,7 @@ function quickSim(ai, bi, g, date){
     let pts = 0;
     const passShare = offPass(off) / Math.max(1, offPass(off) + offRush(off));
     const suppress = fx.score * (0.6 + passShare*0.8);   // bad weather hurts pass-first offenses most
-    const env = wx ? teamEnvEdge(off.idx, wx) + (home ? .008 : 0) : (home ? .02 : 0);
+    const env = (wx ? teamEnvEdge(off.idx, wx) + (home ? .008 : 0) : (home ? .02 : 0)) + csEdge(off.idx) - csEdge(def.idx)*.5;
     for(let d=0; d<11; d++){
       const edge = ( (offPass(off)+offRush(off))/2 - (defPass(def)+defRush(def))/2 )/100 + env;
       const roll = Math.random() + edge*0.9 + suppress;
@@ -5936,6 +6559,7 @@ function finishWeek(userRes, liveBox){
   { const myWkGame = G.schedule && G.schedule[G.week-1] && G.schedule[G.week-1].find(x => x.a===G.userTeam || x.b===G.userTeam); wkInjFx(gpS, myWkGame && myWkGame.wx); }
   try { gmTradeTick(); } catch(e){ console.error('gm trades', e); }
   try { psWeek(); } catch(e){ console.error('ps week', e); }
+  try { csPostQueue(); } catch(e){ console.error('cs post', e); }
   try { ensureFADepth(); proScoutGemWeek(); holdoutWeek(); } catch(e){ console.error('fa depth', e); }
   try { mediaWeek(results); } catch(e){ console.error('media week', e); }
   G.week++;
@@ -6013,6 +6637,7 @@ function playoffWeekFx(poRes){
   all.forEach(x => { x.r.slot = 'PO'; try { mediaGame(x.r, x.g, x.live); } catch(e){ console.error('media po game', e); } if(x.g) x.g.att = x.r.att; if(x.g && x.g.report) x.g.report.att = x.r.att; });
   try { mediaWeek(all.map(x => x.r)); } catch(e){ console.error('media po week', e); }
   try { psRevertAll(); } catch(e){ console.error('ps revert', e); }
+  try { csPostQueue(); } catch(e){ console.error('cs post', e); }
   G.week++;
 }
 function recordPlayoffUserResult(res, liveBox){
@@ -6072,6 +6697,7 @@ function advancePlayoffRound(){
     G.phase = 'offseason';
     try { seasonEndPlans(); } catch(e){ console.error('plans', e); }
     try { psSeasonEnd(); } catch(e){ console.error('ps season end', e); }
+    try { csSeasonEnd(); } catch(e){ console.error('cs season end', e); }
     if(G.mode === 'player'){ try { pmGoalsSettle(); } catch(e){ console.error(e); } try { pmSeasonPot(); } catch(e){ console.error(e); } }
     if(G.mode === 'player'){
       const myP = mePlayer();
@@ -6867,7 +7493,7 @@ function setSnapPlan(g, v){ campState().plan[g] = v; save(); render(); }
 function runCampWeek(){
   try { pmHoldWeek(); } catch(e){ console.error(e); }
   try { studyTick(2); } catch(e){ console.error('study', e); }
-  try { if(campState().wk === 1){ rkAutoOptions(true); gmHandleDemands(); holdoutsAtCamp(); } holdoutTick('camp'); } catch(e){ console.error('holdouts', e); }
+  try { if(campState().wk === 1){ rkAutoOptions(true); gmHandleDemands(); holdoutsAtCamp(); if(csOn()) csVoteCaptains(); } holdoutTick('camp'); } catch(e){ console.error('holdouts', e); }
   const C = campState(), me = meT(), I = CAMP_INT[C.int] || CAMP_INT.normal;
   me.roster.forEach(p => {
     if(p.holdout || p.injWeeks > 0) return;
@@ -7521,7 +8147,7 @@ function resolvePlayCore(oc, dc){
   let res = {oc, dc, oob:false};
   const fx = wxFx(GM.wx), envE = teamEnvEdge(GM.poss, GM.wx);
   const pO = GM.poss, pD = defIdx();
-  const prepE = (pressEdge(pO) - pressEdge(pD)) + (prepEdge(pO,'base') - prepEdge(pD,'base'))*.004 + (GM.spot >= 80 ? (prepEdge(pO,'rz') - prepEdge(pD,'rz'))*.009 : 0);
+  const prepE = (pressEdge(pO) - pressEdge(pD)) + (csEdge(pO) - csEdge(pD)) + (csHalfEdge(pO) - csHalfEdge(pD)) + (prepEdge(pO,'base') - prepEdge(pD,'base'))*.004 + (GM.spot >= 80 ? (prepEdge(pO,'rz') - prepEdge(pD,'rz'))*.009 : 0);
   if(isRun){
     const edge = (offRush(off) - defRush(def))/100 + envE + prepE;
     const outside = oc==='or'||oc==='js';
@@ -7585,6 +8211,7 @@ function endQuarter(){
   GM.clock = Q_LEN;
   GM.q++;
   if(GM.q === 3){
+    try { csHalftime(); } catch(e){}
     logQ('Halftime. ' + tName(GM.openRecv===GM.home?GM.away:GM.home) + ' receive the second-half kickoff.');
     queueKickoff(GM.openRecv, 45);
     return;
@@ -8160,6 +8787,7 @@ function aiCoachCarousel(){
   });
   // retirements
   Object.values(ccReg()).forEach(c => { if(c.free && (c.age >= 70 || (c.age >= 64 && Math.random() < .3))){ c.retired = true; G.coachFA = G.coachFA.filter(id => id !== c.id); } });
+  try { csTreeCheck(); } catch(e){ console.error('tree', e); }
   for(let k=0;k<4;k++) ccFillVacancies();
 }
 function ccFillVacancies(){
@@ -10724,6 +11352,7 @@ function hdrTimelineHTML(){
 /* ---------- global quick-access nav + pages + modal ---------- */
 const PAGE_TITLES = {coach:'Coach Career', prospects:'Draft Prospects', roster:'Rosters', depth:'Depth Chart', staff:'Coaching Staff', front:'Front Office', gm:'Scouting', league:'League', life:'Life'};
 function pageBodyHTML(v){
+  if(v === 'week') return weekPageHTML();
   if(v === 'roster') return rosterHTML();
   if(v === 'depth') return isPosCoach() ? ccDepthWrap(depthHTML()) : depthHTML();
   if(v === 'staff') return staffHTML();
@@ -11542,7 +12171,7 @@ function relBarHTML(v){
 }
 function goToHub(){ if(G.mode === 'coachgm' && !G.officeOff) G.phaseDesk = null; G.activePage = null; modalView = null; modalArg = null; modalBack = null; save(); render(); }
 function navHTML(){
-  const items = [['roster','📋 Rosters'],['depth','🏈 Depth Chart'],['staff','🧢 Staff'],['front','🏛️ Front Office'],['gm', G.mode === 'player' ? '🏢 GM\'s Office' : '🔭 Scouting'],['league','🏆 League'],['media','📰 Media']];
+  const items = [['roster','📋 Rosters'],['depth','🏈 Depth Chart'],['staff','🧢 Staff'],['front','🏛️ Front Office'],['gm', G.mode === 'player' ? '🏢 GM\'s Office' : '🔭 Scouting'],['league','🏆 League'],['media','📰 Media']].concat(csOn() && (G.phase === 'hub' || G.phase === 'playoffs') ? [['week','📅 Week']] : []);
   if(G.mode === 'player') items.splice(0, 0, ['life','💰 Life']);
   if(G.mode === 'coachgm' && !G.unemployed) items.splice(0, 0, ['coach','🎓 Career']);
   const offNav = G.mode === 'coachgm' && !G.officeOff && !G.unemployed;
@@ -12729,6 +13358,11 @@ function modalHTML(){
   if(modalView === 'hlreplay') return hlReplayHTML();
   if(modalView === 'plans') return plansHTML();
   if(modalView === 'capfix') return capFixHTML();
+  if(modalView === 'wkadd') return csAddHTML(modalArg);
+  if(modalView === 'wkday') return csDayHTML();
+  if(modalView === 'wkrecap') return csRecapHTML();
+  if(modalView === 'wkspeech') return csSpeechHTML();
+  if(modalView === 'wkpost') return csPostHTML();
   if(modalView === 'pspoach') return psPoachHTML();
   if(modalView === 'retnotice') return retireNoticeHTML();
   if(modalView === 'gameplan') return '<div class="modal-wrap pk-wrap" onclick="if(event.target===this)closeModal()"><div class="pcard plcard">'+gamePlanHTML()+'</div></div>';
@@ -13787,6 +14421,8 @@ function renderCore(){
   if(!modalView && G.jobNote && G.mode==='coachgm'){ modalView = 'jobnote'; modalArg = null; modalBack = null; }
   if(!modalView && !G.activePage && G.mode!=='player' && G.userTeam!=null && !G.unemployed && G.dutiesSetupDone===undefined && G.season===1 && G.phase==='tag'){ modalView = 'dutysetup'; modalArg = null; modalBack = null; }
   if(!modalView && G.awardsShow && G.phase === 'offseason' && G.awardsSeen !== G.awardsShow && G.userTeam != null){ modalView = 'awards'; modalArg = null; modalBack = null; }
+  if(!modalView && csOn() && G.cs && G.cs.post && !G.cs.post.done && G.cs.mode === 'ask' && (G.phase === 'hub' || G.phase === 'playoffs')){ modalView = 'wkpost'; modalArg = null; modalBack = null; }
+  if(modalView === 'wkpost' && !(G.cs && G.cs.post && !G.cs.post.done)) modalView = null;
   if(!modalView && G.psPoach && G.psPoach.length && G.mode === 'coachgm' && G.userTeam != null && G.phase !== 'game' && G.phase !== 'pregame'){ modalView = 'pspoach'; modalArg = null; modalBack = null; }
   if(modalView === 'pspoach' && !(G.psPoach && G.psPoach.length)) modalView = null;
   if(!modalView && G.retireNotice && G.userTeam != null){ modalView = 'retnotice'; modalArg = null; modalBack = null; }
@@ -19838,7 +20474,7 @@ const PL_FOCUS = ['Technique','Conditioning','Film'];
 const PL_DAYT = {full:'Full', light:'Light', walk:'Walkthru', off:'Off'};
 const PL_CYCLE = ['full','light','walk','off'];
 const PL_PRESETS = {
-  balanced:{n:'Balanced', days:['off','light','full','full','light','walk','walk'], focus:'Technique'},
+  balanced:{n:'Balanced', days:['light','off','full','full','light','walk','walk'], focus:'Technique'},
   grind:{n:'Grind', days:['light','full','full','full','full','light','light'], focus:'Technique'},
   fresh:{n:'Fresh legs', days:['off','off','light','light','walk','walk','walk'], focus:'Film'}
 };
@@ -19846,6 +20482,7 @@ const PL_DN = ['MON','TUE','WED','THU','FRI','SAT','SUN'];
 function plGrp(p){ return ['K','P','LS'].includes(p.pos) ? 'ST' : p.pos; }
 function prPlan(){
   if(!G.prPlan){ G.prPlan = {preset:'balanced', days:PL_PRESETS.balanced.days.slice(), focus:{}, script:'base', reps:'both', auto11:true, restAt:70, inten:{}, autoOpen:true}; PL_GROUPS.forEach(g => G.prPlan.focus[g] = 'Technique'); }
+  if(G.prPlan.preset === 'balanced' && G.prPlan.days.join() === 'off,light,full,full,light,walk,walk') G.prPlan.days = PL_PRESETS.balanced.days.slice();
   return G.prPlan;
 }
 function plApplyPreset(k){ const pl = prPlan(), pr = PL_PRESETS[k]; if(!pr) return; pl.preset = k; pl.days = pr.days.slice(); PL_GROUPS.forEach(g => pl.focus[g] = pr.focus); if(k === 'grind') pl.restAt = 80; if(k === 'fresh') pl.restAt = 55; if(k === 'balanced') pl.restAt = 70; save(); render(); }
@@ -19982,7 +20619,7 @@ function prWeekEnd(me){
 function prRunRemaining(){
   if(G.mode !== 'coachgm' || !inGameWeek() || G.practiceScene) return 0;
   const gd = userGameDow(); let n = 0;
-  while((G.practiceDay||0) < gd){ simPracticeDay(G.practiceDay||0); G.practiceDay = (G.practiceDay||0) + 1; n++; }
+  while((G.practiceDay||0) < gd){ simPracticeDay(G.practiceDay||0); try { if(csOn()) csRunDay(G.practiceDay||0, true); } catch(e){ console.error('cs day', e); } G.practiceDay = (G.practiceDay||0) + 1; n++; }
   prGameMorning();
   return n;
 }
@@ -20078,12 +20715,14 @@ function enterPracticeScene(){
   try { const pl = prPlan(), sc = G.practiceScene; sc.rest = meT().roster.filter(p => !plOut(p) && plInten(p).v === 'rest').map(p => p.id); sc.focus = {}; ['QB','RB','WR','TE','OL','DL','LB','CB','S'].forEach(k => sc.focus[k] = pl.focus[k]||'Technique'); ['K','P','LS'].forEach(k => sc.focus[k] = pl.focus.ST||'Technique'); } catch(e){}
   save(); render();
 }
-function simToNextDay(){
+function simToNextDay(){ if(csOn() && inGameWeek()) return wkNextDay(); return simToNextDayCore(); }
+function simToNextDayCore(quiet){
   if(G.mode !== 'coachgm') return;
   const gd = userGameDow(), d = G.practiceDay||0;
   if(d < gd && inGameWeek()) simPracticeDay(d);
   G.practiceDay = Math.min(gd, d + 1);
   save();
+  if(quiet) return;
   if(prPlan().autoOpen && inGameWeek()) openModal('prreport'); else render();
 }
 function advanceToTeamPractice(){
@@ -20534,6 +21173,7 @@ function tradeSideValue(giveP, givePk, getP, getPk, them){
 }
 /* shared value read used both for the live bar (as you build) and for real accept/counter/reject resolution */
 function tradeVerdict(giveVal, getVal, needBonus){
+  needBonus = (needBonus||0) + csTreeBonus();
   if(!giveVal && !getVal) return {tier:'empty', color:'var(--muted)', text:'No offer built yet — add players or picks below.'};
   const needed = Math.max(0, getVal*1.02 + 5 - needBonus);
   const ratio = needed <= 0 ? 999 : giveVal / needed;
@@ -21253,10 +21893,11 @@ function financesSummaryHTML(){
     '<div class="sub" style="font-size:10px;margin-top:auto">'+(pr.bundles?'Bundles: +8% gate revenue, small fan drag.':'Above market earns more per fan. Push too far, fans notice.')+'</div></div>';
   return s + '</div></div>';
 }
-function playWeek(){ if(capGate('play')) return; try { psGameDay(); } catch(e){ console.error(e); } prRunRemaining(); startGame({game: userGame()}); if(GM && isPosCoach()) GM.spectate = true; }
+function playWeek(){ if(csOn() && inGameWeek() && wk() && !G.wk.sp.pre && !csAuto()){ openModal('wkspeech'); return; } if(capGate('play')) return; try { if(csOn()) csPregame(); } catch(e){} try { psGameDay(); } catch(e){ console.error(e); } prRunRemaining(); startGame({game: userGame()}); if(GM && isPosCoach()) GM.spectate = true; }
 function simWeek(){ const __ccRev = (typeof isPosCoach === 'function' && isPosCoach()) ? ccApplySimRules() : null; try { return simWeekCore.apply(this, arguments); } finally { if(__ccRev && G) G.lineupOverride = __ccRev; } }
 function simWeekCore(){
   if(capGate('sim')) return;
+  try { if(csOn() && wk()){ prRunRemaining(); csPregame(); } } catch(e){ console.error('cs pregame', e); }
   try { psGameDay(); } catch(e){ console.error('ps gameday', e); }
   const g = userGame();
   prRunRemaining();
@@ -21320,6 +21961,7 @@ function gameHTML(){
     (isPosCoach() ? '<button class="btn primary" onclick="openModal(\'sideline\')">Sideline · '+G.pcRole+'</button>' : '') +
     '<button class="btn" onclick="simDrive()">▶︎ Sim Drive</button>' +
     '<button class="btn" onclick="simQuarter()">⏭ Sim Quarter</button>' +
+    '<div id="halfTalk" style="width:100%"></div>' +
     '<button class="btn" id="hurryBtn" onclick="toggleHurry()">Hurry-Up: '+(GM.hurry?'ON':'OFF')+'</button>' +
     '<button class="btn" id="coachSimBtn" onclick="toggleCoachSim()">'+coachSimLabel(false)+'</button>' +
     '<button class="btn gc-final" onclick="simRest()">⏩ Sim to Final</button>' +
@@ -22543,9 +23185,9 @@ function playoffsHTML(){
   s += '</div></div>';
   return s;
 }
-function playPlayoffGame(){ try { psGameDay(); } catch(e){ console.error(e); } prRunRemaining(); startGame({game: playoffUserGame(), playoff:true}); if(GM && isPosCoach()) GM.spectate = true; }
+function playPlayoffGame(){ if(csOn() && wk() && !G.wk.sp.pre && !csAuto()){ G.wk.poPlay = true; openModal('wkspeech'); return; } try { psGameDay(); if(csOn()) csPregame(); } catch(e){ console.error(e); } prRunRemaining(); startGame({game: playoffUserGame(), playoff:true}); if(GM && isPosCoach()) GM.spectate = true; }
 function simPlayoffUser(){
-  try { psGameDay(); } catch(e){ console.error(e); }
+  try { psGameDay(); if(csOn() && wk()){ prRunRemaining(); csPregame(); } } catch(e){ console.error(e); }
   const g = playoffUserGame();
   prRunRemaining();
   pgSnap();
