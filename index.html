@@ -1593,6 +1593,19 @@ tr.pr-scouted{background:rgba(76,175,110,.06)}
 .lk-chip:hover{border-color:rgba(255,212,71,.6)}.lk-chip.on{background:var(--gold);color:#14100A;border-color:var(--gold);font-weight:800}
 .lk-sw{width:26px;height:26px;border-radius:6px;border:2px solid rgba(255,255,255,.15);margin:0 4px 4px 0;cursor:pointer;vertical-align:middle;padding:0}.lk-sw.on{border-color:var(--gold);box-shadow:0 0 0 2px rgba(255,212,71,.35)}
 .lk-gear{display:grid !important;grid-template-columns:170px minmax(0,1fr);gap:10px;align-content:start}.lk-fig{text-align:center;position:sticky;top:0}.lk-3d{width:170px;height:auto;display:block;margin:0 auto;border-radius:10px}
+.lf-g{display:grid;gap:8px;flex:1 1 auto;min-height:0}.lf-g>*{min-height:0}.lf-col{display:flex;flex-direction:column;gap:8px;min-height:0}.lf-col>.lf-box{flex:0 0 auto}
+.lf-box{padding:8px 10px !important;overflow:auto}.lf-bh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.lf-bh b{font-size:11px;letter-spacing:.08em;color:var(--gold);text-transform:uppercase}.lf-bh span{font-size:10.5px;color:var(--muted)}
+.lf-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.06)}.lf-row b{text-align:right}
+.lf-meter{height:7px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden;margin:3px 0 7px}.lf-meter i{display:block;height:100%;border-radius:4px}
+.lf-card{border:1px solid rgba(255,255,255,.14);border-radius:9px;padding:7px 9px;background:rgba(0,0,0,.14);margin-bottom:7px}.lf-card.on{border-color:var(--gold);box-shadow:0 0 0 1px rgba(255,212,71,.35) inset}
+.lf-ch{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.lf-n{font-weight:800;font-size:13px}.lf-s{font-size:11px;color:var(--muted)}
+.lf-fx{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.lf-fx span{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.08)}.lf-fx .up{color:#7BE495}.lf-fx .dn{color:#FF8A7A}
+.lf-pill{font-size:10px;font-weight:800;padding:3px 7px;border-radius:5px;background:var(--gold);color:#14100a;white-space:nowrap}.lf-pill.dim{background:rgba(255,255,255,.1);color:var(--muted)}
+.lf-alert{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;background:rgba(0,0,0,.16);margin-bottom:6px;font-size:12px}.lf-alert>span{flex:1}
+.lf-alert b.tg{font-size:10px;padding:2px 6px;border-radius:5px;background:var(--gold);color:#14100a;flex:0 0 auto}.lf-alert b.tg.bad{background:#E5574A;color:#fff}
+.lf-acts{display:flex;gap:5px;flex-wrap:wrap}.lf-big{font:800 26px Oswald,Inter,sans-serif;letter-spacing:.02em;line-height:1.1}.lf-sub{font-size:11px;color:var(--muted);margin:2px 0 4px}.lf-note{font-size:11px;color:var(--muted);margin:5px 0}
+.lf-g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.lf-stat{padding:6px 8px;border-radius:8px;background:rgba(0,0,0,.16)}.lf-stat b{display:block;font:800 17px Oswald,Inter,sans-serif}.lf-stat span{font-size:10.5px;color:var(--muted)}
+.lf-face{width:140px;image-rendering:pixelated;border-radius:10px;border:2px solid var(--gold);display:block;margin:0 auto 6px}.lf-nm{text-align:center;font-size:17px}.lf-box .lf-sub{text-align:inherit}.lf-chips{display:flex;flex-wrap:wrap;margin:2px 0 4px}
 </style>
 </head>
 <body>
@@ -4059,6 +4072,356 @@ function coachLookHTML(){
   return '<div class="lk-g">'+left+a+b+'</div>';
 }
 
+/* ================= LIFE: money, lifestyle, brand (player mode) ================= */
+const LIFE_STATE_TAX = {NY:.109,MA:.09,PA:.0307,CA:.133,TX:0,FL:0,WA:0,TN:0,NV:0,CO:.044,MN:.0985,IL:.0495,OH:.035,MI:.0425,GA:.0539,NC:.045,AZ:.025,MO:.048,IN:.0305,LA:.0425,WI:.0765,MD:.0575,OR:.099,UT:.0455,NJ:.1075,VA:.0575,DC:.1075,OK:.0475,KY:.04,SC:.064,AL:.05,NE:.0584,KS:.057,IA:.057,NM:.059,CT:.0699,HI:.11,ID:.058};
+const LIFE_FED = .35, LIFE_BASE_COST = .008;
+const LIFE_HOMES = [
+  {k:'apt', n:'Apartment', rent:.006, min:25, fx:{rec:-2}, d:'Rent. Cheap, a long drive.'},
+  {k:'condo', n:'Condo downtown', rent:.014, min:18, fx:{fame:2, focus:-2}, d:'Rent. Nightlife nearby.'},
+  {k:'house', n:'House near facility', buy:1.4, up:.006, min:8, fx:{rec:4, focus:3}, d:'Buy. Short commute.'},
+  {k:'mansion', n:'Mansion', buy:6.5, up:.03, min:35, fx:{fame:8, rec:-3, room:-2}, d:'Buy. Big statement.'}];
+const LIFE_RIDES = [
+  {k:'suv', n:'Team-issued SUV', buy:0, up:0, fx:{}, d:'Free.'},
+  {k:'pickup', n:'Pickup', buy:.062, up:.0008, fx:{room:1}, d:'The vets respect it.'},
+  {k:'sedan', n:'Luxury sedan', buy:.14, up:.0015, fx:{fame:2}, d:'Quiet money.'},
+  {k:'super', n:'Supercar', buy:.42, up:.005, fx:{fame:6, room:-3}, risk:'crash', d:'Loud. Small crash risk.'}];
+const LIFE_STAFF = [
+  {k:'chef', n:'Personal chef', mo:.009, fx:{rec:3}, d:'Injuries heal faster.'},
+  {k:'trainer', n:'Private trainer', mo:.012, fx:{}, prog:1, d:'Extra growth each offseason.'},
+  {k:'sleep', n:'Sleep coach', mo:.004, fx:{focus:4}, d:'Sharper on game day.'},
+  {k:'security', n:'Security', mo:.007, fx:{}, fameMin:60, d:'Blocks scandals. Fame 60+ only.'}];
+const LIFE_HABITS = [
+  {k:'film', n:'Film junkie', mo:0, fx:{focus:5, fame:-2}, iq:1, d:'Stay late, watch tape. Small game-day boost.'},
+  {k:'night', n:'Night life', mo:.03, fx:{fame:5, focus:-6}, risk:'scandal', d:'Parties, clubs, VIP. Scandal risk.'},
+  {k:'community', n:'Community', mo:.008, fx:{fame:3, room:2}, d:'Camps, charity, visits.'},
+  {k:'family', n:'Family first', mo:0, fx:{focus:3}, d:'Home every night.'}];
+const LIFE_INV = {safe:{n:'Safe', d:'Bonds and cash. 3% a year, never loses.'}, bal:{n:'Balanced', d:'Index funds. About 7% a year, can drop 15%.'}, agg:{n:'Aggressive', d:'Startups and real estate. Big swings both ways.'}};
+const LIFE_BRANDS = {local:['Summit Grill','Main St Motors','Hometown Bank','Ridge Fitness','Corner Pizza Co','Valley Ford'], regional:['Peak Water','Velocity Shoes','Northline Wireless','Rally Sports Drink','Granite Insurance'], national:['FuelUp Energy','Apex Footwear','StreamMax','Titan Trucks','NorthStar Burgers']};
+const LIFE_TIER = {local:{min:20, lo:.04, hi:.12, n:'Local', terms:'TV ads, offseason only'}, regional:{min:45, lo:.2, hi:.5, n:'Regional', terms:'3 appearances in season', app:1}, national:{min:70, lo:.8, hi:2, n:'National', terms:'Morality clause. A scandal voids it.', moral:1}};
+const LIFE_MONTHS = {tag:1, fa:1, draft:1, ota:2, camp:1, preseason:.5, cutdown:.25, offseason:1};
+
+function lifeOn(){ return G && G.mode === 'player' && !G.playerRetired; }
+function lifeE(){
+  if(!G.life){
+    const p = mePlayer(), t = G.userTeam != null ? meT() : null;
+    G.life = {cash: Math.max(0, Math.round(pmBanked()*.6*1000)/1000), inv:{safe:0, bal:0, agg:0}, saveK:'bal', saveRate:.2,
+      home:{k:'apt', city: t ? t.city : ''}, homes:[], ride:'suv', rides:['suv'], staff:[], habit:'family',
+      fame: p ? clamp(Math.round((p.rating-55)*1.3), 5, 60) : 10, deals:[], offers:[], inbox:[], led:{}, ph:G.phase, spIdx:(G.pmSpend||[]).length,
+      room:0, scandal:0, sbPaid:'', retY:G.year, focusAdj:0, invest:0, history:[]};
+    G.life.spIdx = (G.pmSpend||[]).length;
+  }
+  const L = G.life; if(!L.led[G.year]) L.led[G.year] = {salary:0, bonus:0, inc:0, endorse:0, playoff:0, wb:0, fed:0, state:0, agent:0, life:0, other:0};
+  return L;
+}
+function lifeLed(){ return lifeE().led[G.year]; }
+function lifeTeamState(){ const t = G.userTeam != null ? meT() : null; return t && t.state ? t.state : 'TX'; }
+function lifeK(v){ const a = Math.abs(v); return (v < 0 ? '-' : '')+(a >= 1 ? '$'+(Math.round(a*100)/100)+'M' : '$'+Math.round(a*1000)+'K'); }
+/* money in: taxed, agent cut, part saved by your savings plan */
+function lifeIncome(kind, gross, why){
+  if(!lifeOn() || !(gross > 0)) return; const L = lifeE(), led = lifeLed();
+  const st = LIFE_STATE_TAX[lifeTeamState()] != null ? LIFE_STATE_TAX[lifeTeamState()] : .05;
+  const fed = gross*LIFE_FED, sTax = gross*st, ag = gross*(kind === 'endorse' ? .1 : kind === 'wb' || kind === 'playoff' ? 0 : .03);
+  led[kind] = (led[kind]||0) + gross; led.fed += fed; led.state += sTax; led.agent += ag;
+  const net = gross - fed - sTax - ag, save = L.saveK !== 'none' && L.cash >= 0 ? net*L.saveRate : 0;
+  L.cash += net - save; if(save > 0) L.inv[L.saveK] += save;
+}
+function lifePay(amt, why, cat){ const L = lifeE(); L.cash -= amt; lifeLed()[cat === 'life' ? 'life' : 'other'] += amt; }
+function lifeHome(){ return LIFE_HOMES.find(h => h.k === lifeE().home.k) || LIFE_HOMES[0]; }
+function lifeRide(){ return LIFE_RIDES.find(h => h.k === lifeE().ride) || LIFE_RIDES[0]; }
+function lifeHomeHere(){ const L = lifeE(), t = meT(); return !t || L.home.city === t.city; }
+/* monthly cost of living */
+function lifeBurn(){
+  const L = lifeE(); let b = LIFE_BASE_COST;
+  const h = lifeHome(); b += lifeHomeHere() ? (h.rent || h.up || 0) : .006 + (h.up || 0);
+  (L.homes||[]).forEach(o => { if(o.k !== L.home.k || o.city !== L.home.city){ const H = LIFE_HOMES.find(x => x.k === o.k); if(H && H.up) b += H.up; } if(o.loan > 0) b += o.pay || 0; });
+  (L.rides||[]).forEach(k => { const R = LIFE_RIDES.find(x => x.k === k); if(R) b += R.up; });
+  L.staff.forEach(k => { const S = LIFE_STAFF.find(x => x.k === k); if(S) b += S.mo; });
+  const H = LIFE_HABITS.find(x => x.k === L.habit); if(H) b += H.mo;
+  return Math.round(b*10000)/10000;
+}
+function lifeIncomeMo(){ const p = mePlayer(), L = lifeE(); const sal = p && !G.playerFreeAgent ? p.salary : 0; const end = L.deals.reduce((a,d) => a + d.amt, 0); return (sal + end)/12; }
+function lifeRatio(){ const i = lifeIncomeMo(); return i > 0 ? lifeBurn()/i : 9; }
+function lifeBroke(){ return lifeOn() && G.life && G.life.cash < 0; }
+function lifeNet(){ const L = lifeE(); let a = L.cash + L.inv.safe + L.inv.bal + L.inv.agg;
+  (L.homes||[]).forEach(o => a += (o.val || 0) - (o.loan || 0)); (L.rides||[]).forEach(k => { const R = LIFE_RIDES.find(x => x.k === k); if(R) a += R.buy*.7; }); return Math.round(a*1000)/1000; }
+/* the four meters that touch the field */
+function lifeFx(){
+  const L = lifeE(), fx = {rec:0, focus:60, fame:0, room:0, why:[]};
+  const add = (o, src) => { if(!o) return; ['rec','focus','fame','room'].forEach(k => { if(o[k]){ fx[k] += o[k]; } }); };
+  if(lifeHomeHere()) add(lifeHome().fx); else add(LIFE_HOMES[0].fx);
+  add(lifeRide().fx); L.staff.forEach(k => add((LIFE_STAFF.find(x => x.k === k)||{}).fx));
+  add((LIFE_HABITS.find(x => x.k === L.habit)||{}).fx);
+  const r = lifeRatio(); if(r > .7) fx.focus -= Math.round(Math.min(25, (r - .7)*30));
+  if(L.cash < 0) fx.focus -= 15;
+  fx.focus -= L.deals.filter(d => d.app).length*2;
+  if(L.scandal > 0) fx.focus -= 4;
+  fx.room += L.room; fx.focus = clamp(Math.round(fx.focus), 0, 100); fx.room = clamp(Math.round(fx.room), -10, 10);
+  return fx;
+}
+/* game-day rating bump for you (effRating hook) */
+function lifeRatingFx(p){
+  if(!lifeOn() || !G.life || !p || p.id !== G.playerId) return 0;
+  const fx = lifeFx(); let d = (fx.focus - 60)*.05 + fx.room*.08;
+  if(G.life.habit === 'film') d += .5;
+  return Math.round(d*10)/10;
+}
+function lifeFollowers(){ const L = lifeE(), t = meT(); return Math.round(Math.pow(L.fame, 2.1)*(120 + (t ? t.market||3 : 3)*60)); }
+function lifeFmtN(n){ return n >= 1e6 ? (Math.round(n/1e4)/100)+'M' : n >= 1e3 ? Math.round(n/1e3)+'K' : String(n); }
+function lifeInbox(k, t, txt, acts){ const L = lifeE(); L.inbox.unshift({id: Date.now()+Math.floor(Math.random()*999), k, t, txt, acts: acts||null}); if(L.inbox.length > 12) L.inbox.length = 12; }
+/* charge months of living and pay endorsements */
+function lifeMonths(m){
+  const L = lifeE(); if(!(m > 0)) return;
+  lifePay(lifeBurn()*m, 'Lifestyle', 'life');
+  L.deals.forEach(d => lifeIncome('endorse', d.amt/12*m));
+  (L.homes||[]).forEach(o => { if(o.loan > 0){ const princ = Math.min(o.loan, (o.pay||0)*.45*m); o.loan = Math.round((o.loan - princ)*1000)/1000; } });
+  if(L.cash < 0) L.cash *= 1 + .012*m; // debt interest
+}
+function lifeCover(){ // dip into investments, then repossess
+  const L = lifeE();
+  ['safe','bal','agg'].forEach(k => { if(L.cash < 0 && L.inv[k] > 0){ const x = Math.min(L.inv[k], -L.cash); L.inv[k] -= x; L.cash += x; } });
+  if(L.cash < -.4){
+    const owned = (L.homes||[]).map(o => ({kind:'home', o, v:Math.max(0, (o.val||0) - (o.loan||0)/.7)})).concat((L.rides||[]).filter(k => k !== 'suv').map(k => ({kind:'ride', k, v:(LIFE_RIDES.find(x => x.k === k)||{}).buy*.7}))).sort((a,b) => b.v - a.v)[0];
+    if(owned){ L.cash += owned.v*.7;
+      if(owned.kind === 'home'){ L.homes = L.homes.filter(o => o !== owned.o); if(L.home.k === owned.o.k) L.home = {k:'apt', city: meT().city}; lifeInbox('BROKE', 'Repossessed', 'Creditors took your '+(LIFE_HOMES.find(x => x.k === owned.o.k)||{}).n+'. You got '+lifeK(owned.v*.7)+'.'); }
+      else { L.rides = L.rides.filter(k => k !== owned.k); if(L.ride === owned.k) L.ride = 'suv'; lifeInbox('BROKE', 'Repossessed', 'Creditors took your '+(LIFE_RIDES.find(x => x.k === owned.k)||{}).n+'.'); }
+      try { pmAlert('Repossessed', 'You fell too far behind on bills. Creditors took one of your things.', 0); } catch(e){}
+    }
+  }
+  if(L.cash < 0 && !L.brokeWarn){ L.brokeWarn = 1; lifeInbox('BROKE', 'You are broke', 'You are borrowing to live. Focus drops and your agent loses leverage until you are back above zero.'); }
+  if(L.cash >= 0) L.brokeWarn = 0;
+}
+/* new things on the pile: offers, invites */
+function lifeOffers(){
+  const L = lifeE(), t = meT(); if(!t) return;
+  L.offers = L.offers.filter(o => o.exp >= G.year*100 + (G.week||0));
+  L.inbox = L.inbox.filter(m => m.acts !== 'brand' || L.offers.some(o => o.brand === m.t && !o.locked));
+  if(L.offers.length >= 3 || Math.random() > .45) return;
+  const tiers = Object.keys(LIFE_TIER).filter(k => L.fame >= LIFE_TIER[k].min - 10);
+  if(!tiers.length) return;
+  const tk = tiers[tiers.length-1 - (Math.random() < .5 && tiers.length > 1 ? 1 : 0)], T = LIFE_TIER[tk];
+  const used = L.deals.concat(L.offers).map(d => d.brand), pool = LIFE_BRANDS[tk].filter(b => !used.includes(b)); if(!pool.length) return;
+  const mk = 1 + ((t.market||3) - 3)*.12, amt = Math.round((T.lo + Math.random()*(T.hi - T.lo))*mk*1000)/1000;
+  const o = {id: Date.now()%1e7 + Math.floor(Math.random()*999), brand: pick(pool), tier: tk, amt, yrs: tk === 'local' ? 1 : 2, app: !!T.app, moral: !!T.moral, exp: G.year*100 + (G.week||0) + 6, locked: L.fame < T.min};
+  L.offers.push(o);
+  if(!o.locked) lifeInbox('OFFER', o.brand, o.brand+' wants a '+T.n.toLowerCase()+' deal. '+lifeK(o.amt)+' a year.', 'brand');
+}
+function lifeWeekly(){
+  if(!lifeOn()) return; const L = lifeE(), p = mePlayer(); if(!p) return;
+  lifeSync();
+  // paycheck: salary over 17 regular season games, playoff checks in the playoffs
+  if(G.phase === 'hub' && !G.playerFreeAgent){ const c = p.contract, base = c && c.base ? (c.base[0]||0) : p.salary; lifeIncome('salary', base/17); }
+  if(G.phase === 'playoffs' && !G.playerFreeAgent) lifeIncome('playoff', .045);
+  lifeMonths(12/52);
+  // fame drifts toward what you have earned
+  const t = meT(), tgt = clamp((p.rating - 58)*1.5 + ((t.market||3) - 3)*4 + (t.w - t.l)*.8 + lifeFx().fame + (p.awards ? p.awards.length*3 : 0), 0, 100);
+  L.fame = clamp(Math.round((L.fame + (tgt - L.fame)*.12)*10)/10, 0, 100);
+  // locker room drifts to center, lifestyle pushes it
+  L.room = Math.round(L.room*.92*10)/10; const fxr = lifeFx().room; if(fxr) bumpRel(p, 'coach', fxr*.06);
+  // risks
+  const H = LIFE_HABITS.find(x => x.k === L.habit);
+  if(H && H.risk === 'scandal' && !L.staff.includes('security') && Math.random() < .025) lifeScandal();
+  if(lifeRide().risk === 'crash' && Math.random() < .004 && !p.injWeeks){ p.injWeeks = RI(1,3); logEv(p, 'inj', 'Hurt in a car accident', 0); lifeInbox('NEWS', 'Car accident', 'You crashed the supercar. Out '+p.injWeeks+' week'+(p.injWeeks > 1 ? 's' : '')+'.'); }
+  if(L.scandal > 0) L.scandal--;
+  // team invites now and then
+  if(Math.random() < .2){ const ev = pick([['TEAM','O-line dinner','The linemen invited you to dinner Thursday.'],['TEAM','Bowling night','Teammates are going bowling after practice.'],['TEAM','Film session','A veteran asked you to stay late for film.'],['AGENT','Agent check-in','Your agent wants you to keep your spending under control.']]);
+    lifeInbox(ev[0], ev[1], ev[2], ev[0] === 'TEAM' ? 'invite' : null); }
+  if(G.week % 3 === 0) lifeOffers();
+  lifeCover();
+}
+function lifeScandal(){
+  const L = lifeE(), p = mePlayer();
+  L.fame = clamp(L.fame - 8, 0, 100); L.scandal = 4; L.cash -= .05; lifeLed().other += .05; bumpRel(p, 'coach', -5);
+  const lost = L.deals.filter(d => d.moral); L.deals = L.deals.filter(d => !d.moral);
+  lifeInbox('NEWS', 'Scandal', 'A night out went viral. Team fine $50K, fame down'+(lost.length ? ', and '+lost.map(d => d.brand).join(', ')+' voided your deal' : '')+'.');
+  try { pmAlert('Scandal', 'Your night out made the news. The team fined you and the coaches are not happy.', 0); } catch(e){}
+}
+/* catch up phases you advanced through, new spending, signing bonus */
+function lifeSync(){
+  if(!lifeOn()) return; const L = lifeE(), p = mePlayer();
+  const S = G.pmSpend || []; while(L.spIdx < S.length){ const x = S[L.spIdx++]; L.cash -= x.amt; lifeLed().other += x.amt; }
+  if(L.ph !== G.phase){
+    const ORD = ['tag','fa','draft','ota','camp','preseason','cutdown','hub','playoffs','offseason'];
+    let i = ORD.indexOf(L.ph), j = ORD.indexOf(G.phase), m = 0, guard = 0;
+    if(i >= 0 && j >= 0){ while(i !== j && guard++ < 12){ m += LIFE_MONTHS[ORD[i]] || 0; i = (i + 1) % ORD.length; } } else m = LIFE_MONTHS[L.ph] || 0;
+    if(m) lifeMonths(m);
+    if(G.phase === 'tag' && L.retY !== G.year){ L.retY = G.year; lifeYearTurn(); }
+    if(!['hub','playoffs'].includes(G.phase)) lifeOffers();
+    L.ph = G.phase;
+  }
+  { const c = p && p.contract; if(c && c.wb && c.wbUntil >= G.year && c.wbPaidY !== G.year && ['ota','camp','preseason','cutdown','hub'].includes(G.phase)){ c.wbPaidY = G.year; lifeIncome('wb', c.wb); } }
+  if(p && p.contract && p.contract.sbYear === G.year && p.contract.totalBonus > 0){ const key = G.year+':'+p.id+':'+p.contract.totalBonus+':'+(p.contractYear||''); if(L.sbPaid !== key){ L.sbPaid = key; lifeIncome('bonus', p.contract.totalBonus); } }
+  // guaranteed money still owed by a team that let you go
+  if(L.gtd && L.gtd.until >= G.year && L.gtd.paidY !== G.year && G.phase === 'hub' && meT().idx !== L.gtd.team){ L.gtd.paidY = G.year; let owed = L.gtd.perYr; if(L.gtd.offset && p && !G.playerFreeAgent) owed = Math.max(0, owed - p.salary); if(owed > 0){ lifeIncome('salary', owed); lifeInbox('MONEY', 'Guaranteed pay', 'Your old team still owes your guaranteed salary: '+lifeK(owed)+'.'); } }
+  lifeCover();
+}
+function lifeYearTurn(){
+  const L = lifeE(), p = mePlayer();
+  const r = {safe: .03, bal: clamp(.07 + (Math.random()*2-1)*.14, -.15, .25), agg: clamp(.1 + (Math.random()*2-1)*.35, -.45, .7)};
+  let gain = 0; ['safe','bal','agg'].forEach(k => { const g = L.inv[k]*r[k]; L.inv[k] += g; gain += g; });
+  L.history.push({y: G.year - 1, net: lifeNet()}); if(L.history.length > 30) L.history.shift();
+  if(Math.abs(gain) > .01) lifeInbox('MONEY', 'Investments', 'Your investments '+(gain >= 0 ? 'gained ' : 'lost ')+lifeK(Math.abs(gain))+' last year.');
+  L.deals = L.deals.filter(d => { if(d.until >= G.year) return true; if(L.fame >= LIFE_TIER[d.tier].min && Math.random() < .7){ d.until = G.year + d.yrs - 1; lifeInbox('BRAND', d.brand+' renewed', 'They extended your deal.'); return true; } lifeInbox('BRAND', d.brand+' ended', 'Your deal ran out and they did not renew.'); return false; });
+  if(p && L.staff.includes('trainer') && p.rating < (p.pot||p.ceiling||99) && Math.random() < .45){ p.rating++; logEv(p, 'dev', 'Private trainer: +1 OVR', 1); lifeInbox('BODY', 'Trainer paid off', 'Offseason work with your trainer added +1 OVR.'); }
+  (L.homes||[]).forEach(o => o.val = Math.round(o.val*(1.02 + Math.random()*.04)*1000)/1000);
+}
+/* extra or lost healing each week (injury hook) */
+function lifeHeal(){
+  if(!lifeOn() || !G.life) return; const p = mePlayer(); if(!p || !(p.injWeeks > 0)) return;
+  const rec = lifeFx().rec; if(rec > 0 && Math.random() < rec/25) p.injWeeks = Math.max(0, p.injWeeks - 1); else if(rec < 0 && Math.random() < -rec/25) p.injWeeks++;
+}
+/* ---- actions ---- */
+function lifeBuyHome(k){ const L = lifeE(), H = LIFE_HOMES.find(x => x.k === k), t = meT(); if(!H) return;
+  if(H.buy){ const own = L.homes.find(o => o.k === k && o.city === t.city); if(!own){ const down = Math.round(H.buy*.2*1000)/1000; if(L.cash < down){ pmAlert('Not enough cash', 'You need '+lifeK(down)+' for the down payment.', 0); render(); setTimeout(() => openModal('pmalert'), 50); return; } L.cash -= down; lifeLed().other += down; L.homes.push({k, city:t.city, val:H.buy, loan:Math.round((H.buy - down)*1000)/1000, pay:Math.round((H.buy - down)*.0065*10000)/10000}); } }
+  L.home = {k, city:t.city}; save(); render(); }
+function lifeSellHome(i){ const L = lifeE(), o = L.homes[i]; if(!o) return; L.cash += o.val*.94 - (o.loan||0); L.homes.splice(i,1); if(L.home.k === o.k && L.home.city === o.city) L.home = {k:'apt', city: meT().city}; save(); render(); }
+function lifeBuyRide(k){ const L = lifeE(), R = LIFE_RIDES.find(x => x.k === k); if(!R) return;
+  if(!L.rides.includes(k)){ if(L.cash < R.buy){ pmAlert('Not enough cash', 'You need '+lifeK(R.buy)+'.', 0); render(); setTimeout(() => openModal('pmalert'), 50); return; } L.cash -= R.buy; lifeLed().other += R.buy; L.rides.push(k); }
+  L.ride = k; save(); render(); }
+function lifeSellRide(k){ const L = lifeE(), R = LIFE_RIDES.find(x => x.k === k); if(!R || k === 'suv') return; L.cash += R.buy*.7; L.rides = L.rides.filter(x => x !== k); if(L.ride === k) L.ride = 'suv'; save(); render(); }
+function lifeStaff(k){ const L = lifeE(), S = LIFE_STAFF.find(x => x.k === k); if(!S) return; if(L.staff.includes(k)) L.staff = L.staff.filter(x => x !== k); else { if(S.fameMin && L.fame < S.fameMin) return; L.staff.push(k); } save(); render(); }
+function lifeHabit(k){ lifeE().habit = k; save(); render(); }
+function lifeSave(k, r){ const L = lifeE(); if(k) L.saveK = k; if(r != null) L.saveRate = r; save(); render(); }
+function lifeMove(k, amt){ const L = lifeE(); if(amt > 0){ const x = Math.min(amt, Math.max(0, L.cash)); L.cash -= x; L.inv[k] += x; } else { const x = Math.min(-amt, L.inv[k]); L.inv[k] -= x; L.cash += x; } save(); render(); }
+function lifeDeal(id, how){ const L = lifeE(), o = L.offers.find(x => x.id === id); if(!o) return;
+  if(how === 'no'){ L.offers = L.offers.filter(x => x !== o); }
+  else if(how === 'counter'){ if(o.ctr){ return; } o.ctr = 1; if(Math.random() < .5){ o.amt = Math.round(o.amt*1.15*1000)/1000; lifeInbox('BRAND', o.brand, 'They took your counter: '+lifeK(o.amt)+' a year.'); } else { L.offers = L.offers.filter(x => x !== o); lifeInbox('BRAND', o.brand, 'They walked after your counter.'); } }
+  else { if(o.locked) return; L.offers = L.offers.filter(x => x !== o); L.deals.push({brand:o.brand, tier:o.tier, amt:o.amt, yrs:o.yrs, until:G.year + o.yrs - 1, app:o.app, moral:o.moral}); L.fame = clamp(L.fame + 1, 0, 100); }
+  L.inbox = L.inbox.filter(m => !(m.acts === 'brand' && m.t === o.brand)); save(); render(); }
+function lifeInvite(id, go){ const L = lifeE(), m = L.inbox.find(x => x.id === id); if(!m) return; L.inbox = L.inbox.filter(x => x !== m);
+  if(go){ L.room = clamp(L.room + 1.5, -10, 10); L.cash -= .002; lifeLed().life += .002; } else L.room = clamp(L.room - 1, -10, 10); save(); render(); }
+function lifeDismiss(id){ const L = lifeE(); L.inbox = L.inbox.filter(x => x.id !== id); save(); render(); }
+function lifeCeleb(k){ lifeE().celeb = k; save(); render(); }
+
+/* ---- UI ---- */
+function lfBox(t, s, body, st){ return '<div class="lt-card lf-box"'+(st ? ' style="'+st+'"' : '')+'><div class="lf-bh"><b>'+t+'</b><span>'+(s||'')+'</span></div>'+body+'</div>'; }
+function lfRow(a, b, c){ return '<div class="lf-row"><span>'+a+'</span><b'+(c ? ' style="color:'+c+'"' : '')+'>'+b+'</b></div>'; }
+function lfMeter(v, c){ return '<div class="lf-meter"><i style="width:'+clamp(v,0,100)+'%;background:'+c+'"></i></div>'; }
+function lfFx(o){ const out = []; if(!o) return ''; if(o.rec) out.push([o.rec > 0, (o.rec > 0 ? '+' : '')+o.rec+'% recovery']); if(o.focus) out.push([o.focus > 0, (o.focus > 0 ? '+' : '')+o.focus+' focus']); if(o.fame) out.push([o.fame > 0, (o.fame > 0 ? '+' : '')+o.fame+' fame']); if(o.room) out.push([o.room > 0, (o.room > 0 ? '+' : '')+o.room+' locker room']);
+  return out.map(x => '<span class="'+(x[0] ? 'up' : 'dn')+'">'+x[1]+'</span>').join(''); }
+function lfCard(h, s, fx, on, right, extra){ return '<div class="lf-card'+(on ? ' on' : '')+'"><div class="lf-ch"><div><div class="lf-n">'+h+'</div><div class="lf-s">'+s+'</div></div>'+(right||'')+'</div>'+(fx ? '<div class="lf-fx">'+fx+'</div>' : '')+(extra||'')+'</div>'; }
+function lfStat(v, l, c){ return '<div class="lf-stat"><b'+(c ? ' style="color:'+c+'"' : '')+'>'+v+'</b><span>'+l+'</span></div>'; }
+function lifeTopLine(){ const L = lifeE(), fx = lifeFx(); return 'Bank '+lifeK(L.cash)+' · Spending '+lifeK(lifeBurn())+'/mo · Recovery '+(fx.rec >= 0 ? '+' : '')+fx.rec+'% · Focus '+fx.focus+' · Fame '+Math.round(L.fame)+' · Locker room '+(fx.room >= 0 ? '+' : '')+fx.room; }
+function lifeOverviewHTML(){
+  const L = lifeE(), p = mePlayer(), t = meT(), fx = lifeFx(), led = lifeLed();
+  const face = p ? '<img src="'+faceURL(p.face||p.id, t.c1, t.c2, jerseyOf(p))+'" class="lf-face">' : '';
+  const ag = G.pmDraftStory && G.pmDraftStory.agent ? ({shark:'Shark agent', friend:'Family friend', big:'Big agency'})[G.pmDraftStory.agent] : 'Your agent';
+  const you = lfBox('You', p ? 'age '+p.age+(p.rk ? ' · year '+(G.year - p.rk.year + 1) : '') : '', face+'<div class="disp lf-nm">'+(p ? esc(p.name) : '')+'</div><div class="lf-sub" style="text-align:center;margin-bottom:8px">'+(p ? p.spot+' · #'+jerseyOf(p)+' · ' : '')+esc(t.city+' '+t.name)+'</div>' +
+    lfRow('Contract', p && !G.playerFreeAgent ? money(p.salary)+' · '+p.years+' yr'+(p.years === 1 ? '' : 's')+' left' : 'free agent') + lfRow('Bank', lifeK(L.cash), L.cash < 0 ? '#FF8A7A' : '#7BE495') + lfRow('Net worth', lifeK(lifeNet())) +
+    lfRow('Monthly spending', lifeK(lifeBurn()), lifeRatio() > .7 ? '#FF8A7A' : '#F2A24A') + lfRow('Followers', lifeFmtN(lifeFollowers())) + lfRow('Agent', ag+' · 3%'));
+  const acts = m => m.acts === 'brand' ? '<button class="btn tiny primary" onclick="lifeTab=\'brand\';render()">View</button>' : m.acts === 'invite' ? '<button class="btn tiny" onclick="lifeInvite('+m.id+',1)">Go</button><button class="btn tiny" onclick="lifeInvite('+m.id+',0)">Skip</button>' : '<button class="btn tiny" onclick="lifeDismiss('+m.id+')">OK</button>';
+  const inbox = lfBox('Needs you', L.inbox.length+' item'+(L.inbox.length === 1 ? '' : 's'), L.inbox.length ? L.inbox.slice(0, 6).map(m => '<div class="lf-alert"><b class="tg'+(m.k === 'BROKE' || m.k === 'NEWS' ? ' bad' : '')+'">'+m.k+'</b><span><b>'+esc(m.t)+'.</b> '+esc(m.txt)+'</span><div class="lf-acts">'+acts(m)+'</div></div>').join('') : '<p class="sub" style="font-size:11px">Nothing right now.</p>', 'flex:1 1 auto');
+  const why = []; if(lifeHomeHere()) why.push('Home: '+lifeHome().n+' ('+lifeHome().min+' min)'); else why.push('Your home is in another city. You rent near the facility.');
+  if(lifeRatio() > .7) why.push('Spending is '+Math.round(lifeRatio()*100)+'% of income. That hurts focus.'); if(L.cash < 0) why.push('You are broke. Focus -15.');
+  const eff = lfBox('Lifestyle effects', 'right now', '<div class="lf-g4">'+lfStat((fx.rec >= 0 ? '+' : '')+fx.rec+'%', 'recovery', fx.rec >= 0 ? '#7BE495' : '#FF8A7A')+lfStat(fx.focus, 'focus', fx.focus >= 60 ? '#7BE495' : '#FF8A7A')+lfStat(Math.round(L.fame), 'fame')+lfStat((fx.room >= 0 ? '+' : '')+fx.room, 'locker room', fx.room >= 0 ? '#7BE495' : '#FF8A7A')+'</div><p class="lf-note">Game day: '+(lifeRatingFx(p) >= 0 ? '+' : '')+lifeRatingFx(p)+' OVR from focus, locker room and habits. '+why.join(' ')+'</p>');
+  const st = (p && p.seasonLog) || [], gp = st.length;
+  const car = lfBox('Career', gp+' season'+(gp === 1 ? '' : 's')+' logged', (typeof pmCareerLineHTML === 'function' ? pmCareerLineHTML() : '') + lfRow('Rating', p ? p.rating+' OVR' : '-') + lfRow('Awards', p && p.awards ? p.awards.length : 0) + lfRow('Draft', G.pmDraftStory ? (G.pmDraftStory.undrafted ? 'Undrafted' : 'Round '+G.pmDraftStory.round+' · #'+G.pmDraftStory.pick) : '-'));
+  const inc = (led.salary||0) + (led.bonus||0) + (led.inc||0) + (led.endorse||0) + (led.playoff||0) + (led.wb||0), tx = led.fed + led.state + led.agent, out = led.life + led.other;
+  const pulse = lfBox('Money pulse', G.year+' so far', '<div class="lf-big" style="color:'+(inc - tx - out >= 0 ? '#7BE495' : '#FF8A7A')+'">'+(inc - tx - out >= 0 ? '+' : '')+lifeK(inc - tx - out)+'</div><div class="lf-sub">kept this year after taxes, fees and spending</div>'+lfRow('Income', lifeK(inc))+lfRow('Taxes + agent', lifeK(-tx), '#FF8A7A')+lfRow('Spending', lifeK(-out), '#FF8A7A'));
+  return '<div class="lf-g" style="grid-template-columns:260px 1fr 1fr">'+you+'<div class="lf-col">'+inbox+eff+'</div><div class="lf-col">'+car+pulse+pmRetireBoxHTML()+'</div></div>';
+}
+function lifeMoneyHTML(){
+  const L = lifeE(), led = lifeLed(), st = lifeTeamState(), rate = LIFE_STATE_TAX[st] != null ? LIFE_STATE_TAX[st] : .05;
+  const inc = (led.salary||0) + (led.bonus||0) + (led.inc||0) + (led.endorse||0) + (led.playoff||0) + (led.wb||0), net = inc - led.fed - led.state - led.agent - led.life - led.other;
+  const season = lfBox('This year', String(G.year), '<div class="lf-big" style="color:'+(net >= 0 ? '#7BE495' : '#FF8A7A')+'">'+(net >= 0 ? '+' : '')+lifeK(net)+'</div><div class="lf-sub">net after everything</div>' +
+    lfRow('Salary', lifeK(led.salary||0)) + lfRow('Signing bonus', lifeK(led.bonus||0)) + lfRow('Incentives', lifeK(led.inc||0)) + lfRow('Endorsements', lifeK(led.endorse||0)) + lfRow('Playoff pay', lifeK(led.playoff||0)) + (led.wb ? lfRow('Workout bonus', lifeK(led.wb)) : '') +
+    lfRow('Federal tax', lifeK(-led.fed), '#FF8A7A') + lfRow('State tax · '+st+' '+(Math.round(rate*1000)/10)+'%', lifeK(-led.state), '#FF8A7A') + lfRow('Agent fees', lifeK(-led.agent), '#FF8A7A') + lfRow('Lifestyle bills', lifeK(-led.life), '#FF8A7A') + lfRow('Purchases, programs, fines', lifeK(-led.other), '#FF8A7A'), 'overflow:auto');
+  const H = L.history.concat([{y:G.year, net:lifeNet(), now:1}]).slice(-8), W = 520, Hh = 150, mx = Math.max(.5, ...H.map(x => x.net)), mn = Math.min(0, ...H.map(x => x.net));
+  const X = i => 34 + i*(W-68)/Math.max(1, H.length-1), Y = v => Hh - 22 - (v - mn)/(mx - mn || 1)*(Hh - 46);
+  const svg = '<svg viewBox="0 0 '+W+' '+Hh+'" style="width:100%;height:150px">'+(mn < 0 ? '<line x1="20" x2="'+(W-10)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="rgba(255,255,255,.2)"/>' : '')+(H.length > 1 ? '<polyline fill="none" stroke="#FFD447" stroke-width="3" points="'+H.map((x,i) => X(i)+','+Y(x.net)).join(' ')+'"/>' : '')+H.map((x,i) => '<circle cx="'+X(i)+'" cy="'+Y(x.net)+'" r="4" fill="'+(x.now ? '#fff' : '#FFD447')+'"/><text x="'+X(i)+'" y="'+(Hh-5)+'" fill="#9fb8a8" font-size="11" text-anchor="middle">'+(x.now ? 'now' : x.y)+'</text><text x="'+X(i)+'" y="'+(Y(x.net)-9)+'" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">'+lifeK(x.net)+'</text>').join('')+'</svg>';
+  const r = lifeRatio(), budget = lfBox('Monthly budget', '', lfRow('Income per month', lifeK(lifeIncomeMo())) + lfRow('Spending per month', lifeK(lifeBurn()), r > .7 ? '#FF8A7A' : '#F2A24A') + lfMeter(Math.min(100, r*100), r > 1 ? '#FF6A5A' : r > .7 ? '#F2A24A' : '#7BE495') +
+    '<p class="lf-note">Spending is '+Math.round(r*100)+'% of income. Above 70% your focus drops. Above 100% you start borrowing. Broke means focus -15, creditors take your things, and your agent has no leverage in free agency.</p>');
+  const tot = L.inv.safe + L.inv.bal + L.inv.agg;
+  const inv = lfBox('Investments', lifeK(tot)+' in', '<div class="lf-sub" style="margin-bottom:4px">Auto-save from each paycheck</div><div class="lf-chips">'+[0,.2,.4,.6].map(v => '<button class="lk-chip'+(L.saveRate === v ? ' on' : '')+'" onclick="lifeSave(null,'+v+')">'+(v*100)+'%</button>').join('')+'</div>' +
+    ['safe','bal','agg'].map(k => lfCard(LIFE_INV[k].n, LIFE_INV[k].d, '', L.saveK === k, '<b>'+lifeK(L.inv[k])+'</b>', '<div class="lf-acts" style="margin-top:5px"><button class="btn tiny'+(L.saveK === k ? ' primary' : '')+'" onclick="lifeSave(\''+k+'\')">'+(L.saveK === k ? 'Saving here' : 'Save here')+'</button><button class="btn tiny" onclick="lifeMove(\''+k+'\',.25)">+ $250K</button><button class="btn tiny" '+(L.inv[k] > 0 ? '' : 'disabled')+' onclick="lifeMove(\''+k+'\',-'+(Math.round(L.inv[k]*1000)/1000)+')">Cash out</button></div>')).join('') +
+    '<p class="lf-note">Returns land at the start of each new league year.</p>', 'overflow:auto');
+  return '<div class="lf-g" style="grid-template-columns:1fr 1fr 1fr">'+season+'<div class="lf-col">'+lfBox('Net worth', 'by year', svg)+budget+'</div>'+inv+'</div>';
+}
+function lifeLifestyleHTML(){
+  const L = lifeE(), t = meT();
+  const homeCol = lfBox('Home', esc(t.city), LIFE_HOMES.map(H => { const own = H.buy && L.homes.find(o => o.k === H.k && o.city === t.city), cur = L.home.k === H.k && L.home.city === t.city;
+      const btn = cur ? '<span class="lf-pill">'+(H.buy ? 'OWNED' : 'LIVING')+'</span>' : '<button class="btn tiny" onclick="lifeBuyHome(\''+H.k+'\')">'+(own ? 'Move in' : H.buy ? 'Buy' : 'Rent')+'</button>';
+      return lfCard(H.n, (H.buy ? lifeK(H.buy)+' · '+lifeK(H.buy*.2)+' down · '+lifeK(H.up + H.buy*.8*.0065)+'/mo' : lifeK(H.rent)+'/mo')+' · '+H.min+' min', lfFx(H.fx), cur, btn); }).join('') +
+    (L.homes.length ? '<div class="lf-sub" style="margin:4px 0">Homes you own</div>'+L.homes.map((o,i) => lfRow((LIFE_HOMES.find(x => x.k === o.k)||{}).n+' · '+esc(o.city), lifeK(o.val)+(o.loan > 0 ? ' · owe '+lifeK(o.loan) : '')+' <button class="btn tiny" onclick="lifeSellHome('+i+')">Sell</button>')).join('') : ''), 'overflow:auto');
+  const rideCol = lfBox('Ride', '', LIFE_RIDES.map(R => { const own = L.rides.includes(R.k), cur = L.ride === R.k;
+      return lfCard(R.n, (R.buy ? lifeK(R.buy) : 'free')+(R.up ? ' · '+lifeK(R.up)+'/mo' : '')+' · '+R.d, lfFx(R.fx), cur, cur ? '<span class="lf-pill">DRIVING</span>' : '<button class="btn tiny" onclick="lifeBuyRide(\''+R.k+'\')">'+(own ? 'Drive' : 'Buy')+'</button>', own && R.k !== 'suv' && !cur ? '<div class="lf-acts" style="margin-top:4px"><button class="btn tiny" onclick="lifeSellRide(\''+R.k+'\')">Sell '+lifeK(R.buy*.7)+'</button></div>' : ''); }).join(''), 'overflow:auto');
+  const staffCol = lfBox('Personal staff', 'monthly', LIFE_STAFF.map(S => { const on = L.staff.includes(S.k), lock = S.fameMin && L.fame < S.fameMin && !on;
+      return lfCard(S.n, lifeK(S.mo)+'/mo · '+S.d, lfFx(S.fx), on, lock ? '<span class="lf-pill dim">FAME '+S.fameMin+'</span>' : '<button class="btn tiny'+(on ? '' : '')+'" onclick="lifeStaff(\''+S.k+'\')">'+(on ? 'Let go' : 'Hire')+'</button>'); }).join(''), 'overflow:auto');
+  const habCol = lfBox('Habits', 'pick one', LIFE_HABITS.map(H => { const on = L.habit === H.k;
+      return lfCard(H.n, (H.mo ? lifeK(H.mo)+'/mo · ' : '')+H.d, lfFx(H.fx), on, on ? '<span class="lf-pill">ON</span>' : '<button class="btn tiny" onclick="lifeHabit(\''+H.k+'\')">Pick</button>'); }).join(''), 'overflow:auto');
+  return '<div class="lf-g" style="grid-template-columns:repeat(4,1fr)">'+homeCol+rideCol+staffCol+habCol+'</div>';
+}
+function lifeBrandHTML(){
+  const L = lifeE(), t = meT();
+  const fol = lfBox('Following', '', '<div class="lf-big">'+lifeFmtN(lifeFollowers())+'</div><div class="lf-sub">followers</div>'+lfRow('Fame', Math.round(L.fame)+' / 100')+lfMeter(L.fame, 'var(--gold)')+lfRow('Market', esc(t.city)+' · '+(['','small','small','mid','big','huge'][t.market||3]||'mid'))+lfRow('Grows with', 'rating, wins, awards, market')+lfRow('Drops with', 'scandals, losing'));
+  const C = [['bow','Bow',0],['point','Sky point',0],['leap','Crowd leap',30],['dance','Signature dance',50],['spin','Ball spin',70]];
+  const cel = lfBox('Signature', 'TD celebration', '<div class="lf-chips">'+C.map(c => L.fame >= c[2] ? '<button class="lk-chip'+((L.celeb||'point') === c[0] ? ' on' : '')+'" onclick="lifeCeleb(\''+c[0]+'\')">'+c[1]+'</button>' : '<button class="lk-chip" disabled style="opacity:.45">'+c[1]+' · fame '+c[2]+'</button>').join('')+'</div><p class="lf-note">More unlock as your fame grows.</p>');
+  const offers = lfBox('Offers', L.offers.length+' open', L.offers.length ? L.offers.map(o => { const T = LIFE_TIER[o.tier];
+      const tags = '<span class="up">+'+lifeK(o.amt*o.yrs)+' total</span>'+(o.app ? '<span class="dn">-2 focus in season</span>' : '<span>no in-season cost</span>')+(o.moral ? '<span class="dn">scandal voids it</span>' : '');
+      const btn = o.locked ? '<span class="lf-pill dim">FAME '+T.min+'</span>' : '<div class="lf-acts"><button class="btn tiny primary" onclick="lifeDeal('+o.id+',\'yes\')">Accept</button>'+(o.ctr ? '' : '<button class="btn tiny" onclick="lifeDeal('+o.id+',\'counter\')">Counter</button>')+'<button class="btn tiny" onclick="lifeDeal('+o.id+',\'no\')">Pass</button></div>';
+      return lfCard(esc(o.brand)+' · '+T.n.toLowerCase(), lifeK(o.amt)+'/yr · '+o.yrs+' yr'+(o.yrs > 1 ? 's' : '')+' · '+T.terms, tags, false, btn); }).join('') : '<p class="sub" style="font-size:11px">No offers right now. Brands call as your fame grows.</p>', 'overflow:auto');
+  const deals = lfBox('Active deals', lifeK(L.deals.reduce((a,d) => a + d.amt, 0))+'/yr', L.deals.length ? L.deals.map(d => lfCard(esc(d.brand)+' · '+LIFE_TIER[d.tier].n.toLowerCase(), lifeK(d.amt)+'/yr · ends '+d.until, (d.app ? '<span class="dn">-2 focus in season</span>' : '')+(d.moral ? '<span class="dn">morality clause</span>' : '<span class="up">on track</span>'), true)).join('') : '<p class="sub" style="font-size:11px">No deals yet.</p>', 'overflow:auto') ;
+  return '<div class="lf-g" style="grid-template-columns:260px 1fr 1fr"><div class="lf-col">'+fol+cel+'</div>'+offers+'<div class="lf-col">'+deals+lfBox('How it works', '', '<p class="lf-note">Brands pay monthly, minus a 10% marketing fee. Deals renew if your fame stays at their level. Appearances cost a little focus during the season.</p>')+'</div></div>';
+}
+
+/* ================= ROOKIE DEAL (player mode, right after you are drafted) ================= */
+const RK_ASK = {bonus:{45:0, 55:1, 65:2}, gtd:{2:0, 3:1, 4:2}, off:{keep:0, none:1}, wb:{0:0, 1:1}};
+function rkDealE(){ const p = mePlayer(); if(!p || !p.rk) return null; if(!G.rkDeal || G.rkDeal.pid !== p.id){ const ov = p.rk.pick, ag = G.pmDraftStory && G.pmDraftStory.agent;
+    let tol = ov <= 10 ? 4 : p.rk.round === 1 ? 3 : p.rk.round === 2 ? 2 : p.rk.round === 3 ? 1 : 0; tol += ag === 'shark' || ag === 'big' ? 1 : ag === 'friend' ? -1 : 0;
+    G.rkDeal = {pid:p.id, ask:{bonus:55, gtd:p.rk.round === 1 ? 3 : 2, off:'none', wb:1}, tol:Math.max(0, tol), stage:'ask', counter:null, held:false}; }
+  return G.rkDeal; }
+function rkPts(a){ return RK_ASK.bonus[a.bonus] + RK_ASK.gtd[a.gtd] + RK_ASK.off[a.off] + RK_ASK.wb[a.wb]; }
+function rkTeamAsk(){ return {bonus:45, gtd:2, off:'keep', wb:0}; }
+function rkCounter(a, tol){ // team keeps the cheapest asks until it reaches its limit
+  const c = rkTeamAsk(); let left = tol;
+  const steps = [['wb',1,1],['off','none',1],['bonus',55,1],['gtd',3,1],['bonus',65,1],['gtd',4,1]];
+  steps.forEach(s => { const want = a[s[0]]; const cur = c[s[0]];
+    if(left <= 0) return; const better = s[0] === 'off' ? (want === 'none' && cur === 'keep') : (+want >= +s[1] && +cur < +s[1]);
+    if(better){ c[s[0]] = s[1]; left -= s[2]; } });
+  return c; }
+function rkSetAsk(k, v){ const d = rkDealE(); if(!d || d.stage !== 'ask') return; d.ask[k] = v; save(); render(); }
+function rkSlot(){ const p = mePlayer(); const sc = rkSchedule(p.rk.pick); return {sc, total: Math.round(sc.reduce((a,b) => a + b, 0)*10)/10}; }
+function rkApply(terms, how){
+  const p = mePlayer(), d = rkDealE(); if(!p) return; const {sc, total} = rkSlot();
+  const bonus = Math.round(total*terms.bonus/100*0.92*10)/10, pr = Math.round(bonus/4*100)/100;
+  p.contract = {base: sc.map(x => Math.max(.3, Math.round((x - pr)*100)/100)), bonusProration: pr, bonusYearsLeft: 4, totalBonus: bonus, gtdYrs: terms.gtd, voids: 0, sbYear: G.year, offset: terms.off === 'keep', wb: terms.wb ? .15 : 0, wbUntil: G.year + 3};
+  p.years = 4; p.salary = schedHit(p.contract, 0); p.contractYear = G.year;
+  lifeE().gtd = {team: meT().idx, until: G.year + terms.gtd - 1, perYr: Math.round(p.contract.base[1]*100)/100, offset: terms.off === 'keep'};
+  d.final = Object.assign({}, terms); d.stage = 'done'; d.how = how;
+  if(G.pmDraftStory){ G.pmDraftStory.contract = {sal:p.salary, yrs:4}; G.pmDraftStory.rookieDeal = {ask:Object.assign({}, d.ask), final:Object.assign({}, terms), how, total, bonus}; }
+  pdLogSafe('Signed rookie deal: 4 yrs, '+money(total)+', '+money(bonus)+' signing bonus'+(how === 'holdout' ? ' after a holdout' : '')+'.');
+  lifeSync(); for(let i=0;i<4 && !lifeE().offers.length;i++) lifeOffers(); save(); render();
+}
+function pdLogSafe(t){ try { if(G.pd && typeof pdLog === 'function') pdLog(t); } catch(e){} }
+function rkSend(){ const d = rkDealE(); if(!d) return; const pts = rkPts(d.ask);
+  if(pts <= d.tol){ rkApply(d.ask, 'accepted'); return; }
+  d.counter = rkCounter(d.ask, d.tol); d.stage = 'counter'; save(); render(); }
+function rkSignAsIs(){ const d = rkDealE(); if(!d) return; rkApply(d.stage === 'counter' && d.counter ? d.counter : rkTeamAsk(), d.stage === 'counter' ? 'counter' : 'team'); bumpRel(mePlayer(), 'coach', 3); }
+function rkHoldOdds(d){ const over = rkPts(d.ask) - d.tol; return clamp(Math.round(60 - over*18 + d.tol*4), 8, 85); }
+function rkHoldout(){ const d = rkDealE(), p = mePlayer(); if(!d || !p) return;
+  d.held = true; const win = Math.random()*100 < rkHoldOdds(d);
+  p.form = clamp((p.form == null ? 100 : p.form) - 22, 0, 100); bumpRel(p, 'coach', -8);
+  logEv(p, 'rel', 'Rookie holdout: missed camp days', 0);
+  pmAlert(win ? 'Holdout worked' : 'Holdout failed', win ? 'The team gave in. You got every ask, but you missed camp time and the coaches noticed.' : 'The team did not budge. You signed their counter after missing camp time.', 0);
+  rkApply(win ? d.ask : (d.counter || rkTeamAsk()), 'holdout'); setTimeout(() => openModal('pmalert'), 60); }
+function rkTermsTxt(a){ return a.bonus+'% bonus · '+a.gtd+' yrs guaranteed · '+(a.off === 'none' ? 'no offsets' : 'offsets')+(a.wb ? ' · workout bonus' : ''); }
+function rkDealHTML(){
+  const d = rkDealE(), p = mePlayer(); if(!d || !p) return ''; const t = meT(), {total} = rkSlot();
+  const ag = G.pmDraftStory && G.pmDraftStory.agent ? ({shark:'Shark agent', friend:'Family friend', big:'Big agency'})[G.pmDraftStory.agent] : 'No agent';
+  const lev = ['D','C','B','A','A+','A+'][clamp(d.tol, 0, 5)];
+  const chip = (k, v, lbl) => '<button class="lk-chip'+(String(d.ask[k]) === String(v) ? ' on' : '')+'" '+(d.stage !== 'ask' ? 'disabled' : '')+' onclick="rkSetAsk(\''+k+'\','+(typeof v === 'string' ? '\''+v+'\'' : v)+')">'+lbl+'</button>';
+  const bonusAmt = pc => lifeK(total*pc/100*.92);
+  const left = lfBox('Rookie contract', 'Round '+p.rk.round+' · Pick '+p.rk.pick+' · '+esc(t.abbr), '<div class="lf-big">4 yrs · '+money(total)+'</div><div class="lf-sub">The rookie wage scale sets the total. You cannot change it. You can change how it is paid.</div>'+lfRow('Slot value', money(total))+lfRow('5th-year option', p.rk.round === 1 ? 'team holds it (1st round)' : 'none')+lfRow('Your agent', ag+' · leverage '+lev)+lfRow('Taxes', 'state '+t.state+' · '+(Math.round((LIFE_STATE_TAX[t.state]||.05)*1000)/10)+'%'));
+  const mid = lfBox('What you can push', d.stage === 'ask' ? 'pick your asks' : 'sent', '<div class="lf-sub">Signing bonus share</div><div class="lf-chips">'+chip('bonus',45,'45% · team ask')+chip('bonus',55,'55% · '+bonusAmt(55)+' now')+chip('bonus',65,'65% · hard push')+'</div><p class="lf-note">More cash on day one. It is yours even if you get cut.</p>' +
+    '<div class="lf-sub">Guarantees</div><div class="lf-chips">'+chip('gtd',2,'2 yrs full')+chip('gtd',3,'3 yrs full')+chip('gtd',4,'All 4 yrs')+'</div>' +
+    '<div class="lf-sub">Offset language</div><div class="lf-chips">'+chip('off','keep','Keep offsets')+chip('off','none','No offsets')+'</div><p class="lf-note">No offsets: if they cut you while guaranteed, you get their money and your new team\'s.</p>' +
+    '<div class="lf-sub">Workout bonus</div><div class="lf-chips">'+chip('wb',0,'None')+chip('wb',1,'$150K/yr')+'</div>');
+  const pts = rkPts(d.ask), over = pts - d.tol; let right;
+  if(d.stage === 'ask') right = lfBox('Team reaction', 'before you send', '<div class="lf-big" style="color:'+(over <= 0 ? '#7BE495' : over === 1 ? '#F2A24A' : '#FF8A7A')+'">'+(over <= 0 ? 'Fair ask' : over === 1 ? 'Pushing it' : 'Way over')+'</div><p class="lf-note">'+(over <= 0 ? 'They should take this as is.' : 'Expect a counter. Getting it all needs a holdout.')+'</p>'+lfRow('Holdout success odds', rkHoldOdds(d)+'%')+lfMeter(rkHoldOdds(d), '#F2A24A')+lfRow('If you hold out', 'miss camp, form -22, coach trust -8')+lfRow('Lowest risk', 'take the team ask, coach trust +3')+'<div class="lf-acts" style="margin-top:10px"><button class="btn primary" onclick="rkSend()">Send offer</button><button class="btn" onclick="rkSignAsIs()">Take team ask</button></div>');
+  else if(d.stage === 'counter') right = lfBox('Team counter', '', '<div class="lf-big" style="color:#F2A24A">They countered</div><p class="lf-note">'+esc(rkTermsTxt(d.counter))+'</p>'+lfRow('You asked', rkTermsTxt(d.ask))+lfRow('Holdout success odds', rkHoldOdds(d)+'%')+lfMeter(rkHoldOdds(d), '#F2A24A')+lfRow('If you hold out', 'miss camp, form -22, coach trust -8')+'<div class="lf-acts" style="margin-top:10px"><button class="btn primary" onclick="rkSignAsIs()">Sign counter</button><button class="btn" onclick="rkHoldout()">Hold out</button></div>');
+  else right = lfBox('Signed', d.how === 'holdout' ? 'after a holdout' : '', '<div class="lf-big" style="color:#7BE495">Done</div><p class="lf-note">'+esc(rkTermsTxt(d.final))+'</p>'+lfRow('Signing bonus', money(p.contract.totalBonus))+lfRow('Year 1 cap hit', money(p.salary))+'<div class="lf-acts" style="margin-top:10px"><button class="btn primary big" onclick="acknowledgeDraftReveal()">Report to Camp</button></div>');
+  return '<div class="lf-g" style="grid-template-columns:1fr 1fr 1fr">'+left+mid+right+'</div>';
+}
+
 /* ================= PRO WATCHLIST ================= */
 function wl(){ if(!G.watch) G.watch = {ids:[], meta:{}, alerts:[], auto:true, seen:0}; return G.watch; }
 function isWatched(id){ return !!(G && G.watch && G.watch.ids.includes(id)); }
@@ -5031,6 +5394,7 @@ function pmEarnInc(p, amt){
   G.playerEarnings = G.playerEarnings || [];
   let e = G.playerEarnings.find(x => x.year === G.year); if(!e){ e = { year:G.year, team: meT().city+' '+meT().name, salary:0, bonus:0 }; G.playerEarnings.push(e); }
   e.inc = Math.round(((e.inc||0) + amt) * 100) / 100;
+  try { lifeIncome('inc', amt); } catch(x){}
   try { pmAlert('Incentive earned', 'You hit your target. '+money(amt)+' added to your earnings.'); } catch(x){}
 }
 function makePlayerFAOffers(p, excludeIdx, discountMult){
@@ -5046,6 +5410,7 @@ function makePlayerFAOffers(p, excludeIdx, discountMult){
 function beginPlayerFAShopping(p, excludeIdx, discountMult){
   G.playerFreeAgent = p;
   G.playerFAOffers = makePlayerFAOffers(p, excludeIdx, discountMult);
+  if(lifeBroke() && G.playerFAOffers && G.playerFAOffers.length){ G.playerFAOffers = G.playerFAOffers.slice(0,1).map(o => Object.assign({}, o, {offer: Math.round(o.offer*.9*10)/10})); try { pmAlert('No leverage', 'You are broke. Your agent can only bring you one offer, and it is lower.', 0); } catch(e){} }
   G.playerFAShopping = { day: 1, maxDays: 8 };
 }
 function rejectFAOffer(teamIdx){
@@ -6117,6 +6482,7 @@ function effWhy(p, slotSpot, scheme){
   if(scheme && p.scheme !== 'any' && (p.pos==='DL' || p.pos==='LB') && p.scheme !== scheme){ out.push({t:'Scheme fit: a '+SCHEME_TAG[p.scheme]+' player in your '+SCHEME_TAG[scheme]+' front', d:-SCHEME_PENALTY}); kind = 'pos'; }
   const h = hgtBonus(p); if(h) out.push({t:'Height '+Math.floor(p.hgt/12)+'\'' + (p.hgt%12)+'" '+(h>0?'suits':'hurts him at')+' '+p.pos, d:h});
   if(prFilmBonus(p)) out.push({t:'Film study this week', d:1});
+  { const lf = lifeRatingFx(p); if(lf) out.push({t:'Life: focus, locker room, habits', d:lf}); }
   const f = p.form == null ? 100 : p.form;
   if(f < 100){ const before = effRatingRaw(p, slotSpot, scheme); const loss = before - before*formMult(p); if(loss > 0.01){ out.push({t:'Game form '+Math.round(f)+'%. Practice reps raise it.', d:-loss}); if(!kind) kind = 'form'; } }
   const net = out.reduce((s,x) => s + x.d, 0);
@@ -6160,7 +6526,7 @@ function effRating(p, slotSpot, scheme){
   }
   if(scheme && p.scheme !== 'any' && (p.pos==='DL' || p.pos==='LB') && p.scheme !== scheme)
     r -= schemePen(p, scheme);
-  r += hgtBonus(p) + prFilmBonus(p) + ccWkBonus(p);
+  r += hgtBonus(p) + prFilmBonus(p) + ccWkBonus(p) + lifeRatingFx(p);
   r *= formMult(p);
   if(typeof GM !== 'undefined' && GM && !GM.over && GM.fat){ const f = GM.fat[p.id]; if(f > 30) r *= 1 - (f - 30) / 100 * .17; }
   return Math.max(45, r);
@@ -6803,6 +7169,7 @@ function ownerGameDelta(res, won){
 function inGameWeek(){ return G.phase === 'hub' || (G.phase === 'playoffs' && !!playoffUserGame()); }
 function wkFormFx(gpS){
   try { pmCampWeekly(); } catch(e){ console.error(e); }
+  try { lifeWeekly(); } catch(e){ console.error('lifeWeekly', e); }
   if(G.mode === 'coachgm' && (G.phase === 'hub' || G.phase === 'playoffs')) try { prWeekEnd(meT()); } catch(e){ console.error('prWeekEnd', e); }
   revertTempLineups();
   grantWeeklyScoutPoints();
@@ -6868,6 +7235,7 @@ function wkRelFx(won){
 function wkInjFx(gpS, wx){
   // heal, then risk a new injury to a dressed player
   G.teams.forEach(t => t.roster.forEach(p => { if(p.injWeeks > 0 && !p.ir) p.injWeeks--; }));
+  try { lifeHeal(); } catch(e){ console.error('lifeHeal', e); }
   G.lastInjury = null;
   const me = meT(), myFx = wxFx(wx);
   try { gpWeekFx(gpS); } catch(e){ console.error('gp fx', e); }
@@ -15254,7 +15622,7 @@ function pdStoryHTML(){
     '<div style="font-size:14px;margin:4px 0">'+(T ? teamLogo(T,22)+' '+esc(T.city+' '+T.name) : '')+(S.undrafted && T ? ' <span class="sub">signed as a UDFA</span>' : '')+'</div>' +
     '<div class="sub">'+esc(S.name||'')+' · '+(S.pos||'')+(S.college ? ' · '+esc(S.college) : '')+'</div>' +
     (S.proj && !S.undrafted ? '<div style="margin-top:6px;font-size:13px">Projected #'+S.proj+' · went #'+S.pick+' · <b style="color:'+(S.proj - S.pick >= 0 ? '#7fe0a1' : '#F2A24A')+'">'+(S.proj - S.pick >= 0 ? '+' : '')+(S.proj - S.pick)+' spots</b></div>' : S.proj ? '<div style="margin-top:6px;font-size:13px">Projected #'+S.proj+' · went undrafted</div>' : '') +
-    (S.contract ? '<div class="sub" style="margin-top:4px">Rookie deal: '+money(S.contract.sal)+' x '+S.contract.yrs+' yr'+(S.contract.yrs === 1 ? '' : 's')+'</div>' : '') +
+    (S.contract ? '<div class="sub" style="margin-top:4px">Rookie deal: '+money(S.contract.sal)+' x '+S.contract.yrs+' yr'+(S.contract.yrs === 1 ? '' : 's')+(S.rookieDeal ? ' · '+money(S.rookieDeal.total)+' total, '+money(S.rookieDeal.bonus)+' bonus · '+esc(rkTermsTxt(S.rookieDeal.final))+' · '+({accepted:'they took your asks', counter:'signed their counter', team:'took the team ask', holdout:'after a holdout'})[S.rookieDeal.how] : '')+'</div>' : '') +
     (S.agent ? '<div class="sub">Agent: '+({shark:'Shark agent',friend:'Family friend',big:'Big agency'})[S.agent]+'</div>' : '') +
     (S.partial ? '<div class="sub" style="font-size:10.5px;margin-top:6px">Drafted before draft stories were saved. Only what was still on file is shown.</div>' : '') + '</div>';
   const comb = S.comb ? '<table class="tbl pc-tbl" style="width:100%"><tr><th>Drill</th><th>Result</th><th>Pctl</th></tr>'+PD_EV.map(e => { const v = S.comb[e[0]]; const pc = S.combPct ? S.combPct[e[0]] : null;
@@ -15286,9 +15654,15 @@ function lifeHTML(){
     : '<p class="sub">Nothing spent yet. Offseason programs and body care show up here.</p>')+'</div>';
   const cats = {}; S.forEach(x => { const c = x.cat || (/care/i.test(x.what) ? 'Body care' : 'Offseason program'); cats[c] = (cats[c]||0) + x.amt; });
   const catBox = Object.keys(cats).length ? Object.keys(cats).map(c => pcKV(esc(c), pmK(Math.round(cats[c]*1000)/1000))).join('') : '<p class="sub">No spending yet.</p>';
-  const ltabs = '<div class="lt-bar">'+[['money','Money'],['draft','Draft story'],['look','Look']].map(x => '<button class="fbtn'+(lifeTab===x[0]?' on':'')+'" onclick="lifeTab=\''+x[0]+'\';render()">'+x[1]+'</button>').join('')+(lifeTab === 'look' ? '<div class="lt-info"><span class="sub">Pure cosmetic. Gear is team-issued and free. Hair changes go through the barber.</span></div>' : '')+'</div>';
+  if(lifeOn()) try { lifeSync(); } catch(e){ console.error(e); }
+  if(!['overview','money','lifestyle','brand','draft','look'].includes(lifeTab)) lifeTab = 'overview';
+  const ltabs = '<div class="lt-bar">'+[['overview','Overview'],['money','Money'],['lifestyle','Lifestyle'],['brand','Brand'],['draft','Draft story'],['look','Look']].map(x => '<button class="fbtn'+(lifeTab===x[0]?' on':'')+'" onclick="lifeTab=\''+x[0]+'\';render()">'+x[1]+'</button>').join('')+(lifeTab === 'look' ? '<div class="lt-info"><span class="sub">Pure cosmetic. Gear is team-issued and free. Hair changes go through the barber.</span></div>' : ['overview','lifestyle','brand'].includes(lifeTab) && p ? '<div class="lt-info"><span class="sub">'+lifeTopLine()+'</span></div>' : '')+'</div>';
   if(lifeTab === 'draft') return '<div class="fit-page">'+ltabs+pdStoryHTML()+'</div>';
   if(lifeTab === 'look') return '<div class="fit-page">'+ltabs+lookPageHTML()+'</div>';
+  if(p && lifeTab === 'overview') return '<div class="fit-page">'+ltabs+lifeOverviewHTML()+'</div>';
+  if(p && lifeTab === 'money') return '<div class="fit-page">'+ltabs+lifeMoneyHTML()+'</div>';
+  if(p && lifeTab === 'lifestyle') return '<div class="fit-page">'+ltabs+lifeLifestyleHTML()+'</div>';
+  if(p && lifeTab === 'brand') return '<div class="fit-page">'+ltabs+lifeBrandHTML()+'</div>';
   return '<div class="fit-page">'+ltabs+'<div class="pc-g">'+tiles+'</div><div class="pm-go" style="grid-template-columns:1fr 1.2fr .8fr">' +
     pcBox('Earnings', 'by season', earnBox, 'flex') + pcBox('Spending', 'by season', spendBox, 'flex') + '<div class="pc-col">'+pcBox('Where it went', 'career', catBox)+pcBox('Coming soon', '', '<p class="sub" style="font-size:10.5px">Housing, cars, investments and lifestyle will plug in here.</p>')+pmRetireBoxHTML()+'</div></div></div>';
 }
@@ -17381,7 +17755,7 @@ const PM_PROG = {
 const PM_CARE = {basic:{n:'Basic', cost:0, txt:['Normal aging']}, pro:{n:'Pro staff', cost:.04, txt:['Aging −1 per year','Injury weeks −10%','Under 28: +1 potential']}, elite:{n:'Elite', cost:.12, txt:['Aging −2 per year','Injury weeks −20%','Under 28: +1 potential']}};
 function pmGrpSkills(p, grp){ const nm = SKILLS[p.pos] || SKILLS.WR; return nm.map((n,i) => [n,i]).filter(([n]) => grp === 'fast' ? SK_FAST.includes(n) : grp === 'mind' ? SK_MIND.includes(n) : grp === 'power' ? (PM_HEAVY.includes(n) || (!SK_FAST.includes(n) && !SK_MIND.includes(n))) : false).map(x => x[1]); }
 function pmK(v){ return v < 1 ? '$'+Math.round(v*1000)+'K' : money(v); }
-function pmBanked(){ const e = (G.playerEarnings||[]).reduce((a,x) => a + (x.salary||0) + (x.bonus||0) + (x.inc||0), 0), s = (G.pmSpend||[]).reduce((a,x) => a + x.amt, 0); return Math.round((e - s)*100)/100; }
+function pmBanked(){ if(G.life && G.mode === 'player') return Math.round(G.life.cash*100)/100; const e = (G.playerEarnings||[]).reduce((a,x) => a + (x.salary||0) + (x.bonus||0) + (x.inc||0), 0), s = (G.pmSpend||[]).reduce((a,x) => a + x.amt, 0); return Math.round((e - s)*100)/100; }
 let PMP = {progs:['guru'], care:'basic'};
 function pmProgs(){ if(!PMP.progs) PMP.progs = PMP.prog ? [PMP.prog] : ['guru']; return PMP.progs; }
 function pmProgToggle(k){ let L = pmProgs(); if(k === 'rest') L = ['rest']; else { L = L.filter(x => x !== 'rest'); L = L.includes(k) ? L.filter(x => x !== k) : L.concat(k); if(!L.length) L = ['rest']; } PMP.progs = L; render(); }
@@ -18083,6 +18457,7 @@ function pmSignUdfa(i){
   const o = (G.pmUdfa||[])[i], stillMine = G.draftPool.find(pr => pr.id === G.myProspectId); if(!o || !stillMine) return;
   G.draftPool.splice(G.draftPool.indexOf(stillMine), 1);
   const t = G.teams[o.ti];
+  G.pmUdfaBonus = o.bonus/1000;
   const rook = makePlayer(stillMine.pos, stillMine.trueRating, stillMine.age, 1, stillMine.spot);
   rook.name = stillMine.name; rook.home = stillMine.home; rook.college = stillMine.college; rook.hgt = stillMine.hgt;
   rook.salary = ROOKIE_SALARY[3].min; rook.pot = stillMine.pot; rook.ceiling = Math.max(rook.rating, stillMine.pot||rook.rating);
@@ -18270,6 +18645,8 @@ function advanceDraftPointerPlayerMode(){
   }
 }
 function acknowledgeDraftReveal(){
+  { const r = G.playerDraftReveal, me = mePlayer(); if(r && !r.undrafted && me && me.rk && (!G.rkDeal || G.rkDeal.stage !== 'done')){ render(); return; } }
+  if(G.pmUdfaBonus){ try { lifeIncome('bonus', G.pmUdfaBonus); } catch(e){} G.pmUdfaBonus = 0; }
   G.playerDraftReveal = null;
   advanceDraftPointerPlayerMode(); // resumes to the end of the draft (all still AI-run)
   finishDraft(); simOTAs(); runCamp();
@@ -18558,6 +18935,7 @@ function retryCutdown(){
   logOwnerMove('Roster set for Week 1.');
 }
 function playerAdvance(){
+  try { lifeSync(); } catch(e){ console.error('lifeSync', e); }
   if(G.playerFAShopping && G.playerFreeAgent){ advanceFAShoppingDay(); return; }
   if(G.playerRetired || G.playerDraftReveal || G.playerPendingContract || G.playerFAOffers || G.playerRetireDecision || G.playerRestructureOffer) return;
   if(G.phase === 'offseason'){ try { pmGoalsSettle(); pmSeasonPot(); } catch(e){ console.error(e); } }
@@ -18609,6 +18987,7 @@ function playerDashboardHTML(){
       ? '<div class="hd disp" style="font-size:20px;color:var(--gold)">Undrafted</div><p style="margin:10px 0">Nobody called your name. But <b style="color:var(--gold)">'+esc(t.city+' '+t.name)+'</b> signed you as a free agent. Time to prove them wrong.</p>'
       : '<div class="hd disp" style="font-size:20px;color:var(--gold)">You\'re Drafted!</div><p style="margin:10px 0">Round '+G.playerDraftReveal.round+', pick '+G.playerDraftReveal.pickNum+' overall — <b style="color:var(--gold)">'+esc(t.city+' '+t.name)+'</b></p>';
     const pjMe = mePlayer(), pjFin = G.pd && G.pd.mocks.length ? G.pd.mocks[G.pd.mocks.length-1] : null;
+    if(!G.playerDraftReveal.undrafted && pjMe && pjMe.rk) return '<div class="fit-page"><div class="pc-g" style="text-align:center;padding:8px">'+revealText.replace('margin:10px 0','margin:4px 0')+(pjFin ? '<p class="sub" style="font-size:11px">Final mocks had you at '+pdRd(pjFin.ngl)+', #'+pjFin.ngl+'. Now your agent gets to work on the contract.</p>' : '')+'</div>'+rkDealHTML()+'</div>';
     return '<div class="fit-page"><div class="pc-g flex" style="flex:1;text-align:center">' + revealText + (pjFin && !G.playerDraftReveal.undrafted ? '<p class="sub">Final mocks had you at '+pdRd(pjFin.ngl)+', #'+pjFin.ngl+'.</p>' : '') +
       '<div style="text-align:left;flex:1;min-height:0;display:flex;flex-direction:column"><div class="pc-scroll">'+(pjMe ? pmJerseyHTML() : '')+'</div></div>' +
       '<div><button class="btn primary big" onclick="acknowledgeDraftReveal()">Report to Camp</button></div></div></div>';
