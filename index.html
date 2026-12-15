@@ -4474,7 +4474,7 @@ function socClique(k){ const M = socMates(), S = socE();
   return clamp(Math.round(top.reduce((a,p) => a + socB(p), 0)/top.length + S.cl[k]), 0, 100); }
 function socRoomScore(){ return Math.round((socClique('vets') + socClique('young') + socClique('off') + socClique('def'))/4); }
 function socRoomFx(){ if(!G.soc || !socOn()) return 0; return clamp(Math.round((socRoomScore() - 55)/5), -4, 4) + (G.soc.capt.me && G.soc.capt.y === G.year ? 1 : 0); }
-function socFocusFx(){ if(!G.soc || !socOn()) return 0; const F = G.soc.fam, fam = F.partner ? (F.par + F.partner.b)/2 : F.par; let d = fam >= 70 ? 3 : fam < 40 ? -5 : 0; if(G.soc.capt.me && G.soc.capt.y === G.year) d += 2; if(G.soc.beef && G.soc.beef.heat >= 3) d -= 3; return d; }
+function socFocusFx(){ if(!G.soc || !socOn()) return 0; const F = G.soc.fam, fam = F.partner ? (F.par + F.partner.b)/2 : F.par; let d = fam >= 70 ? 3 : fam < 40 ? -5 : 0; if(G.soc.capt.me && G.soc.capt.y === G.year) d += 2; if(G.soc.beef && G.soc.beef.heat >= 3) d -= 3; if(F.partner && F.partner.ld) d -= 2; return d; }
 function socImg(){ const v = socE().img; return v >= 4 ? 'Loud' : v <= -4 ? 'Humble' : 'Balanced'; }
 function socCaptOdds(){ const me = mePlayer(), S = socE(); const yrs = me.jn && me.jn.y ? G.year - me.jn.y : (me.rk ? G.year - me.rk.year : 1);
   return clamp(Math.round((.04 + (socClique('vets') - 50)*.008 + (socRoomScore() - 50)*.006 + (me.rating - 75)*.012 + S.lead*.004 + Math.min(4, yrs)*.03)*100), 2, 90); }
@@ -4490,15 +4490,32 @@ function socRival(){ const S = socE(); if(!S.rival || S.rival.team === G.userTea
   const t = G.teams[R.team], p = t && t.roster.find(x => x.id === R.pid); if(!p){ socRivalPick(); return S.rival ? socRival() : null; } return {R, p, t}; }
 function socMentorPick(){ const me = mePlayer(), S = socE(); if(me.age >= 27){ S.mentor = null; return; }
   const v = socMates().filter(p => p.age >= 29 && (p.pos === me.pos || (SOC_OFF.includes(p.pos) === SOC_OFF.includes(me.pos)))).sort((a,b) => (b.pos === me.pos) - (a.pos === me.pos) || b.age - a.age)[0]; S.mentor = v ? v.id : null; }
+/* new team (trade, release, free agency): the room resets and the family decides whether to move */
+function socTeamCheck(){
+  if(!socOn()) return; const S = socE(), t = meT(); if(S.tm == null){ S.tm = t.idx; return; } if(S.tm === t.idx) return;
+  const old = G.teams[S.tm]; S.tm = t.idx; S.beef = null; S.mentee = null; S.mentor = null; S.chat = null; S.dms = []; S.cl = {vets:0, young:0, off:0, def:0}; S.capt = {y:G.year, me:false, odds:0, moved:1};
+  if(S.rival && S.rival.team === t.idx) S.rival = null;
+  const F = S.fam, msg = []; F.par = clamp(F.par - 4, 0, 100);
+  if(F.partner){ const P = F.partner, b = P.b;
+    if(P.married || b >= 72){ P.ld = false; P.b = clamp(b - 3, 0, 100); msg.push(P.n+' is moving to '+t.city+' with you.'); }
+    else if(b >= 45 && Math.random() < .5){ P.ld = false; P.b = clamp(b - 6, 0, 100); msg.push(P.n+' decided to make the move with you.'); }
+    else if(b >= 45){ P.ld = true; P.b = clamp(b - 12, 0, 100); msg.push(P.n+' is staying in '+(old ? old.city : 'your old city')+'. It is long distance for now.'); }
+    else { msg.push(P.n+' ended things. Not moving for this.'); F.partner = null; F.par = clamp(F.par - 3, 0, 100); }
+  }
+  msg.push('Your parents will fly in when they can.');
+  lifeInbox('FAMILY', 'The move to '+t.city, msg.join(' '));
+  try { pmAlert('New city, new room', 'You start over in the '+t.city+' locker room. '+msg[0], 0); } catch(e){}
+}
+function socAskMove(){ const S = socE(), P = S.fam.partner; if(!P || !P.ld) return; if(P.b >= 65 || Math.random() < (P.b - 35)/60){ P.ld = false; P.b = clamp(P.b + 4, 0, 100); lifeInbox('FAMILY', P.n+' is moving', P.n+' agreed to move to '+meT().city+'.'); } else { P.b = clamp(P.b - 6, 0, 100); lifeInbox('FAMILY', 'Not yet', P.n+' is not ready to move.'); } save(); render(); }
 /* weekly: reset social time, new chat, DMs, drift, beef, family */
 function socWeekly(){
-  if(!socOn()) return; const S = socE(), me = mePlayer();
+  if(!socOn()) return; socTeamCheck(); const S = socE(), me = mePlayer();
   socTimeReset();
   if(!S.mentor || !socMates().some(p => p.id === S.mentor)) socMentorPick();
   if(S.mentee && !socMates().some(p => p.id === S.mentee)) S.mentee = null;
   socMates().forEach(p => { if(S.b[p.id] != null) S.b[p.id] += (50 - S.b[p.id])*.015; });
   ['vets','young','off','def'].forEach(k => S.cl[k] *= .93);
-  if(S.fam.partner) S.fam.partner.b = clamp(S.fam.partner.b - 1.2, 0, 100); S.fam.par = clamp(S.fam.par - .6, 0, 100);
+  if(S.fam.partner) S.fam.partner.b = clamp(S.fam.partner.b - (S.fam.partner.ld ? 2.4 : 1.2), 0, 100); S.fam.par = clamp(S.fam.par - .6, 0, 100);
   if(!S.fam.partner && me.age >= 23 && Math.random() < .03){ S.fam.partner = {n:pick(SOC_PARTNERS), b:62, yrs:0, married:false}; lifeInbox('FAMILY', 'New relationship', 'You started seeing '+S.fam.partner.n+'.'); }
   // beef: a room mate fighting you for snaps or looks
   if(S.beef){ const bp = socMates().find(p => p.id === S.beef.pid); if(!bp){ S.beef = null; } else { S.beef.heat++; if(S.beef.heat === 3){ socBump(bp, -4); S.cl.off -= 2; socDM('beef', bp.name, bp.pos, 'Saw what you said in the group chat. We can handle this like men or not.', [['Talk it out','beefTalk'],['Ignore him','x']]); } if(S.beef.heat >= 5 && !S.beef.media){ S.beef.media = 1; S.img += 1; try { pmAlert('Locker room beef leaked', 'Reporters are asking about you and '+bp.name+'. The coaches are not happy.', 0); } catch(e){} bumpRel(me, 'coach', -4); } } }
@@ -4673,14 +4690,14 @@ function socCircleHTML(){
     '<div class="lf-sub" style="margin-top:6px">Fire and hire</div><div class="lf-acts">'+Object.keys(SOC_AGENTS).filter(k => k !== S.agent.k).map(k => '<button class="btn tiny" onclick="socAgentFire(\''+k+'\')">'+SOC_AGENTS[k].n+'</button>').join('')+'</div>');
   const F = S.fam;
   const fam = lfBox('Family', '', '<div class="sc-act"><div><div class="h">Mom and Dad</div><div class="s">Call weekly. Want tickets.</div></div><b style="color:'+(F.par >= 60 ? '#7BE495' : '#F2C230')+'">'+Math.round(F.par)+'</b></div>' +
-    (F.partner ? '<div class="sc-act"><div><div class="h">'+(F.partner.married ? 'Fiancée' : 'Partner')+' · '+esc(F.partner.n)+'</div><div class="s">Together '+(F.partner.yrs ? F.partner.yrs+' yr'+(F.partner.yrs > 1 ? 's' : '') : 'this year')+'. '+(F.partner.b < 45 ? 'Feeling ignored.' : 'Happy.')+'</div></div><b style="color:'+(F.partner.b >= 60 ? '#7BE495' : F.partner.b >= 40 ? '#F2C230' : '#FF8A7A')+'">'+Math.round(F.partner.b)+'</b></div>' : '') +
-    '<div class="lf-acts" style="margin-bottom:6px">'+(F.partner ? '<button class="btn tiny" '+(socTimeLeft() ? '' : 'disabled')+' onclick="socFam(\'date\')">Date night</button>' : '')+'<button class="btn tiny" onclick="socFam(\'fly\')">Fly family in · $6K</button>'+(F.partner && !F.partner.married ? '<button class="btn tiny" onclick="socFam(\'propose\')">Propose</button>' : '')+'</div>'+lfRow('Family effect', socFocusFx() >= 0 ? '+'+socFocusFx()+' focus' : socFocusFx()+' focus'));
+    (F.partner ? '<div class="sc-act"><div><div class="h">'+(F.partner.married ? 'Fiancée' : 'Partner')+' · '+esc(F.partner.n)+'</div><div class="s">Together '+(F.partner.yrs ? F.partner.yrs+' yr'+(F.partner.yrs > 1 ? 's' : '') : 'this year')+'. '+(F.partner.ld ? 'Long distance. ' : '')+(F.partner.b < 45 ? 'Feeling ignored.' : 'Happy.')+'</div></div><b style="color:'+(F.partner.b >= 60 ? '#7BE495' : F.partner.b >= 40 ? '#F2C230' : '#FF8A7A')+'">'+Math.round(F.partner.b)+'</b></div>' : '') +
+    '<div class="lf-acts" style="margin-bottom:6px">'+(F.partner ? '<button class="btn tiny" '+(socTimeLeft() ? '' : 'disabled')+' onclick="socFam(\'date\')">Date night</button>' : '')+'<button class="btn tiny" onclick="socFam(\'fly\')">Fly family in · $6K</button>'+(F.partner && F.partner.ld ? '<button class="btn tiny" onclick="socAskMove()">Ask to move here</button>' : '')+(F.partner && !F.partner.married ? '<button class="btn tiny" onclick="socFam(\'propose\')">Propose</button>' : '')+'</div>'+lfRow('Family effect', socFocusFx() >= 0 ? '+'+socFocusFx()+' focus' : socFocusFx()+' focus')+lfRow('If you are traded', F.partner ? (F.partner.married ? 'your fiancée moves with you' : 'they decide: move, long distance, or done') : 'parents stay home'));
   const rep = lfBox('Reputation', '', '<div class="lf-g4" style="grid-template-columns:repeat(3,1fr)">'+lfStat(socRoomScore(), 'locker room')+lfStat(Math.round(S.lead), 'leadership')+lfStat(socImg(), 'media image', socImg() === 'Loud' ? '#F2A24A' : socImg() === 'Humble' ? '#7BE495' : null)+'</div><p class="lf-note">Your image comes from how you post and talk. Loud grows fame faster. Humble keeps the vets on your side.</p>');
   return '<div class="lf-g" style="grid-template-columns:1.1fr 1fr 1fr"><div class="lf-col">'+rival+beef+'</div><div class="lf-col">'+mentor+agent+'</div><div class="lf-col">'+fam+rep+'</div></div>';
 }
 function socialHTML(){
   if(!socOn()) return '<div class="lt-card"><p class="sub">Social opens once you are on a roster.</p></div>';
-  socE(); if(!G.soc.chat) socChatNew(); socTimeReset();
+  socE(); socTeamCheck(); if(!G.soc.chat) socChatNew(); socTimeReset();
   const sub = '<div class="lt-bar">'+[['room','Locker room'],['phone','Phone'+(G.soc.dms.length || (G.soc.chat && G.soc.chat.open) || G.soc.post ? ' •' : '')],['circle','Rivals and circle']].map(x => '<button class="fbtn'+(socTab === x[0] ? ' on' : '')+'" onclick="socTab=\''+x[0]+'\';render()">'+x[1]+'</button>').join('')+'</div>';
   return sub + (socTab === 'phone' ? socPhoneHTML() : socTab === 'circle' ? socCircleHTML() : socRoomHTML());
 }
@@ -11930,7 +11947,7 @@ function dragX(e){ return landscapeForced() ? e.clientY : e.clientX; }
 /* 3D game camera gestures on the field: drag orbit, pinch/wheel zoom, two-finger pan, double-tap reset */
 const camPtrs=new Map(); let camLast=null, camTap=0;
 function camXY(e){ return landscapeForced() ? {x:e.clientY, y:-e.clientX} : {x:e.clientX, y:e.clientY}; }
-function camOn(e){ return e.target && e.target.closest && e.target.closest('#fieldwrap') && !e.target.closest('button,.qb-ricon,a') && G && GM && qbActive() && camEff() !== 'QB' && window.S3D && S3D.camGesture; }
+function camOn(e){ return e.target && e.target.closest && e.target.closest('#fieldwrap') && !e.target.closest('button,.qb-ricon,a') && G && GM && qbActive() && camEff() !== 'QB' && window.S3D && S3D.camGesture && !(typeof LR !== 'undefined' && LR) && !(S3D.liveRunState && S3D.liveRunState()); } // live plays own the camera and the stick
 document.addEventListener('pointerdown',e=>{ if(!camOn(e)) return; camPtrs.set(e.pointerId, Object.assign(camXY(e),{x0:camXY(e).x,y0:camXY(e).y,b:e.button,sh:e.shiftKey})); camLast=null; });
 document.addEventListener('pointermove',e=>{ const p=camPtrs.get(e.pointerId); if(!p) return; const q=camXY(e), dx=q.x-p.x, dy=q.y-p.y; p.x=q.x; p.y=q.y;
   if(camPtrs.size===1){ if(Math.hypot(q.x-p.x0,q.y-p.y0)<4) return; e.preventDefault(); S3D.camGesture(p.b===2||p.sh?'pan':'orbit', dx, dy); }
@@ -25173,6 +25190,7 @@ function camGoal(focus){
 function camKick(){ if(qIdleRaf||!Q3||!qWrap||canvas.__mode!=='qb') return; qIdleRaf=requestAnimationFrame(camIdle); }
 function camIdle(){
   qIdleRaf=0;
+  if(qRun) return; // a live play owns the camera; the idle cam must not render over it
   if(!Q3||!qWrap||canvas.__mode!=='qb'||canvas.parentNode!==qWrap||!qLastFocus) return;
   if(performance.now()-qLast<40){ camKick(); return; }
   const before=qCP?qCP.clone():null; qbCamTo(qLastFocus,false); qbRender();
