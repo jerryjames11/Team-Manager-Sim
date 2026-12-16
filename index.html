@@ -1615,6 +1615,13 @@ tr.pr-scouted{background:rgba(76,175,110,.06)}
 .rep{display:flex;flex-direction:column;gap:5px;margin-top:8px}.rep button{background:#1a2230;border:1px solid #33405a;color:#e9eef5;border-radius:12px;padding:6px 10px;text-align:left;font:600 11.5px Inter,sans-serif;cursor:pointer}.rep button:hover{border-color:#2f7cf6}.rep button em{font-style:normal;font-size:10px;color:#8fd19e;margin-left:6px}.rep button em.dn{color:#ff8a7a}
 .ph .post{background:#161b23;color:#e9eef5}.feed{display:flex;flex-direction:column;gap:7px}.post{background:rgba(0,0,0,.18);border-radius:9px;padding:8px 10px;font-size:12px}.post .who{font-weight:800;font-size:12px}.post .who span{font-weight:500;color:var(--muted);font-size:10.5px;margin-left:4px}.post .st{font-size:10.5px;color:var(--muted);margin-top:4px}
 .vs{display:grid;grid-template-columns:1fr 50px 1fr;align-items:center;text-align:center;gap:6px;margin-bottom:6px}.vs img{width:76px;image-rendering:pixelated;border-radius:8px;border:2px solid rgba(255,255,255,.2)}
+.lk-wrap{position:relative;flex:1 1 auto;min-height:0;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.15);background:#14161b}
+.lk-view{position:absolute;inset:0}.lk-cv{width:100%;height:100%;display:block;touch-action:none;cursor:grab}.lk-cv:active{cursor:grabbing}
+.lk-nav{position:absolute;left:12px;top:10px;display:flex;gap:6px;flex-wrap:wrap;z-index:3;max-width:70%}.lk-legend{position:absolute;right:12px;top:10px;display:flex;gap:6px;z-index:3}
+.lk-joy{position:absolute;left:14px;bottom:14px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.35);z-index:3;touch-action:none}.lk-joy i{position:absolute;left:30px;top:30px;width:50px;height:50px;border-radius:50%;background:rgba(255,212,71,.9);pointer-events:none}
+.lk-card{position:absolute;right:12px;top:46px;width:310px;padding:12px !important;z-index:4;background:rgba(14,24,19,.96) !important;max-height:calc(100% - 60px);overflow:auto}.lk-face{width:58px;image-rendering:pixelated;border-radius:8px;border:2px solid rgba(255,255,255,.25)}.lk-face.cap{border-color:#d8b04a}
+.lk-swapnote{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(10,12,18,.9);border:1px solid var(--gold);border-radius:10px;padding:8px 12px;font-size:12px;z-index:4}
+.lk-info{position:absolute;left:12px;top:46px;bottom:12px;width:min(720px,60%);z-index:4;overflow:auto}.lk-info-in{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lk-info-in>.lt-card{background:rgba(14,22,18,.95)}
 </style>
 </head>
 <body>
@@ -3183,6 +3190,7 @@ function csAppoint(outId, inId){
 }
 /* ---------- weekly locker room drift, beefs ---------- */
 function csAfterGame(r){
+  lkWeekly();
   const S = csS(); if(!r) return;
   const d = r.won ? 2 : (r.op - r.my >= 17 ? -4 : -2);
   Object.keys(CS_CLIQUES).forEach(k => { const c = csClique(k); c.m += (60 - c.m) * .12; });
@@ -3596,7 +3604,7 @@ function weekPageHTML(){
   const bar = '<div class="lt-bar">'+tabs+'<div class="lt-info">'+en+'</div><div class="lt-filt"><span class="pl-seg"><button class="'+(S.mode==='ask'?'on':'')+'" onclick="csSetMode(\'ask\')">Ask me</button><button class="'+(S.mode==='auto'?'on':'')+'" onclick="csSetMode(\'auto\')">Auto</button></span><span class="fz-pill">Mood <b style="color:'+csMoodCol(S.mood)+'">'+csMoodWord(S.mood)+' '+S.mood+'</b></span><span class="fz-pill">Charity <b>'+S.char.n+'/3</b></span></div></div>';
   let body = '';
   if(csTab === 'staff') body = csStaffTabHTML();
-  else if(csTab === 'room') body = csRoomTabHTML();
+  else if(csTab === 'room') body = lkTabHTML();
   else if(csTab === 'comm') body = csCommTabHTML();
   else body = W ? csPlanTabHTML() : csOffHTML();
   return '<div class="fit-page">'+bar+body+'</div>';
@@ -4700,6 +4708,241 @@ function socialHTML(){
   socE(); socTeamCheck(); if(!G.soc.chat) socChatNew(); socTimeReset();
   const sub = '<div class="lt-bar">'+[['room','Locker room'],['phone','Phone'+(G.soc.dms.length || (G.soc.chat && G.soc.chat.open) || G.soc.post ? ' •' : '')],['circle','Rivals and circle']].map(x => '<button class="fbtn'+(socTab === x[0] ? ' on' : '')+'" onclick="socTab=\''+x[0]+'\';render()">'+x[1]+'</button>').join('')+'</div>';
   return sub + (socTab === 'phone' ? socPhoneHTML() : socTab === 'circle' ? socCircleHTML() : socRoomHTML());
+}
+
+/* ================= 3D LOCKER ROOM (coach mode, Week tab) ================= */
+const LK_RX = 19, LK_RZ = 12.5, LK_PSX0 = LK_RX + .55, LK_PSX1 = LK_PSX0 + 18.6, LK_PSZ = 5.6;
+const LK_EL = {outTop:{A:16.9,B:10.7,f0:-7,f1:-75,n:9,face:-1}, inUp:{A:10.2,B:6.0,f0:-12,f1:-68,n:5,face:1,cap:1}, inLow:{A:10.2,B:6.0,f0:12,f1:68,n:5,face:1,cap:1}, outBot:{A:16.9,B:10.7,f0:7,f1:75,n:9,face:-1}};
+let LK = null, lkSel = null, lkSwap = null, lkInfo = false;
+/* the 76 locker slots: 56 in the main room (defense left, offense right), 20 in the practice squad room */
+function lkSlots(){
+  if(lkSlots.c) return lkSlots.c; const out = [];
+  [-1,1].forEach(side => Object.keys(LK_EL).forEach(id => { const E = LK_EL[id];
+    const pt = f => { const r = f*Math.PI/180; return [side*E.A*Math.cos(r), E.B*Math.sin(r)]; };
+    const pts = []; for(let i=0;i<=300;i++) pts.push(pt(E.f0 + (E.f1 - E.f0)*i/300)); const L = [0]; for(let i=1;i<pts.length;i++) L.push(L[i-1] + Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]));
+    const tot = L[L.length-1], step = 1.68, start = (tot - step*(E.n-1))/2;
+    for(let k=0;k<E.n;k++){ const d = start + k*step; let i = L.findIndex(v => v >= d); if(i < 1) i = 1; const a = pts[i-1];
+      let nx = a[0]/(E.A*E.A), nz = a[1]/(E.B*E.B); const m = Math.hypot(nx, nz); nx /= m; nz /= m; if(E.face < 0){ nx = -nx; nz = -nz; }
+      const top = id === 'outTop' || id === 'inUp';
+      out.push({x:a[0], z:a[1], ry:Math.atan2(nx, nz), nx, nz, side, arc:id, k, cap: !!E.cap && k === 0, unit: side > 0 ? (top ? 0 : 1) : (top ? 2 : 3), ps:false}); } }));
+  [-1,1].forEach(sd => { for(let k=0;k<10;k++) out.push({x:LK_PSX0 + 1.4 + k*1.72, z:sd*(LK_PSZ - .55), ry: sd < 0 ? 0 : Math.PI, nx:0, nz: sd < 0 ? 1 : -1, side:2, arc:'ps', k, cap:false, unit:9, ps:true}); });
+  return (lkSlots.c = out);
+}
+function lkUnit(p){ return ['QB','RB','WR','TE','FB'].includes(p.pos) ? 0 : p.pos === 'OL' ? 1 : ['DL','LB'].includes(p.pos) ? 2 : 3; }
+/* keep each player in his locker; place new players; captains at the four gold lockers */
+function lkAssign(){
+  const t = meT(), S = csS(), SL = lkSlots(); if(!S.lk || !S.lk.slots || S.lk.slots.length !== SL.length) S.lk = {slots: Array(SL.length).fill(null)};
+  const slots = S.lk.slots, main = t.roster.filter(p => !p.psElev), ps = psOf(t).concat(t.roster.filter(p => p.psElev));
+  const ids = new Set(main.concat(ps).map(p => p.id)), isPS = new Set(ps.map(p => p.id));
+  for(let i=0;i<slots.length;i++) if(slots[i] != null && !ids.has(slots[i])) slots[i] = null;
+  const caps = (csOn() ? csCaptains().ids : []).filter(id => ids.has(id) && !isPS.has(id)).slice(0, 4);
+  const capIdx = SL.map((s,i) => s.cap ? i : -1).filter(i => i >= 0);
+  // non captains out of captain lockers, PS players out of the main room unless it is overflow
+  capIdx.forEach(i => { if(slots[i] != null && !caps.includes(slots[i])) slots[i] = null; });
+  for(let i=0;i<56;i++) if(slots[i] != null && isPS.has(slots[i])) slots[i] = null;
+  caps.forEach(id => { if(capIdx.some(i => slots[i] === id)) return; const cur = slots.indexOf(id); if(cur >= 0) slots[cur] = null;
+    const p = main.find(x => x.id === id), u = lkUnit(p), free = capIdx.filter(i => slots[i] == null).sort((a,b) => (SL[a].unit === u || SL[a].unit === (u^1) ? 0 : 1) - (SL[b].unit === u || SL[b].unit === (u^1) ? 0 : 1));
+    if(free.length) slots[free[0]] = id; });
+  const placed = new Set(slots.filter(x => x != null));
+  const freeOf = f => SL.map((s,i) => i).filter(i => slots[i] == null && !SL[i].cap && f(SL[i]));
+  main.filter(p => !placed.has(p.id)).sort((a,b) => (jerseyOf(a)||0) - (jerseyOf(b)||0)).forEach(p => { const u = lkUnit(p), sd = u < 2 ? 1 : -1;
+    const c = freeOf(s => !s.ps && s.unit === u)[0] ?? freeOf(s => !s.ps && s.side === sd)[0] ?? freeOf(s => !s.ps)[0] ?? freeOf(s => s.ps)[0];
+    if(c != null){ slots[c] = p.id; placed.add(p.id); } });
+  ps.filter(p => !placed.has(p.id)).forEach(p => { const c = freeOf(s => s.ps)[0] ?? freeOf(() => true)[0]; if(c != null){ slots[c] = p.id; placed.add(p.id); } });
+  return slots;
+}
+function lkPlayer(id){ const t = meT(); return t.roster.find(p => p.id === id) || psOf(t).find(p => p.id === id) || null; }
+function lkNeighbors(i){ const SL = lkSlots(), s = SL[i], slots = csS().lk.slots, out = [];
+  SL.forEach((o,j) => { if(j !== i && o.arc === s.arc && o.side === s.side && Math.abs(o.k - s.k) === 1 && slots[j] != null) out.push(slots[j]); }); return out; }
+function lkBeefNear(){ const S = csS(); if(!S.lk) return []; const sl = S.lk.slots; return S.beef.filter(b => !b.done && (() => { const ia = sl.indexOf(b.a), ib = sl.indexOf(b.b); return ia >= 0 && ib >= 0 && lkNeighbors(ia).includes(b.b); })()); }
+/* weekly: beefs next to each other heat up */
+function lkWeekly(){ try { if(!csOn() || !csS().lk) return; lkAssign(); lkBeefNear().forEach(b => { b.heat++; csLog('Locker neighbors '+(lkPlayer(b.a)||{}).name+' and '+(lkPlayer(b.b)||{}).name+' kept at it.'); }); } catch(e){ console.error(e); } }
+
+/* ---- 3D scene ---- */
+function lkTex(w, h, f){ const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t; }
+function lkBuild(){
+  const T = THREE, me = meT(), C1 = me.c1, C2 = me.c2 || '#ffffff', lin = c => new T.Color(c).convertSRGBToLinear();
+  const S = new T.Scene(); S.background = lin('#14161b'); const disp = [];
+  const M = (c, o) => { const m = new T.MeshStandardMaterial(Object.assign({color:lin(c), roughness:.6}, o||{})); disp.push(m); return m; };
+  const TX = t => { disp.push(t); return t; };
+  S.add(new T.HemisphereLight(lin('#fff6e8'), lin('#3a3a44'), .9));
+  const dl = new T.DirectionalLight(lin('#fff1dc'), .35); dl.position.set(3, 10, 6); S.add(dl);
+  [[0,5.4,0],[-9,5.4,0],[9,5.4,0],[LK_PSX0+5,5.4,0],[LK_PSX0+13,5.4,0]].forEach(p => { const L = new T.PointLight(0xfff1dc, .45, 22, 1.5); L.position.set(...p); S.add(L); });
+  const ceil = [];
+  // floor, ring, logo
+  const carpet = TX(lkTex(512, 512, (x,w,h) => { x.fillStyle = C1; x.fillRect(0,0,w,h); for(let i=0;i<2500;i++){ x.fillStyle = 'rgba(0,0,0,'+Math.random()*.06+')'; x.fillRect(Math.random()*w, Math.random()*h, 2, 2); } }));
+  const fl = new T.Mesh(new T.CircleGeometry(1, 96), M('#fff', {map:carpet, roughness:1})); fl.scale.set(LK_RX, LK_RZ, 1); fl.rotation.x = -Math.PI/2; S.add(fl);
+  const ring = new T.Mesh(new T.RingGeometry(.93, 1, 96), M(C2, {roughness:.8})); ring.scale.set(LK_RX, LK_RZ, 1); ring.rotation.x = -Math.PI/2; ring.position.y = .01; S.add(ring);
+  const lgc = document.createElement('canvas'); lgc.width = lgc.height = 512; const lgx = lgc.getContext('2d'); lgx.beginPath(); lgx.arc(256,256,250,0,7); lgx.fillStyle = C2; lgx.fill(); lgx.beginPath(); lgx.arc(256,256,235,0,7); lgx.fillStyle = C1; lgx.fill();
+  const lgT = TX(new T.CanvasTexture(lgc)); lgT.encoding = T.sRGBEncoding;
+  const src = typeof TEAM_LOGOS !== 'undefined' && TEAM_LOGOS[me.abbr]; if(src){ const im = new Image(); im.onload = () => { lgx.drawImage(im, 76, 76, 360, 360); lgT.needsUpdate = true; lkKick(); }; im.src = src; }
+  else { lgx.fillStyle = C2; lgx.font = '900 120px Arial Black'; lgx.textAlign = 'center'; lgx.textBaseline = 'middle'; lgx.fillText(me.abbr, 256, 262); }
+  const lg = new T.Mesh(new T.CircleGeometry(2.9, 64), M('#fff', {map:lgT, transparent:true, roughness:.9})); lg.rotation.x = -Math.PI/2; lg.position.y = .02; S.add(lg);
+  const word = (txt, x) => { const t = TX(lkTex(512, 128, (c,w,h) => { c.fillStyle = 'rgba(255,255,255,.55)'; c.font = '900 84px Arial Black'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, w/2, h/2); })); const m = new T.Mesh(new T.PlaneGeometry(4.6, 1.15), new T.MeshBasicMaterial({map:t, transparent:true})); disp.push(m.material); m.rotation.x = -Math.PI/2; m.position.set(x, .03, 0); S.add(m); };
+  word('DEFENSE', -7.2); word('OFFENSE', 7.2);
+  // walls with a door gap on the right, ceiling
+  const DG = .075, wallM = M('#2b2f38', {roughness:.9, side:T.BackSide});
+  const wall = new T.Mesh(new T.CylinderGeometry(1, 1, 6, 96, 1, true, Math.PI/2 + DG, Math.PI*2 - 2*DG), wallM); wall.scale.set(LK_RX + .6, 1, LK_RZ + .6); wall.position.y = 3; S.add(wall);
+  const cl = new T.Mesh(new T.CircleGeometry(1, 96), M('#1c1f25', {side:T.DoubleSide})); cl.scale.set(LK_RX + .6, LK_RZ + .6, 1); cl.rotation.x = Math.PI/2; cl.position.y = 6; S.add(cl); ceil.push(cl);
+  const lr = new T.Mesh(new T.RingGeometry(.55, .62, 96), new T.MeshBasicMaterial({color:0xfff1dc, side:T.DoubleSide})); disp.push(lr.material); lr.scale.set(LK_RX, LK_RZ, 1); lr.rotation.x = Math.PI/2; lr.position.y = 5.95; S.add(lr); ceil.push(lr);
+  // TV + banner + sofas
+  const opp = typeof csOpp === 'function' ? csOpp() : null;
+  const tvT = TX(lkTex(1024, 576, (x,w,h) => { const g = x.createLinearGradient(0,0,0,h); g.addColorStop(0,'#2f7a3a'); g.addColorStop(1,'#1d4d25'); x.fillStyle = g; x.fillRect(0,0,w,h); x.strokeStyle = 'rgba(255,255,255,.7)'; x.lineWidth = 4; for(let i=1;i<10;i++){ x.beginPath(); x.moveTo(i*w/10, h*.35); x.lineTo(i*w/10-80, h); x.stroke(); } x.fillStyle = 'rgba(0,0,0,.6)'; x.fillRect(0, h-90, w, 90); x.fillStyle = '#fff'; x.font = '800 44px Arial'; x.fillText(opp ? 'FILM: '+opp.city.toUpperCase()+' '+opp.name.toUpperCase() : 'FILM ROOM', 30, h-32); x.fillStyle = C2; x.fillRect(0,0,w,14); }));
+  const tv = new T.Mesh(new T.PlaneGeometry(7.2, 4), new T.MeshBasicMaterial({map:tvT, toneMapped:false})); disp.push(tv.material); tv.position.set(0, 3.1, -LK_RZ + .35); S.add(tv);
+  const tvb = new T.Mesh(new T.BoxGeometry(7.6, 4.4, .2), M('#0c0d10')); tvb.position.set(0, 3.1, -LK_RZ + .2); S.add(tvb);
+  const ban = TX(lkTex(1024, 160, (x,w,h) => { x.fillStyle = C1; x.fillRect(0,0,w,h); x.fillStyle = '#fff'; x.font = '900 80px Arial Black'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText((me.city+' '+me.name).toUpperCase(), w/2, h/2); }));
+  const bn = new T.Mesh(new T.PlaneGeometry(7.6, 1.1), M('#fff', {map:ban})); bn.position.set(0, 5.5, -LK_RZ + .38); S.add(bn);
+  const sofaM = M('#3a2f2a', {roughness:.85}), cushM = M('#4a3d36', {roughness:.9});
+  [-1.9, 1.9].forEach(x0 => { const g = new T.Group(); g.position.set(x0, 0, -7); S.add(g); const ad = (geo,m,a,b,c) => { const o = new T.Mesh(geo,m); o.position.set(a,b,c); g.add(o); };
+    ad(new T.BoxGeometry(3.2,.45,1.1),sofaM,0,.32,0); ad(new T.BoxGeometry(3.2,.8,.3),sofaM,0,.75,.45); [-1,1].forEach(s => ad(new T.BoxGeometry(.3,.65,1.1),sofaM,s*1.6,.5,0)); [-1,0,1].forEach(s => ad(new T.BoxGeometry(.98,.14,.95),cushM,s,.61,-.04)); });
+  { const tb = new T.Mesh(new T.CylinderGeometry(.9,.9,.08,32), M('#222', {roughness:.3})); tb.position.set(0,.45,-8.6); S.add(tb); }
+  // practice squad room
+  { const X0 = LK_PSX0, X1 = LK_PSX1, ZH = LK_PSZ, cx = (X0 + X1)/2 - .8, W = X1 - X0 + 1.6;
+    const pfl = new T.Mesh(new T.PlaneGeometry(W, ZH*2), M('#2c3340', {roughness:1})); pfl.rotation.x = -Math.PI/2; pfl.position.set(cx, .005, 0); S.add(pfl);
+    const pw = M('#2b2f38', {roughness:.9, side:T.DoubleSide});
+    const wb = (w,h,x,y,z,ry) => { const m = new T.Mesh(new T.PlaneGeometry(w,h), pw); m.position.set(x,y,z); m.rotation.y = ry||0; S.add(m); };
+    wb(W,6,cx,3,-ZH); wb(W,6,cx,3,ZH); wb(ZH*2,6,X1+.8,3,0,Math.PI/2); wb(ZH-1.5,6,X0-.6,3,-(ZH+1.5)/2,Math.PI/2); wb(ZH-1.5,6,X0-.6,3,(ZH+1.5)/2,Math.PI/2); wb(3,1.8,X0-.6,5.1,0,Math.PI/2);
+    const pc = new T.Mesh(new T.PlaneGeometry(W, ZH*2), M('#1c1f25', {side:T.DoubleSide})); pc.rotation.x = Math.PI/2; pc.position.set(cx, 6, 0); S.add(pc); ceil.push(pc);
+    const fr = M('#d8b04a', {metalness:.5, roughness:.35}); [-1.5,1.5].forEach(z => { const m = new T.Mesh(new T.BoxGeometry(.5,4.2,.18), fr); m.position.set(LK_RX+.1, 2.1, z); S.add(m); }); { const m = new T.Mesh(new T.BoxGeometry(.5,.18,3.2), fr); m.position.set(LK_RX+.1, 4.2, 0); S.add(m); }
+    const sgT = TX(lkTex(512, 96, (x,w,h) => { x.fillStyle = '#111'; x.fillRect(0,0,w,h); x.fillStyle = '#d8b04a'; x.font = '900 52px Arial Black'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('PRACTICE SQUAD', w/2, h/2+2); }));
+    const sg = new T.Mesh(new T.PlaneGeometry(3.2, .6), new T.MeshBasicMaterial({map:sgT, toneMapped:false})); disp.push(sg.material); sg.position.set(LK_RX - .25, 4.75, 0); sg.rotation.y = -Math.PI/2; S.add(sg); }
+  // lockers
+  const slots = lkAssign(), SL = lkSlots(), lockers = [], picks = [];
+  const wood = M('#6b4a2e', {roughness:.55}), woodD = M('#4a321e', {roughness:.6}), gold = M('#d8b04a', {metalness:.55, roughness:.3, emissive:lin('#5a4210')}), steel = M('#a9adb3', {metalness:.6, roughness:.35});
+  const helmM = M(C1, {metalness:.45, roughness:.2}), padM = M('#e8e6df'), stoolM = M('#22252c'), pickM = new T.MeshBasicMaterial({visible:false}); disp.push(pickM);
+  const G0 = {back:new T.BoxGeometry(1.6,1,.06), side:new T.BoxGeometry(.07,1,.85), shelf:new T.BoxGeometry(1.6,.07,.85), cub:new T.BoxGeometry(1.6,.45,.75), bench:new T.BoxGeometry(1.6,.06,.8), name:new T.PlaneGeometry(1.47,.3), jer:new T.PlaneGeometry(.95,1.05), rod:new T.CylinderGeometry(.02,.02,1.1,6), helm:new T.SphereGeometry(.24,14,10), pad:new T.BoxGeometry(.5,.3,.3), seat:new T.CylinderGeometry(.28,.28,.06,14), leg:new T.CylinderGeometry(.04,.04,.5,6), pick:new T.BoxGeometry(1.7,3,1.2)};
+  Object.values(G0).forEach(g => disp.push(g));
+  SL.forEach((s, i) => {
+    const p = slots[i] != null ? lkPlayer(slots[i]) : null, cap = s.cap && !!p, g = new T.Group(); g.position.set(s.x, 0, s.z); g.rotation.y = s.ry; S.add(g);
+    const add = (geo, m, x, y, z, sy) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); if(sy) o.scale.y = sy; g.add(o); return o; };
+    const h = cap ? 3.0 : 2.7;
+    add(G0.back, woodD, 0, h/2, -.4, h); [-1,1].forEach(sd => add(G0.side, cap ? gold : wood, sd*.8, h/2, 0, h));
+    add(G0.shelf, wood, 0, h-.3, 0); add(G0.shelf, wood, 0, h, 0); add(G0.cub, woodD, 0, .45, -.02); add(G0.bench, wood, 0, .7, .02);
+    const mood = p ? relCoach(p) : 0;
+    const np = TX(lkTex(256, 64, (x,W,H) => { x.fillStyle = cap ? '#d8b04a' : '#111'; x.fillRect(0,0,W,H); x.fillStyle = cap ? '#14100a' : '#fff'; x.font = '800 28px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(p ? (jerseyOf(p)+'  '+p.name.split(' ').pop().toUpperCase().slice(0, 11)) : 'OPEN', W/2, H/2-3); if(p){ x.fillStyle = mood >= 60 ? '#3DBE6C' : mood >= 45 ? '#F2C14E' : '#E25555'; x.fillRect(0, H-10, W, 10); } }));
+    const nm = new T.MeshBasicMaterial({map:np, toneMapped:false}); disp.push(nm); add(G0.name, nm, 0, h-.15, .44);
+    if(p){
+      const jt = TX(lkTex(128, 128, (x,W,H) => { x.fillStyle = C1; x.fillRect(0,0,W,H); x.fillStyle = C2; x.fillRect(0,0,W,10); x.font = '900 62px Arial Black'; x.textAlign = 'center'; x.lineWidth = 6; x.strokeStyle = C2; const n = String(jerseyOf(p)); x.strokeText(n, W/2, 92); x.fillStyle = '#fff'; x.fillText(n, W/2, 92); if(cap){ x.fillStyle = '#d8b04a'; x.font = '900 26px Arial'; x.fillText('C', 22, 40); } }));
+      const jm = M('#fff', {map:jt, side:T.DoubleSide, roughness:.8}); add(G0.jer, jm, 0, 1.62, -.3);
+      const rod = add(G0.rod, steel, 0, 2.2, -.3); rod.rotation.z = Math.PI/2;
+      const hm = add(G0.helm, helmM, 0, h+.25, 0); hm.scale.set(.95, 1, 1.1);
+      add(G0.pad, padM, .3, .95, .05).rotation.y = .2;
+    }
+    add(G0.seat, stoolM, 0, .5, 1.05); add(G0.leg, steel, 0, .25, 1.05);
+    const pk = add(G0.pick, pickM, 0, 1.5, .2); pk.userData.slot = i; picks.push(pk);
+    lockers.push({g, i, p});
+  });
+  // beefs: red line on the floor between the two lockers
+  csS().beef.filter(b => !b.done).forEach(b => { const ia = slots.indexOf(b.a), ib = slots.indexOf(b.b); if(ia < 0 || ib < 0) return; const A = SL[ia], B = SL[ib];
+    const ax = A.x + A.nx*1.4, az = A.z + A.nz*1.4, bx = B.x + B.nx*1.4, bz = B.z + B.nz*1.4, len = Math.hypot(bx-ax, bz-az);
+    const m = new T.Mesh(new T.PlaneGeometry(len, .14), new T.MeshBasicMaterial({color:0xE25555, transparent:true, opacity:.85})); disp.push(m.geometry, m.material); m.rotation.x = -Math.PI/2; m.rotation.z = -Math.atan2(bz-az, bx-ax); m.position.set((ax+bx)/2, .04, (az+bz)/2); S.add(m); });
+  const sel = new T.Mesh(new T.RingGeometry(.7, .85, 32), new T.MeshBasicMaterial({color:0xFFD447, side:T.DoubleSide})); disp.push(sel.geometry, sel.material); sel.rotation.x = -Math.PI/2; sel.visible = false; S.add(sel);
+  return {S, disp, ceil, picks, lockers, sel};
+}
+function lkKey(){ const S = csS(), t = meT(); return JSON.stringify([t.idx, (S.lk && S.lk.slots)||[], csOn() ? csCaptains().ids : [], S.beef.filter(b => !b.done).map(b => b.a+'-'+b.b), t.roster.map(p => Math.round(relCoach(p)/15)).join('')]); }
+function lkEnsure(){
+  if(typeof THREE === 'undefined') return null;
+  if(!LK){ const cv = document.createElement('canvas'); cv.className = 'lk-cv'; let R; try { R = new THREE.WebGLRenderer({canvas:cv, antialias:true}); } catch(e){ return null; } R.outputEncoding = THREE.sRGBEncoding;
+    LK = {R, cv, cam:new THREE.PerspectiveCamera(66, 1, .1, 200), pos:{x:0, z:6.5}, yaw:Math.PI, pitch:-.06, key:'', scene:null, keys:{}, joy:null, raf:0, ray:new THREE.Raycaster()}; lkBindInput(); }
+  lkAssign(); const k = lkKey();
+  if(LK.key !== k){ if(LK.scene){ LK.scene.disp.forEach(d => d.dispose && d.dispose()); } LK.scene = lkBuild(); LK.key = k; }
+  return LK;
+}
+function lkAfterRender(){
+  const host = document.getElementById('lkView'); if(!host){ if(LK && LK.raf){ cancelAnimationFrame(LK.raf); LK.raf = 0; } return; }
+  const L = lkEnsure(); if(!L){ host.innerHTML = '<p class="sub" style="padding:20px">The 3D locker room needs WebGL.</p>'; return; }
+  host.insertBefore(L.cv, host.firstChild);
+  { const sl = csS().lk.slots, i = lkSel != null ? sl.indexOf(lkSel) : -1, sel = L.scene.sel; if(i >= 0){ const s = lkSlots()[i]; sel.position.set(s.x + s.nx*1.05, .03, s.z + s.nz*1.05); sel.visible = true; } else sel.visible = false; }
+  const w = host.clientWidth || 800, h = host.clientHeight || 450; L.R.setPixelRatio(Math.min(2, window.devicePixelRatio||1)); L.R.setSize(w, h, false); L.cam.aspect = w/h; L.cam.updateProjectionMatrix();
+  lkKick();
+}
+function lkDraw(){ const L = LK; if(!L || !L.scene) return; const c = L.cam;
+  c.position.set(L.pos.x, 1.75, L.pos.z); c.lookAt(L.pos.x + Math.sin(L.yaw)*Math.cos(L.pitch), 1.75 + Math.sin(L.pitch), L.pos.z + Math.cos(L.yaw)*Math.cos(L.pitch));
+  L.R.render(L.scene.S, c); }
+function lkKick(){ if(!LK || LK.raf) return; LK.last = performance.now(); LK.raf = requestAnimationFrame(lkLoop); }
+function lkLoop(now){
+  const L = LK; L.raf = 0; if(!document.getElementById('lkView') || !L.cv.isConnected) return;
+  const dt = Math.min(.05, (now - (L.last||now))/1000); L.last = now;
+  let f = 0, s = 0; const K = L.keys; if(K.w || K.arrowup) f += 1; if(K.s || K.arrowdown) f -= 1; if(K.a || K.arrowleft) s -= 1; if(K.d || K.arrowright) s += 1;
+  if(L.joy){ f -= L.joy.y; s += L.joy.x; }
+  const moving = Math.abs(f) + Math.abs(s) > .05;
+  if(moving){ const sp = 5.2*dt, sy = Math.sin(L.yaw), cy = Math.cos(L.yaw); lkMove(L.pos.x + (sy*f - cy*s)*sp, L.pos.z + (cy*f + sy*s)*sp); }
+  if(L.anim){ const a = L.anim, t = Math.min(1, (now - a.t0)/600), e = t*t*(3-2*t); L.pos.x = a.x0 + (a.x1-a.x0)*e; L.pos.z = a.z0 + (a.z1-a.z0)*e; let dy = a.y1 - a.y0; while(dy > Math.PI) dy -= Math.PI*2; while(dy < -Math.PI) dy += Math.PI*2; L.yaw = a.y0 + dy*e; L.pitch = a.p0 + (a.p1-a.p0)*e; if(t >= 1) L.anim = null; }
+  lkDraw();
+  if(moving || L.anim || L.drag) L.raf = requestAnimationFrame(lkLoop);
+}
+function lkWalkable(x, z){
+  const inMain = (x*x)/((LK_RX-1.2)*(LK_RX-1.2)) + (z*z)/((LK_RZ-1.2)*(LK_RZ-1.2)) < 1;
+  const inDoor = x >= LK_RX - 2.5 && x <= LK_PSX0 + .6 && Math.abs(z) < 1.2;
+  const inPS = x >= LK_PSX0 - .3 && x <= LK_PSX1 + .3 && Math.abs(z) < LK_PSZ - 1.9;
+  if(!(inMain || inDoor || inPS)) return false;
+  const SL = lkSlots(); for(const s of SL){ const lx = x - s.x, lz = z - s.z, fwd = lx*s.nx + lz*s.nz, lat = Math.abs(lx*s.nz - lz*s.nx); if(fwd > -.55 && fwd < .8 && lat < 1.0) return false; }
+  if(Math.abs(x) < 3.8 && z < -6.2 && z > -9.6) return false; // sofas
+  return true;
+}
+function lkMove(x, z){ const L = LK; if(lkWalkable(x, z)){ L.pos.x = x; L.pos.z = z; } else if(lkWalkable(x, L.pos.z)) L.pos.x = x; else if(lkWalkable(L.pos.x, z)) L.pos.z = z; }
+function lkGo(where){
+  const L = lkEnsure(); if(!L) return; let x1, z1, y1, p1 = -.08;
+  if(where === 'front'){ x1 = 0; z1 = 6.5; y1 = Math.PI; }
+  else if(where === 'def'){ x1 = -13.2; z1 = -1.2; y1 = Math.PI - .55; p1 = -.1; }
+  else if(where === 'off'){ x1 = 13.2; z1 = -1.2; y1 = Math.PI + .55; p1 = -.1; }
+  else if(where === 'lounge'){ x1 = 0; z1 = -3.6; y1 = Math.PI; }
+  else if(where === 'ps'){ x1 = LK_PSX0 + .8; z1 = 0; y1 = Math.PI/2; }
+  else if(where === 'cap'){ const SL = lkSlots(), cs = SL.map((s,i) => s.cap ? i : -1).filter(i => i >= 0); L.capI = ((L.capI == null ? -1 : L.capI) + 1) % cs.length; const s = SL[cs[L.capI]]; x1 = s.x + s.nx*3.2; z1 = s.z + s.nz*3.2; y1 = Math.atan2(-s.nx, -s.nz); p1 = -.02; }
+  L.anim = {t0:performance.now(), x0:L.pos.x, z0:L.pos.z, x1, z1, y0:L.yaw, y1, p0:L.pitch, p1}; lkKick();
+}
+function lkPick(cx, cy){
+  const L = LK; if(!L || !L.scene) return; const r = L.cv.getBoundingClientRect(); const v = new THREE.Vector2(((cx - r.left)/r.width)*2 - 1, -((cy - r.top)/r.height)*2 + 1);
+  L.ray.setFromCamera(v, L.cam); const hit = L.ray.intersectObjects(L.scene.picks, false)[0]; if(!hit) return;
+  const i = hit.object.userData.slot, slots = csS().lk.slots, id = slots[i];
+  if(lkSwap != null){ const a = slots.indexOf(lkSwap); const SL = lkSlots();
+    if(a >= 0 && a !== i && !SL[a].cap && !SL[i].cap){ slots[a] = id; slots[i] = lkSwap; csLog('Moved '+(lkPlayer(lkSwap)||{}).name+'\'s locker.'); }
+    lkSwap = null; save(); render(); return; }
+  lkSel = id; render();
+}
+function lkBindInput(){
+  const cv = LK.cv; let down = null;
+  cv.addEventListener('pointerdown', e => { down = {x:e.clientX, y:e.clientY, yaw:LK.yaw, pitch:LK.pitch, moved:false}; LK.drag = true; cv.setPointerCapture(e.pointerId); lkKick(); });
+  cv.addEventListener('pointermove', e => { if(!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; if(Math.abs(dx) + Math.abs(dy) > 5) down.moved = true; LK.yaw = down.yaw - dx*.005; LK.pitch = clamp(down.pitch - dy*.004, -.9, .7); });
+  cv.addEventListener('pointerup', e => { LK.drag = false; if(down && !down.moved) lkPick(e.clientX, e.clientY); down = null; });
+  cv.addEventListener('wheel', e => { e.preventDefault(); const st = -Math.sign(e.deltaY)*.9; lkMove(LK.pos.x + Math.sin(LK.yaw)*st, LK.pos.z + Math.cos(LK.yaw)*st); lkKick(); }, {passive:false});
+  window.addEventListener('keydown', e => { if(!document.getElementById('lkView') || /input|select|textarea/i.test((e.target||{}).tagName||'')) return; const k = e.key.toLowerCase(); if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){ LK.keys[k] = true; e.preventDefault(); lkKick(); } });
+  window.addEventListener('keyup', e => { if(LK) LK.keys[e.key.toLowerCase()] = false; });
+  window.addEventListener('resize', () => { if(document.getElementById('lkView')) lkAfterRender(); });
+}
+function lkJoy(e, el){
+  const r = el.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2, R = r.width/2, nub = el.querySelector('i');
+  const upd = ev => { let x = (ev.clientX - cx)/R, y = (ev.clientY - cy)/R; const m = Math.hypot(x, y); if(m > 1){ x /= m; y /= m; } LK.joy = {x, y}; nub.style.transform = 'translate('+(x*R*.55)+'px,'+(y*R*.55)+'px)'; lkKick(); };
+  upd(e); el.setPointerCapture(e.pointerId);
+  const mv = ev => upd(ev), up = () => { LK.joy = null; nub.style.transform = ''; el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); };
+  el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+}
+/* ---- card for the selected locker ---- */
+function lkCardHTML(){
+  if(lkSel == null) return ''; const p = lkPlayer(lkSel); if(!p){ lkSel = null; return ''; }
+  const t = meT(), S = csS(), slots = S.lk.slots, i = slots.indexOf(p.id), SL = lkSlots(), C = csCaptains(), isCap = C.ids.includes(p.id), ps = i >= 0 && SL[i].ps;
+  const nb = i >= 0 ? lkNeighbors(i).map(id => lkPlayer(id)).filter(Boolean) : [], myCl = csCliqueKeys(p);
+  const friends = nb.filter(q => csCliqueKeys(q).some(k => myCl.includes(k))).length, beefs = S.beef.filter(b => !b.done && (b.a === p.id || b.b === p.id));
+  const nbB = nb.filter(q => beefs.some(b => b.a === q.id || b.b === q.id)).length, tr = Math.round(relCoach(p));
+  const W = wk(), dOpen = W ? [0,1,2,3,4,5,6].find(d => !W.done[d]) : null;
+  const capSel = !isCap && !ps && p.rating >= 60 ? '<select class="pl-sel" style="margin-top:6px;width:100%;max-width:none" onchange="if(this.value){ csAppoint(+this.value,'+p.id+'); }"><option value="">Make captain, replacing...</option>'+C.ids.map(id => lkPlayer(id)).filter(Boolean).map(q => '<option value="'+q.id+'">'+esc(q.name)+' ('+q.spot+')</option>').join('')+'</select>' : '';
+  return '<div class="lt-card lk-card"><div style="display:flex;gap:10px;align-items:center"><img src="'+faceURL(p.face||p.id, t.c1, t.c2, jerseyOf(p))+'" class="lk-face'+(isCap ? ' cap' : '')+'"><div style="flex:1;min-width:0"><div class="disp" style="font-size:16px">'+esc(p.name)+'</div><div class="sub" style="font-size:11.5px">#'+jerseyOf(p)+' '+p.spot+' · '+p.age+' · '+p.rating+' OVR</div>'+(isCap ? '<span class="lf-pill" style="display:inline-block;margin-top:4px">CAPTAIN</span>' : ps ? '<span class="lf-pill dim" style="display:inline-block;margin-top:4px">PRACTICE SQUAD</span>' : '')+'</div><button class="btn tiny" onclick="lkSel=null;render()">✕</button></div>' +
+    lfRow('Trust in you', tr, tr >= 60 ? '#7BE495' : tr >= 45 ? '#F2C14E' : '#FF8A7A') + lfRow('Personality', p.persK ? CS_PERS_NAME[csPers(p)] : '<span class="sub">meet 1-on-1 to learn</span>') + lfRow('Cliques', myCl.map(k => CS_CLIQUES[k]).join(', ') || 'none') +
+    lfRow('Locker neighbors', nb.length ? nb.map(q => esc(q.name.split(' ').pop())).join(', ') : 'none') + lfRow('Next to', friends+' friend'+(friends === 1 ? '' : 's')+(nbB ? ' · <b style="color:#FF8A7A">'+nbB+' beef</b>' : '')) +
+    (beefs.length ? '<div class="sub" style="font-size:11px;margin-top:4px;color:#FF8A7A">Beef with '+beefs.map(b => esc((lkPlayer(b.a === p.id ? b.b : b.a)||{}).name||'')).join(', ')+'. Beefs next to each other heat up every week.</div>' : '') +
+    '<div class="lf-acts" style="margin-top:8px">'+(W && dOpen != null ? '<button class="btn tiny primary" onclick="csAddAct('+dOpen+',{t:\'one\',pid:'+p.id+'});lkSel='+p.id+'">1-on-1 '+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][dOpen]+'</button>' : '<button class="btn tiny" disabled title="1-on-1s are planned in season weeks">1-on-1</button>')+
+    (isCap ? '' : '<button class="btn tiny'+(lkSwap === p.id ? ' primary' : '')+'" onclick="lkSwap='+(lkSwap === p.id ? 'null' : p.id)+';render()">'+(lkSwap === p.id ? 'Tap a locker to swap' : 'Swap lockers')+'</button>')+'</div>'+capSel+'</div>';
+}
+function lkTabHTML(){
+  const S = csS(), C = csCaptains(), nBeef = S.beef.filter(b => !b.done).length;
+  lkAssign();
+  const info = lkInfo ? '<div class="lk-info">'+csRoomTabHTML().replace('<div class="cs-grid">','<div class="lk-info-in">')+'</div>' : '';
+  return '<div class="lk-wrap"><div id="lkView" class="lk-view"></div>' +
+    '<div class="lk-nav">'+[['front','Front of room'],['def','Defense side'],['off','Offense side'],['lounge','Lounge'],['cap','Captains'],['ps','Practice squad']].map(x => '<button class="btn tiny" onclick="lkGo(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'<button class="btn tiny'+(lkInfo ? ' primary' : '')+'" onclick="lkInfo=!lkInfo;render()">Room info</button></div>' +
+    '<div class="lk-legend"><span class="lf-pill" style="background:#3DBE6C;color:#fff">Trusts you</span><span class="lf-pill">Uneasy</span><span class="lf-pill" style="background:#E25555;color:#fff">Upset</span>'+(nBeef ? '<span class="lf-pill dim">red floor line = beef</span>' : '')+'</div>' +
+    '<div class="lk-joy" onpointerdown="lkJoy(event,this)"><i></i></div>' +
+    (lkSwap != null ? '<div class="lk-swapnote">Tap another locker to swap with '+esc((lkPlayer(lkSwap)||{}).name||'')+'. <button class="btn tiny" onclick="lkSwap=null;render()">Cancel</button></div>' : '') +
+    lkCardHTML() + info + '</div>';
 }
 
 /* ================= PRO WATCHLIST ================= */
@@ -15524,6 +15767,7 @@ function renderCore(){
   const nav = (G.phase === 'game' || G.phase === 'pregame' || G.phase === 'jobs' || G.unemployed || G.practiceScene || G.userTeam == null) ? '' : navHTML();
   app.innerHTML = headerHTML() + nav + body + modalHTML() + posPopupHTML() + capBannerHTML();
   if(G.phase==='game'){ drawFormation(); renderLog(); updateGameUI(); }
+  try { lkAfterRender(); } catch(e){ console.error('locker room', e); }
 }
 
 /* ---------- title ---------- */
