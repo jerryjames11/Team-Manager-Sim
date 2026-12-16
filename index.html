@@ -4472,18 +4472,23 @@ function socByPos(pos){ return socMates().filter(p => p.pos === pos).sort((a,b) 
 function socCaptains(){ const M = socMates(), sc = p => p.rating + p.age*1.5;
   const off = M.filter(p => SOC_OFF.includes(p.pos) && p.age >= 26).sort((a,b) => sc(b) - sc(a))[0], def = M.filter(p => !SOC_OFF.includes(p.pos) && p.age >= 26).sort((a,b) => sc(b) - sc(a))[0];
   return [off, def].filter(Boolean); }
-function socQB(){ const me = mePlayer(); if(me.pos === 'QB') return socByPos('WR')[0]; return socByPos('QB')[0]; }
+function pmIsDef(me){ me = me || (typeof mePlayer === 'function' ? mePlayer() : null); return !!(me && !SOC_OFF.includes(me.pos) && !['K','P','LS'].includes(me.pos)); }
+function pmTx(t){ if(!pmIsDef() || typeof t !== 'string') return t; return t.replace(/I need the ball more/g, 'I need more snaps').replace(/Not getting the ball enough\?/g, 'Not on the field enough?').replace(/Touches complaint/g, 'Snaps complaint').replace(/touches/g, 'snaps').replace(/Touches/g, 'Snaps'); }
+function socQB(){ const me = mePlayer(); if(me.pos === 'QB') return socByPos('WR')[0];
+  if(pmIsDef(me)) return me.pos === 'LB' ? (socByPos('S')[0] || socByPos('LB')[0]) : (socByPos('LB')[0] || socByPos('S')[0]);
+  return socByPos('QB')[0]; }
+function socQBRole(){ const me = mePlayer(); return me.pos === 'QB' ? 'Your top target' : pmIsDef(me) ? 'Defensive signal caller' : 'Your QB'; }
 function socOL(){ return socByPos('OL').slice(0, 5); }
 /* the 8 teammates that matter most, with why */
 function socKey(){
   const me = mePlayer(), out = [], add = (p, role, tag) => { if(p && !out.some(x => x.p.id === p.id)) out.push({p, role, tag}); };
   const S = socE(), qb = socQB();
-  add(qb, me.pos === 'QB' ? 'Your top target' : 'Your QB', socB(qb) >= 70 ? ['g', me.pos === 'QB' ? 'IN SYNC' : 'TRUSTS YOU'] : null);
+  add(qb, socQBRole(), socB(qb) >= 70 ? ['g', me.pos === 'QB' || pmIsDef(me) ? 'IN SYNC' : 'TRUSTS YOU'] : null);
   socByPos(me.pos).slice(0, 2).forEach(p => add(p, 'Same room', S.beef && S.beef.pid === p.id ? ['r', 'BEEF'] : null));
   const caps = socCaptains(); caps.forEach(p => add(p, (p.age >= 30 ? 'Veteran' : 'Leader')+' · captain', ['y', 'CAPTAIN']));
   if(S.mentor) add(socMates().find(p => p.id === S.mentor), 'Your mentor', ['y', 'MENTOR']);
   if(S.mentee) add(socMates().find(p => p.id === S.mentee), 'Your rookie', ['g', 'MENTEE']);
-  if(['RB','QB'].includes(me.pos)) add(socOL()[0], 'Blocks for you', null); else add(socByPos('TE')[0], 'Offense', null);
+  if(['RB','QB'].includes(me.pos)) add(socOL()[0], 'Blocks for you', null); else if(pmIsDef(me)) add(socByPos(me.pos === 'DL' ? 'LB' : me.pos === 'LB' ? 'DL' : me.pos === 'CB' ? 'S' : 'CB')[0], 'Defense', null); else add(socByPos('TE')[0], 'Offense', null);
   const hater = socMates().filter(p => !out.some(x => x.p.id === p.id)).sort((a,b) => socB(a) - socB(b))[0]; if(hater && socB(hater) < 40) add(hater, 'Not a fan', ['r', 'COLD']);
   socMates().filter(p => !out.some(x => x.p.id === p.id)).sort((a,b) => socB(b) - socB(a)).forEach(p => { if(out.length < 8) add(p, 'Hangs with you', null); });
   return out.slice(0, 8);
@@ -4563,30 +4568,39 @@ function socAfterGame(rep){
     if(RV.R.tt){ const L = lifeE(); if(won){ L.fame = clamp(L.fame + 4, 0, 100); lifeInbox('NEWS', 'Backed it up', 'You talked and you won. Fame +4.'); } else { L.fame = clamp(L.fame - 6, 0, 100); S.img += 1; lifeInbox('NEWS', 'Talked and lost', RV.p.name+' got the last word. Fame -6.'); } RV.R.tt = null; } }
 }
 /* ---- chat threads (team group chat) ---- */
-function socRoleP(r){ const me = mePlayer(), S = socE(); if(r === 'qb') return socQB(); if(r === 'vet') return socCaptains()[0] || socMates().sort((a,b) => b.age - a.age)[0]; if(r === 'room') return socByPos(me.pos)[0];
+function socRoleP(r){ const me = mePlayer(), S = socE(); if(r === 'qb') return socQB(); if(r === 'oqb') return socByPos('QB')[0]; if(r === 'vet') return socCaptains()[0] || socMates().sort((a,b) => b.age - a.age)[0]; if(r === 'room') return socByPos(me.pos)[0];
   if(r === 'young') return socMates().filter(p => p.age <= 24).sort((a,b) => b.rating - a.rating)[0]; if(r === 'te') return socByPos('TE')[0]; if(r === 'def') return socCaptains()[1] || socByPos('LB')[0]; if(r === 'beef') return S.beef ? socMates().find(p => p.id === S.beef.pid) : socByPos(me.pos)[1]; return null; }
 const SOC_CHATS = [
-  {l:[['vet','Rookies buying breakfast Friday. That means you {me}.'],['te','lol he still owes us from camp'],['qb','Both of y\'all eat this week. Big one Sunday.']],
+  {d:{l:[['vet','Rookies buying breakfast Friday. That means you {me}.'],['room','lol he still owes us from camp'],['qb','Both of y\'all eat this week. Their offense is coming.']],
+      r:[['"Breakfast on me. Whole room."', {vets:4}, {}, .003], ['"Heard you. Locked in for Sunday."', {def:2}, {qb:3}], ['"Y\'all eat too much"', {vets:-3, young:2}, {}], ['Leave on read', {}, {}]]},
+   l:[['vet','Rookies buying breakfast Friday. That means you {me}.'],['te','lol he still owes us from camp'],['qb','Both of y\'all eat this week. Big one Sunday.']],
    r:[['"Breakfast on me. Whole room."', {vets:4}, {}, .003], ['"QB said it. Locked in for Sunday."', {off:2}, {qb:3}], ['"Y\'all eat too much"', {vets:-3, young:2}, {}], ['Leave on read', {}, {}]]},
   {l:[['young','Who\'s pulling up tonight? Spot downtown.'],['room','I\'m in'],['vet','Curfew is 11. Don\'t be stupid.']],
    r:[['"I\'m there. Back by 11."', {young:4, vets:1}, {}, .002, 'focus'], ['"Staying in. Film night."', {vets:3, young:-2}, {qb:1}], ['"Curfew is for rookies"', {young:3, vets:-5}, {vet:-3}]]},
-  {l:[['def','Defense held them to 13 last week. Offense owes us dinner.'],['qb','Fair. We\'re buying.'],['room','speak for yourself']],
+  {d:{l:[['qb','We held them to 13 last week. Offense owes us dinner.'],['oqb','Fair. We\'re buying.'],['room','steakhouse. their card.']],
+      r:[['"Steaks on the offense. We earned it."', {def:3, off:-1}, {}], ['"We all win together. I got the tip."', {off:3, def:1}, {}, .001], ['Send a GIF', {young:1}, {}]]},
+   l:[['def','Defense held them to 13 last week. Offense owes us dinner.'],['qb','Fair. We\'re buying.'],['room','speak for yourself']],
    r:[['"I got the bill. Good work D."', {def:5}, {}, .004], ['"We scored 30, relax"', {def:-4, off:2}, {}], ['Send a GIF', {young:1}, {}]]},
-  {l:[['beef','Funny how the ball keeps finding the same guy'],['te','here we go'],['qb','I throw to who\'s open.']],
+  {d:{l:[['beef','Funny how the same guy keeps getting the third down snaps'],['room','here we go'],['qb','Coach plays who makes plays.']],
+      r:[['"Then make plays"', {young:1}, {beef:-8}], ['"We all eat. My bad if it feels one-sided."', {vets:3}, {beef:5}], ['Stay out of it', {}, {}]]},
+   l:[['beef','Funny how the ball keeps finding the same guy'],['te','here we go'],['qb','I throw to who\'s open.']],
    r:[['"Then get open"', {young:1}, {beef:-8}], ['"We all eat. My bad if it feels one-sided."', {vets:3}, {beef:5}], ['Stay out of it', {}, {}]]},
   {l:[['vet','Charity camp Saturday at the high school. Need bodies.'],['young','what time'],['vet','8am. No excuses.']],
    r:[['"Count me in"', {vets:4}, {}, 0, 'lead'], ['"Can\'t, got a thing"', {vets:-2}, {}], ['React with a thumbs up and don\'t go', {vets:-3}, {}]]},
-  {l:[['qb','Extra throws after practice Wednesday. Receivers and backs.'],['room','bet'],['te','I\'ll be there']],
+  {d:{l:[['qb','Extra install after practice Wednesday. Front seven and DBs.'],['room','bet'],['def','I\'ll be there']],
+      r:[['"I\'m there"', {def:3}, {qb:4}], ['"Need the rest this week"', {}, {qb:-2}], ['"Only if you buy lunch"', {def:1, young:2}, {qb:1}]]},
+   l:[['qb','Extra throws after practice Wednesday. Receivers and backs.'],['room','bet'],['te','I\'ll be there']],
    r:[['"I\'m there"', {off:3}, {qb:4}], ['"Need the rest this week"', {}, {qb:-2}], ['"Only if you buy lunch"', {off:1, young:2}, {qb:1}]]},
   {l:[['young','Who got the new 2K? Run it tonight'],['room','you not ready'],['def','I\'ll cook all of y\'all']],
    r:[['"Running it. Loser buys wings."', {young:4, def:2}, {}, .001], ['"I\'m on the playbook tonight"', {vets:2}, {}], ['Leave on read', {}, {}]]},
   {l:[['vet','Media asked me about the young guys. Told them y\'all are about to be special. Don\'t make me a liar.'],['young','🫡'],['qb','Facts.']],
    r:[['"Won\'t let you down"', {vets:4}, {vet:3}], ['"We already special"', {young:3, vets:-2}, {}], ['Like the message', {vets:1}, {}]]}
 ];
-function socChatNew(){ const S = socE(), me = mePlayer(); let pool = SOC_CHATS.map((c,i) => i).filter(i => (i !== 3 || S.beef) && S.done.chat !== i); const i = pick(pool), c = SOC_CHATS[i];
+function socChatOf(i){ const c = SOC_CHATS[i]; return c && c.d && pmIsDef() ? c.d : c; }
+function socChatNew(){ const S = socE(), me = mePlayer(); let pool = SOC_CHATS.map((c,i) => i).filter(i => (i !== 3 || S.beef) && S.done.chat !== i); const i = pick(pool), c = socChatOf(i);
   const lines = c.l.map(x => { const p = socRoleP(x[0]); return p ? {pid:p.id, n:p.name.split(' ')[0], pos:p.spot, t:x[1].replace('{me}', me.name.split(' ')[0])} : null; }).filter(Boolean);
   S.chat = {i, lines, open:true}; S.done.chat = i; }
-function socChatReply(k){ const S = socE(), c = S.chat; if(!c || !c.open) return; const R = SOC_CHATS[c.i].r[k]; if(!R) return;
+function socChatReply(k){ const S = socE(), c = S.chat; if(!c || !c.open) return; const R = socChatOf(c.i).r[k]; if(!R) return;
   Object.keys(R[1]).forEach(cl => S.cl[cl] = (S.cl[cl]||0) + R[1][cl]);
   Object.keys(R[2]).forEach(role => socBump(socRoleP(role), R[2][role]));
   if(R[3]){ const L = lifeE(); L.cash -= R[3]; lifeLed().life += R[3]; }
@@ -4595,9 +4609,9 @@ function socChatReply(k){ const S = socE(), c = S.chat; if(!c || !c.open) return
 /* ---- DMs ---- */
 function socDM(k, from, role, txt, acts, data){ const S = socE(); if(S.dms.some(d => d.k === k)) return; S.dms.unshift({id: Date.now()%1e8 + Math.floor(Math.random()*999), k, from, role, txt, acts, data: data||null, y:G.year, w:G.week}); }
 function socDMNew(){ const S = socE(), me = mePlayer(), qb = socQB(), RV = socRival(); const opts = [];
-  if(qb) opts.push(() => socDM('reps', qb.name, qb.spot, me.pos === 'QB' ? 'Want to get extra work on timing routes Wednesday?' : 'Want extra reps on the back-shoulder after practice Wednesday?', [['I\'m there','reps'],['Can\'t this week','x']], {pid:qb.id}));
+  if(qb) opts.push(() => socDM('reps', qb.name, qb.spot, me.pos === 'QB' ? 'Want to get extra work on timing routes Wednesday?' : pmIsDef(me) ? (['CB','S'].includes(me.pos) ? 'Want to watch their route combos together Wednesday?' : 'Want to break down their protections together Wednesday?') : 'Want extra reps on the back-shoulder after practice Wednesday?', [['I\'m there','reps'],['Can\'t this week','x']], {pid:qb.id}));
   opts.push(() => socDM('fam', 'Mom', 'Family', 'So proud of you. Your cousins want tickets for the next home game.', [['Get 6 tickets · $1.2K','tix'],['Next time','famno']]));
-  if(RV) opts.push(() => socDM('rival', RV.p.name, RV.t.abbr+' '+RV.p.spot, pick(['see you sunday. bring a helmet for your ego too','heard you\'re overrated. guess we\'ll find out','tell your QB to throw it my way']), [['Fire back','rfire'],['Screenshot it (post)','rpost'],['Ignore','x']]));
+  if(RV) opts.push(() => socDM('rival', RV.p.name, RV.t.abbr+' '+RV.p.spot, pick(['see you sunday. bring a helmet for your ego too','heard you\'re overrated. guess we\'ll find out',pmIsDef(me) ? (['CB','S'].includes(me.pos) ? 'my QB gonna test you all day' : 'you\'re not getting home sunday') : 'tell your QB to throw it my way']), [['Fire back','rfire'],['Screenshot it (post)','rpost'],['Ignore','x']]));
   if(S.fam.partner) opts.push(() => socDM('partner', S.fam.partner.n, 'Partner', pick(['Can we actually do something this week? I barely see you.','Dinner Friday? Just us.','Miss you. Call me after practice.']), [['Plan date night','date'],['Busy week','partno']]));
   opts.push(() => socDM('agent', S.agent.n, 'Agent', pick(['Checking in. Keep stacking good weeks. Teams are watching.','Brands are asking about you. Keep your image clean.','Let\'s talk spending. You\'re fine, but stay smart.']), [['Thanks','agent']]));
   const y = socMates().filter(p => p.age <= 24 && p.pos === me.pos)[0]; if(y && me.age >= 27 && !S.mentee) opts.push(() => socDM('mentee', y.name, y.spot, 'Hey, any chance you could show me how you prep for games?', [['Take him under your wing','mentor'],['Not now','x']], {pid:y.id}));
@@ -4618,7 +4632,7 @@ function socDMAct(id, a){ const S = socE(), d = S.dms.find(x => x.id === id); if
   S.dms = S.dms.filter(x => x !== d); save(); render(); }
 /* ---- social time actions ---- */
 function socActList(){ const me = mePlayer(), S = socE(), qb = socQB(), y = socMates().filter(p => p.age <= 24).sort((a,b) => (b.pos === me.pos) - (a.pos === me.pos) || b.rating - a.rating)[0], L = [];
-  if(qb) L.push(['film', me.pos === 'QB' ? 'Extra work with '+qb.name.split(' ').pop() : 'Extra film with your QB', '+4 bond with '+qb.name.split(' ').pop()]);
+  if(qb) L.push(['film', me.pos === 'QB' || pmIsDef(me) ? 'Extra film with '+qb.name.split(' ').pop() : 'Extra film with your QB', '+4 bond with '+qb.name.split(' ').pop()]);
   L.push(['dinner', 'Team dinner', '+3 bond with 4 teammates · -$2K']);
   if(S.mentee) L.push(['mentor', 'Work with your rookie', '+leadership, +4 bond']); else if(me.age >= 27 && y) L.push(['mentor', 'Mentor '+y.name, 'Take a young player under your wing. +leadership']);
   else if(S.mentor) L.push(['learn', 'Learn from your mentor', '+5 bond. Mentor perk needs 60+']);
@@ -4645,11 +4659,14 @@ function socBeef(how){ const S = socE(), me = mePlayer(); if(!S.beef){ render();
   S.dms = S.dms.filter(x => x.k !== 'beef'); save(); render(); }
 /* ---- posts ---- */
 const SOC_POSTS = {humble:['Humble · credit the team', {room:2, img:-1, fol:.01}], hype:['Hype · "can\'t guard me"', {fame:2, img:2, vets:-2, fol:.03}], shout:['Shout out your QB', {qb:4, img:-1, fol:.012}], callout:['Call out your rival', {fame:3, img:3, heat:15, fol:.04}], off:['Stay off it', {}]};
+function socPostLabel(k){ const me = mePlayer(); if(!pmIsDef(me)) return SOC_POSTS[k][0]; const db = ['CB','S'].includes(me.pos);
+  return {hype: db ? 'Hype · "throw my way"' : 'Hype · "can\'t block me"', shout: 'Shout out your defense'}[k] || SOC_POSTS[k][0]; }
 function socPost(k){ const S = socE(), P = SOC_POSTS[k], L = lifeE(), me = mePlayer(); if(!S.post || !P) return; const fx = P[1];
   if(fx.room) S.cl.off += fx.room, S.cl.def += fx.room/2; if(fx.vets) S.cl.vets += fx.vets; if(fx.img) S.img = clamp(S.img + fx.img, -10, 10); if(fx.fame) L.fame = clamp(L.fame + fx.fame, 0, 100);
   if(fx.qb) socBump(socQB(), fx.qb); if(fx.heat){ const RV = socRival(); if(RV) RV.R.heat = clamp(RV.R.heat + fx.heat, 0, 100); }
   if(k !== 'off'){ const opp = G.teams[S.post.opp], qb = socQB();
-    const txt = {humble: S.post.won ? 'Big win. The guys up front ate today. On to the next.' : 'Tough one. We learn, we go back to work.', hype: S.post.won ? 'Can\'t guard me. Simple.' : 'One game. I\'m still the problem.', shout: (qb ? qb.name.split(' ')[0] : 'My QB')+' different. Proud to play with him.', callout: (socRival() ? socRival().p.name.split(' ').pop() : opp.abbr)+' been real quiet since kickoff 🤫'}[k];
+    const dE = pmIsDef(me), db = ['CB','S'].includes(me.pos);
+    const txt = {humble: S.post.won ? (dE ? 'Big win. The whole defense flew around today. On to the next.' : 'Big win. The guys up front ate today. On to the next.') : 'Tough one. We learn, we go back to work.', hype: S.post.won ? (dE ? (db ? 'Throw my way again. I dare you.' : 'Can\'t block me. Simple.') : 'Can\'t guard me. Simple.') : 'One game. I\'m still the problem.', shout: dE ? 'This defense different. Proud to line up with these guys.' : (qb ? qb.name.split(' ')[0] : 'My QB')+' different. Proud to play with him.', callout: (socRival() ? socRival().p.name.split(' ').pop() : opp.abbr)+' been real quiet since kickoff 🤫'}[k];
     if(k === 'hype' && !S.post.won) S.img += 1;
     S.feed.unshift({me:1, t:txt, likes: Math.round(lifeFollowers()*(fx.fol||.01)*(S.post.won ? 1.3 : .7)), y:G.year, w:G.week});
     if(k === 'callout' && !S.post.won){ L.fame = clamp(L.fame - 5, 0, 100); lifeInbox('NEWS', 'Post backfired', 'Calling people out after a loss did not land.'); }
@@ -4675,7 +4692,7 @@ function socFace(p, t){ t = t || meT(); return '<img src="'+faceURL(p.face||p.id
 function socRoomHTML(){
   const S = socE(), K = socKey();
   const mates = lfBox('Teammates', '8 who matter most', K.map(x => { const b = Math.round(socB(x.p)); return '<div class="sc-mate">'+socFace(x.p)+'<div><div class="nm">'+esc(x.p.name)+' <span class="sub" style="font-weight:500">#'+jerseyOf(x.p)+' '+x.p.spot+'</span>'+(x.tag ? '<span class="sc-tag '+x.tag[0]+'">'+x.tag[1]+'</span>' : '')+'</div><div class="rl">'+x.role+'</div>'+socMeter(b)+'</div><div class="sc-bond"><b>'+b+'</b>bond</div></div>'; }).join(''), 'overflow:auto');
-  const CL = [['vets','Vets table','Respect from the leaders. Helps captain votes.'],['young','Young core','More hangouts, more noise.'],['off','Offense','QB and skill guys. More looks.'],['def','Defense','The other side of the ball.']];
+  const CL = [['vets','Vets table','Respect from the leaders. Helps captain votes.'],['young','Young core','More hangouts, more noise.'],['off','Offense', pmIsDef() ? 'The other side of the ball.' : 'QB and skill guys. More looks.'],['def','Defense', pmIsDef() ? 'Your side of the ball. More snaps.' : 'The other side of the ball.']];
   const cl = lfBox('Cliques', 'where you stand', CL.map(c => { const v = socClique(c[0]); return '<div style="margin-bottom:6px">'+lfRow(c[1]+' <span class="sub" style="font-weight:400">· '+(v >= 70 ? 'your crew' : v >= 55 ? 'solid' : v >= 42 ? 'on the edge' : 'cold')+'</span>', v)+socMeter(v)+'<div class="sub" style="font-size:10.5px;margin-top:2px">'+c[2]+'</div></div>'; }).join(''));
   const cap = S.capt.y === G.year ? lfBox('Captain', String(G.year), '<div class="lf-big" style="color:'+(S.capt.me ? '#7BE495' : '#F2A24A')+'">'+(S.capt.me ? 'Captain' : 'Not this year')+'</div><div class="lf-sub">voted before Week 1 · odds were '+S.capt.odds+'%</div>'+lfRow('Next vote odds', socCaptOdds()+'%')+socMeter(socCaptOdds())+(S.capt.me ? lfRow('Perks', 'coach trust, fame, +2 focus, +1 room') : ''))
     : lfBox('Captain vote', 'before Week 1', '<div class="lf-big">'+socCaptOdds()+'%</div><div class="lf-sub">your odds right now</div>'+socMeter(socCaptOdds())+lfRow('Helps', 'vets table, locker room, rating, leadership')+lfRow('Perks', 'coach trust, fame, +2 focus, +1 room'));
@@ -4685,12 +4702,12 @@ function socRoomHTML(){
 function socPhoneHTML(){
   const S = socE(), me = mePlayer(), c = S.chat;
   const lines = c ? c.lines.map(l => '<div class="bub in"><small>'+esc(l.n)+' ('+l.pos+')</small>'+esc(l.t)+'</div>').join('') + (c.mine ? '<div class="bub out">'+esc(c.mine)+'</div>' : '') : '<p class="sub" style="color:#8a95a5;font-size:11px">Quiet in here. New messages come each week.</p>';
-  const reps = c && c.open ? '<div class="rep"><div style="font-size:10.5px;color:#8a95a5">Reply</div>'+SOC_CHATS[c.i].r.map((r,i) => { const fx = []; Object.keys(r[1]).forEach(k => fx.push([r[1][k] > 0, ({vets:'vets',young:'young core',off:'offense',def:'defense'})[k]+' '+(r[1][k] > 0 ? '+' : '')+r[1][k]])); Object.keys(r[2]).forEach(k => { const p = socRoleP(k); if(p) fx.push([r[2][k] > 0, p.name.split(' ').pop()+' '+(r[2][k] > 0 ? '+' : '')+r[2][k]]); }); if(r[3]) fx.push([false, '-'+lifeK(r[3])]); if(r[4] === 'focus') fx.push([false, '-focus']); if(r[4] === 'lead') fx.push([true, '+leadership']);
+  const reps = c && c.open ? '<div class="rep"><div style="font-size:10.5px;color:#8a95a5">Reply</div>'+socChatOf(c.i).r.map((r,i) => { const fx = []; Object.keys(r[1]).forEach(k => fx.push([r[1][k] > 0, ({vets:'vets',young:'young core',off:'offense',def:'defense'})[k]+' '+(r[1][k] > 0 ? '+' : '')+r[1][k]])); Object.keys(r[2]).forEach(k => { const p = socRoleP(k); if(p) fx.push([r[2][k] > 0, p.name.split(' ').pop()+' '+(r[2][k] > 0 ? '+' : '')+r[2][k]]); }); if(r[3]) fx.push([false, '-'+lifeK(r[3])]); if(r[4] === 'focus') fx.push([false, '-focus']); if(r[4] === 'lead') fx.push([true, '+leadership']);
       return '<button onclick="socChatReply('+i+')">'+esc(r[0])+fx.map(f => ' <em class="'+(f[0] ? '' : 'dn')+'">'+esc(f[1])+'</em>').join('')+'</button>'; }).join('')+'</div>' : '';
   const chat = '<div class="ph"><div class="ph-top"><span class="on">Team chat</span><span>'+esc(meT().abbr)+' · '+socMates().length+' members</span></div><div style="flex:1;overflow:auto">'+lines+'</div>'+reps+'</div>';
   const dms = '<div class="ph"><div class="ph-top"><span class="on">DMs '+S.dms.length+'</span><span>'+esc(S.agent.n)+' · agent</span></div><div style="flex:1;overflow:auto">'+(S.dms.length ? S.dms.map(d => '<div class="post" style="margin-bottom:7px"><div class="who">'+esc(d.from)+' <span>'+esc(d.role)+'</span></div>'+esc(d.txt)+'<div class="lf-acts" style="margin-top:6px">'+d.acts.map((a,i) => '<button class="btn tiny'+(i === 0 ? ' primary' : '')+'" onclick="socDMAct('+d.id+',\''+a[1]+'\')">'+esc(a[0])+'</button>').join('')+'</div></div>').join('') : '<p class="sub" style="color:#8a95a5;font-size:11px">No new messages.</p>')+'</div></div>';
   const P = S.post, opp = P ? G.teams[P.opp] : null;
-  const comp = P ? '<div class="post" style="border:1px solid rgba(255,212,71,.4)"><div class="who">Post after the '+(P.won ? 'win' : 'loss')+' vs '+esc(opp.abbr)+'</div><div class="lf-chips" style="margin-top:5px">'+Object.keys(SOC_POSTS).map(k => '<button class="lk-chip" onclick="socPost(\''+k+'\')">'+SOC_POSTS[k][0]+'</button>').join('')+'</div><div class="lf-note" style="margin:2px 0 0">Humble builds the room. Hype grows fame but bugs the vets. Calling out a rival after a loss backfires.</div></div>' : '<p class="lf-note">After each game you can post here.</p>';
+  const comp = P ? '<div class="post" style="border:1px solid rgba(255,212,71,.4)"><div class="who">Post after the '+(P.won ? 'win' : 'loss')+' vs '+esc(opp.abbr)+'</div><div class="lf-chips" style="margin-top:5px">'+Object.keys(SOC_POSTS).map(k => '<button class="lk-chip" onclick="socPost(\''+k+'\')">'+socPostLabel(k)+'</button>').join('')+'</div><div class="lf-note" style="margin:2px 0 0">Humble builds the room. Hype grows fame but bugs the vets. Calling out a rival after a loss backfires.</div></div>' : '<p class="lf-note">After each game you can post here.</p>';
   const feed = lfBox('Your feed', lifeFmtN(lifeFollowers())+' followers · image '+socImg(), comp+'<div class="feed" style="margin-top:8px">'+S.feed.map(f => '<div class="post"><div class="who">'+esc(f.me ? me.name : f.who)+' <span>'+(f.me ? 'you' : '')+' · '+f.y+(f.w ? ' wk '+f.w : '')+'</span></div>'+esc(f.t)+'<div class="st">'+lifeFmtN(f.likes||0)+' likes</div></div>').join('')+'</div>', 'overflow:auto');
   return '<div class="lf-g" style="grid-template-columns:1fr 1fr 1.1fr">'+chat+dms+feed+'</div>';
 }
@@ -16229,8 +16246,8 @@ function pmCampWeekly(){
   if(C.complain && !C.complain.done && wk >= C.complain.at + 3){
     C.complain.done = true; const rel = (me.rel && me.rel.coach) || 50;
     const p = .35 + (rel - 50)/150 + ((G.confidence||50) - 50)/200;
-    if(Math.random() < p){ C.boostUntil = wk + 4; C.complain.ok = true; logEv(me, 'rel', 'Coaches answered: more touches coming', 0); pmAlert('Coaches listened', 'The staff is working you in more over the next few weeks.', 0); }
-    else { C.complain.ok = false; logEv(me, 'rel', 'Touches complaint went nowhere', 0); pmAlert('Nothing changed', 'Your touches haven\'t moved. You can take it to the media now from GM\'s Office.', 0); }
+    if(Math.random() < p){ C.boostUntil = wk + 4; C.complain.ok = true; logEv(me, 'rel', pmTx('Coaches answered: more touches coming'), 0); pmAlert(pmTx('Coaches listened'), pmTx('The staff is working you in more over the next few weeks.'), 0); }
+    else { C.complain.ok = false; logEv(me, 'rel', pmTx('Touches complaint went nowhere'), 0); pmAlert(pmTx('Nothing changed'), pmTx('Your touches haven\'t moved. You can take it to the media now from GM\'s Office.'), 0); }
   }
   // trade request pressure
   if(me.onBlock && G.phase === 'hub' && (G.week||0) <= 10){
@@ -16257,9 +16274,9 @@ function pmCampAct(k, arg){
   const me = mePlayer(); if(!me) return; const C = pmCampS(), wk = pmWeekKey();
   const media = () => { if(C.mediaWk === wk) return false; C.mediaWk = wk; return true; };
   if(k === 'happy'){ if(!media()) return; G.confidence = clamp((G.confidence||50) + 5, 0, 100); bumpRel(me, 'coach', 3); logEv(me, 'rel', 'Told the media he loves it here', 0); pmAlert('Good press', 'Fans and the front office liked that. Morale up.', 0); }
-  else if(k === 'ball'){ if(!media()) return; bumpRel(me, 'coach', -4); if(Math.random() < .5){ C.boostUntil = wk + 3; pmAlert('Message received', 'The staff is getting you more touches. They weren\'t thrilled to read it.', 0); } else { me.onBlock = true; C.heat = (C.heat||0) + 1; pmAlert('It backfired', 'The front office started shopping you instead.', 0); } logEv(me, 'rel', 'Told the media: "I need the ball more"', 0); if(C.complain) C.complain.mediaUsed = true; }
+  else if(k === 'ball'){ if(!media()) return; bumpRel(me, 'coach', -4); if(Math.random() < .5){ C.boostUntil = wk + 3; pmAlert(pmTx('Message received'), pmTx('The staff is getting you more touches. They weren\'t thrilled to read it.'), 0); } else { me.onBlock = true; C.heat = (C.heat||0) + 1; pmAlert(pmTx('It backfired'), pmTx('The front office started shopping you instead.'), 0); } logEv(me, 'rel', pmTx('Told the media: "I need the ball more"'), 0); if(C.complain) C.complain.mediaUsed = true; }
   else if(k === 'out'){ if(!media() || !me.onBlock) return; C.heat = (C.heat||0) + 2; bumpRel(me, 'coach', -3); G.confidence = clamp((G.confidence||50) - 3, 0, 100); logEv(me, 'rel', 'Told the media he wants out', 0); pmAlert('Headlines', 'Your trade demand is all over the news. Teams smell a discount.', 0); }
-  else if(k === 'complain'){ if(C.complain && !C.complain.done) return; C.complain = { at: wk, done:false }; bumpRel(me, 'coach', -1); logEv(me, 'rel', 'Asked the coaches for more touches', 0); pmAlert('Talked to the staff', 'They heard you out. Give it three weeks.', 0); }
+  else if(k === 'complain'){ if(C.complain && !C.complain.done) return; C.complain = { at: wk, done:false }; bumpRel(me, 'coach', -1); logEv(me, 'rel', pmTx('Asked the coaches for more touches'), 0); pmAlert(pmTx('Talked to the staff'), pmTx('They heard you out. Give it three weeks.'), 0); }
   else if(k === 'meeting'){ C.esc = C.esc || {}; if(C.esc.meeting) return; C.esc.meeting = true; if(Math.random() < .45){ C.heat = (C.heat||0) + 3; pmAlert('GM meeting', 'The GM agreed to shop you hard.', 0); } else { bumpRel(me, 'coach', -2); pmAlert('GM meeting', '"Be patient." Nothing promised.', 0); } logEv(me, 'rel', 'Demanded a meeting with the GM', 0); }
   else if(k === 'skip'){ C.esc = C.esc || {}; if(C.esc.skipWk === wk) return; C.esc.skipWk = wk; C.heat = (C.heat||0) + 2; bumpRel(me, 'coach', -6); logEv(me, 'rel', 'Skipped voluntary work', 0); pmAlert('Skipped voluntary work', 'The staff noticed. So did every team looking for a deal.', 0); }
   else if(k === 'hold'){ if(!pmHoldOK(me) || C.hold) return; C.hold = { weeks:0, year:G.year }; logEv(me, 'rel', 'Began a holdout', 0); pmAlert('Holding out', 'You won\'t report until they pay you. Each camp and preseason week costs a fine and coach trust. They may renegotiate, trade you, or call your bluff.', 0); }
@@ -16276,7 +16293,7 @@ function pmCampBoxHTML(me){
   if(C.hold) h += '<div><div class="sub pm-go-t" style="color:var(--red)"><b>Holding out</b> · week '+C.hold.weeks+'. Fines and lost camp reps add up.</div><div class="pm-camp-r">'+b('report','Report to camp')+'</div></div>';
   else if(pmHoldOK(me)) h += '<div><div class="sub pm-go-t"><b>Hold out</b> · you\'re outplaying your deal ('+money(marketFor(me,0))+' market vs '+money(me.salary)+')</div><div class="pm-camp-r">'+b('hold','Start holdout',false,'danger')+'</div></div>';
   else h += '<div class="sub pm-go-t"><b>Hold out</b> · offseason only, and only when you\'re well underpaid.</div>';
-  return h + '</div>';
+  return pmTx(h + '</div>');
 }
 function pmTradeBoxHTML(me){
   const C = pmCampS(), wk = pmWeekKey();
@@ -23685,7 +23702,7 @@ function pmRunCardHTML(oc){
   return '<div class="lr-card"><div class="lr-opts">' +
     '<button class="lr-opt" '+(ok?'':'disabled')+' onclick="pmLiveGo()"><b>Play it live</b><small>'+(ok?'You run it with the joystick':'Turn on 3D to play live')+'</small></button>' +
     '<button class="lr-opt" onclick="takeHandoff()"><b>Sim it</b><small>Pick a lane, ratings decide</small></button></div>' +
-    '<div class="lr-row"><label><input type="checkbox" '+(G.pmLiveAlways?'checked':'')+' onchange="G.pmLiveAlways=this.checked;save()"> Always play my touches live</label>' +
+    '<div class="lr-row"><label><input type="checkbox" '+(G.pmLiveAlways?'checked':'')+' onchange="G.pmLiveAlways=this.checked;save()"> '+pmTx('Always play my touches live')+'</label>' +
     '<button class="lr-hand" onclick="G.pmLefty=!G.pmLefty;save();renderPlayerOffenseCallsheetSafe()">'+(lefty?'Left-handed':'Right-handed')+' controls</button></div></div>';
 }
 function renderPlayerOffenseCallsheetSafe(){ const st = livePlayState; if(st && st.kind === 'rb' && !st.taken){ const g = document.getElementById('playgrid'); if(g) g.innerHTML = pmRunCardHTML(st.oc); } }
@@ -23791,7 +23808,7 @@ function pmRecCardHTML(oc){
   return '<div class="lr-card"><div style="font-size:11px;color:#17150E"><b>Your route: '+esc(rt)+'</b> <span style="color:#41506B">· defense shows '+esc(show)+'</span></div><div class="lr-opts">' +
     '<button class="lr-opt" '+(can?'':'disabled')+' onclick="pmRecGo()"><b>Play it live</b><small>'+(!ok?'Turn on 3D to play live':!r?'You block on this play':'Run it, get open, catch it')+'</small></button>' +
     '<button class="lr-opt" onclick="runYourRoute()"><b>Sim it</b><small>Tap when open, like before</small></button></div>' +
-    '<div class="lr-row"><label><input type="checkbox" '+(G.pmLiveAlways?'checked':'')+' onchange="G.pmLiveAlways=this.checked;save()"> Always play my touches live</label>' +
+    '<div class="lr-row"><label><input type="checkbox" '+(G.pmLiveAlways?'checked':'')+' onchange="G.pmLiveAlways=this.checked;save()"> '+pmTx('Always play my touches live')+'</label>' +
     '<button class="lr-hand" onclick="G.pmLefty=!G.pmLefty;save();const g=document.getElementById(\'playgrid\');if(g&&livePlayState)g.innerHTML=pmRecCardHTML(livePlayState.oc)">'+(G.pmLefty?'Left-handed':'Right-handed')+' controls</button></div></div>';
 }
 const LR_SETS = {
