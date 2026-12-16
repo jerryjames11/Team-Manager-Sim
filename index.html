@@ -23510,10 +23510,11 @@ function buildCallsheet(){
     grid.innerHTML = s;
   } else {
     if(G.mode === 'player'){
-      if(GM.down !== 4 && playerLiveMechanic() === 'def'){ pmDefCard(); return; }
+      const c4 = GM.down === 4 ? pm4th() : 'go';
+      if(c4 === 'go' && playerLiveMechanic() === 'def'){ pmDefCard(); return; }
       title.textContent = 'Defense — ' + ordinal(GM.down) + ' & ' + (GM.spot+GM.dist>=100?'Goal':GM.dist);
-      side.textContent = 'coach calls it';
-      grid.innerHTML = '<button class="play st" onclick="playerAutoPlay()">▶ Run the Play<small>let the coach call it</small></button>';
+      side.textContent = c4 === 'punt' ? 'they punt' : c4 === 'fg' ? 'field goal try' : 'coach calls it';
+      grid.innerHTML = '<button class="play st" onclick="playerAutoPlay()">▶ '+(c4 === 'punt' ? 'Punt Return' : c4 === 'fg' ? 'Field Goal Block' : 'Run the Play')+'<small>'+(c4 === 'go' ? 'let the coach call it' : 'special teams')+'</small></button>';
       return;
     }
     title.textContent = 'Defense — ' + ordinal(GM.down) + ' & ' + (GM.spot+GM.dist>=100?'Goal':GM.dist);
@@ -23539,8 +23540,10 @@ function playerLiveMechanic(){
   if(myP.pos === 'RB') return 'rb';
   return 'wr'; // WR or TE
 }
+function pm4th(){ const key = pmPlayKey(); if(!GM.pm4 || GM.pm4.key !== key) GM.pm4 = { key, c: aiFourthDown() }; return GM.pm4.c; }
 function playerAutoPlay(){
   if(busy || !GM || GM.over) return;
+  if(!userOnO() && GM.down === 4){ const c = pm4th(); if(c === 'punt'){ doPunt(); return; } if(c === 'fg'){ doFG(); return; } }
   busy = true;
   const oc = aiOffCall(), dc = takeDefCall();
   const res = resolvePlay(oc, dc);
@@ -26265,9 +26268,11 @@ function liveTeamStart(wrap, o){
         if(tt<1){ moveTo(Q, los-5.5, qz0, 5, dt); }
         const prs=fig.some(d=>d.role==='def'&&d.rush&&d.eng<0&&d.stun<=0&&Math.hypot(d.x-Q.x,d.z-Q.z)<2.4);
         let elig=fig.filter(f=>f.pts&&f.stun<=0&&(f.i!==6||tt>2.6||prs)); if(!elig.length) elig=fig.filter(f=>f.pts&&f.stun<=0);
-        if(elig.length&&tt>.8){ if(run.look==null||tt-run.lookT>.55){ const ord=elig.map(f=>f.i); const k=run.look==null?0:(ord.indexOf(run.look)+1)%ord.length; run.look=ord[k]; run.lookT=tt; }
+        const wrapped=side==='def'&&M.eng<0&&M.stun<=0&&Math.hypot(M.x-Q.x,M.z-Q.z)<1.6;
+        if(elig.length&&tt>.8&&!wrapped){ if(run.look==null||tt-run.lookT>.55){ const ord=elig.map(f=>f.i); const k=run.look==null?0:(ord.indexOf(run.look)+1)%ord.length; run.look=ord[k]; run.lookT=tt; }
           const lf=fig[run.look], s=sepOf(lf), [nr,nrd]=nearest(Q, fig.filter(d=>d.role==='def'&&d.rush&&d.eng<0&&d.stun<=0));
-          const hurry=nrd<2.2, best=elig.reduce((a,f)=>sepOf(f)>sepOf(a)?f:a, elig[0]);
+          let hurry=nrd<2.2; if(hurry){ if(Q.hurryT==null) Q.hurryT=tt; hurry=tt-Q.hurryT>Math.max(.2,.35+(75-R.qb)/200); } else Q.hurryT=null;
+          const best=elig.reduce((a,f)=>sepOf(f)>sepOf(a)?f:a, elig[0]);
           let tgt=null; if(s>=2.3&&tt>1.25) tgt=lf; else if(hurry&&sepOf(best)>1.2) tgt=best; else if(tt>3.4) tgt=sepOf(best)>.9?best:null;
           if(tgt) throwTo(tgt); else if(tt>4.2||(hurry&&tt>2.6)){ end({how:'inc', away:true, x:los}); ev('throwaway'); } }
       }
