@@ -1631,6 +1631,8 @@ tr.pr-scouted{background:rgba(76,175,110,.06)}
 .lr-shed.on{display:flex}.lr-shed.hit{transform:scale(.92)}.lr-shed b{font:800 22px Oswald,Arial,sans-serif;letter-spacing:.06em}.lr-shed small{font:700 9px Inter,sans-serif;opacity:.9}
 .lr-hud.lefty .lr-shed{right:auto;left:220px}
 @keyframes lrShedP{from{box-shadow:0 0 0 4px rgba(238,64,64,.2),0 0 14px rgba(238,64,64,.5)}to{box-shadow:0 0 0 10px rgba(238,64,64,.3),0 0 28px rgba(238,64,64,.8)}}
+
+.lr-b.rng{border:4px solid #2ACB5A;background:rgba(42,203,90,.85);color:#0b0f1a;box-shadow:0 0 16px rgba(42,203,90,.9)}
 </style>
 </head>
 <body>
@@ -24054,6 +24056,7 @@ function pmOddsHUD(run, m){
     if(v == null){ if(t) t.remove(); b.classList.remove('og','oy','or'); }
     else { if(!t){ t = document.createElement('em'); t.className = 'lr-pct'; b.appendChild(t); } t.textContent = v + '%'; const c = v >= 55 ? 'og' : v >= 35 ? 'oy' : 'or'; ['og','oy','or'].forEach(x => b.classList.toggle(x, x === c)); }
     b.classList.toggle('lk', lock && a !== 'sprint'); });
+  [0,1,2,3].forEach(i => { const b = document.getElementById('lrS'+i); if(b) b.classList.toggle('rng', !!run.inRange && (b.dataset.act === 'tackle' || b.dataset.act === 'sack')); });
   const sh = document.getElementById('lrShed'); if(sh){ sh.classList.toggle('on', !!sr); if(sr) sh.style.setProperty('--f', Math.round(sr.fill * 100) + '%'); }
 }
 function pmTeamEnd(e, stats){
@@ -26227,11 +26230,11 @@ function liveTeamStart(wrap, o){
     }
     if(run.snapT>0&&run.t<run.snapT){ if(['speed','bull','swim','spin'].includes(k)){ end({how:'pen'}); ev('offsides'); } return; }
     if(!run.gotOff&&['speed','bull','swim','spin'].includes(k)){ run.gotOff=true; run.gob=tt<.15?.15:tt<.3?.05:-.08; run.stats.getoff=tt; ev(tt<.15?'getoff:great':tt<.3?'getoff:good':'getoff:late'); return; }
-    if(k==='shed'){ const S=run.shedR; if(!S||M.eng<0) return; const b=fig[M.eng]; S.fill+=Math.max(.05,.085+(R.my.rush-b.rt)/900);
+    if(k==='shed'){ const S=run.shedR; if(!S||M.eng<0) return; const b=fig[M.eng]; S.fill+=Math.max(.07,.14+(R.my.rush-b.rt)/1800);
       if(S.fill>=1){ M.eng=-1; M.shed=true; M.burst=tt+.5; run.stats.won++; run.shedR=null; ev('ripfree'); } return; }
     if(['speed','bull','swim','spin','rip'].includes(k)){ if(M.eng<0||run.cd.mv>0||run.shedR||run.locked) return; const b=fig[M.eng]; run.cd.mv=.8;
       const p=mvP(k,b);
-      if(Math.random()<p){ M.eng=-1; M.shed=true; M.burst=tt+.5; run.stats.won++; ev('beat'); } else { run.shedR={fill:0, end:tt+1.7, k}; ev('stuffed'); } b.lean=k; return; }
+      if(Math.random()<p){ M.eng=-1; M.shed=true; M.burst=tt+.5; run.stats.won++; ev('beat'); } else { run.shedR={fill:0, end:tt+2.2, k}; ev('stuffed'); } b.lean=k; return; }
     if(k==='jam'){ if(run.jamUsed||tt>.9||M.cov==null) return; run.jamUsed=true; const r=fig[M.cov]; if(Math.hypot(r.x-M.x,r.z-M.z)>2.2){ ev('whiff'); return; }
       const p=.55+(R.my.cov-r.rt)/90; if(Math.random()<p){ r.stun=.5; run.stats.jam++; ev('jam'); } else { M.stun=.35; ev('whiff'); } return; }
     if(k==='break'){ if(run.cd.brk>0) return; run.cd.brk=2; M.burst=tt+.7; ev('break'); return; }
@@ -26249,7 +26252,7 @@ function liveTeamStart(wrap, o){
       const minX=Math.min(M.px0,los+.55); if(M.x<minX){ M.x=minX; if(!run.lineHit||run.t-run.lineHit>1.2){ run.lineHit=run.t; ev('line'); } }
       M.x=Math.min(M.x,los+5); M.z=Math.max(M.pz0-6,Math.min(M.pz0+6,M.z)); qbPlace(M.i,M.x,M.z,dt,Math.PI); }
     if(side==='def'&&!run.ended){ if(M.eng<0){ run.shedR=null; run.locked=false; }
-      const S=run.shedR; if(S){ S.fill=Math.max(0,S.fill-dt*.18); if(tt>S.end){ run.shedR=null; run.locked=true; ev('stuck'); } }
+      const S=run.shedR; if(S){ S.fill=Math.max(0,S.fill-dt*.10); if(tt>S.end){ run.shedR=null; run.locked=true; ev('stuck'); } }
       if(M.eng>=0&&!run.shedR&&!run.locked){ const b=fig[M.eng], od={}; ['speed','bull','swim','spin','rip'].forEach(k=>od[k]=mvP(k,b)); run.odds=od; } else run.odds=null; }
     if(tt>=0&&!run.ended){
       if(run.cd.mv>0) run.cd.mv-=dt; if(run.cd.brk>0) run.cd.brk-=dt;
@@ -26329,13 +26332,16 @@ function liveTeamStart(wrap, o){
       fig.forEach(f=>{ if(!f.pts) return; (f.hist=f.hist||[]).push([tt,f.x,f.z]); if(f.hist.length>60) f.hist.shift(); });
       if(run.sprint&&Math.hypot(run.joy.x,run.joy.y)>.2) run.stam=Math.max(0,run.stam-dt*22); else run.stam=Math.min(100,run.stam+dt*8);
       // contact: sack / tackle
-      const holder=C||(pass&&!run.ball?Q:null);
+      const holder=C||(pass&&!run.ball?Q:null); run.inRange=false;
       if(holder&&!run.ended){
-        const near=fig.filter(d=>d.role==='def'&&d.eng<0&&d.stun<=0&&Math.hypot(d.x-holder.x,d.z-holder.z)<.95);
-        if(near.length){ const mine=side==='def'&&near.includes(M), a=run.act&&tt-run.act.t<.5?run.act.k:null, isSack=holder===Q&&!C;
+        const mDist=side==='def'?Math.hypot(M.x-holder.x,M.z-holder.z):99, mToward=side==='def'&&((M.vx||0)*(holder.x-M.x)+(M.vz||0)*(holder.z-M.z)>0);
+        run.inRange=side==='def'&&M.stun<=0&&mDist<1.5&&M.eng<0;
+        const near=fig.filter(d=>d.role==='def'&&d.stun<=0&&(d===M&&side==='def'?(d.eng<0?(mDist<.95||(mDist<1.5&&mToward)):mDist<1):(d.eng<0&&Math.hypot(d.x-holder.x,d.z-holder.z)<.95)));
+        if(near.length){ const mine=side==='def'&&near.includes(M), grab=mine&&M.eng>=0, a=run.act&&tt-run.act.t<.5?run.act.k:null, isSack=holder===Q&&!C;
           let p, fum=0;
           if(mine){ if(isSack){ p=a==='sack'?.9:a==='strip'?.55:.68; if(a==='strip') fum=.38; } else { p=a==='tackle'?.8+(R.my.tk-holder.rt)/80:a==='hit'?.64+(R.my.tk-holder.rt)/90:a==='strip'?.42:.5+(R.my.tk-holder.rt)/100; if(a==='hit') fum=.2; if(a==='strip') fum=.3; } run.act=null; }
           else { const d=near[0]; p=isSack?.72:.66+(d.rt-holder.rt)/70+(near.length-1)*.2; }
+          if(grab){ p*=.55; fum=0; }
           p=Math.max(.12,Math.min(.95,p));
           if(mine&&fum&&Math.random()<fum){ run.stats.ff++; if(!isSack) run.stats.tk++; else run.stats.sk++; end({how:'fumble', x:holder.x, carrier:holder.i, by:'me', sack:isSack}); ev('fumble'); qbPlace(holder.i,holder.x,holder.z,dt,null,1); }
           else if(Math.random()<p){ const by=mine?'me':'ai'; if(mine){ if(isSack) run.stats.sk++; else run.stats.tk++; }
