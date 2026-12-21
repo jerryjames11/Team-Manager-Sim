@@ -5020,7 +5020,7 @@ function wlStatus(p, t, m){
   if(p.injWeeks > 0) tags.push(['Injured','r']);
   return tags;
 }
-function wlStatLine(p){ const s = p.st || {}; const b = []; if(s.py) b.push(s.py+' pyd'); if(s.ry > 20) b.push(s.ry+' ryd'); if(s.cy > 20) b.push(s.cy+' rec yd'); const td = (s.ptd||0)+(s.rtd||0)+(s.ctd||0); if(td) b.push(td+' TD'); if(s.tk) b.push(s.tk+' tkl'); if(s.sk) b.push(s.sk+' sk'); if(s.int) b.push(s.int+' INT'); if(s.snp) b.push(s.snp+' snaps'); return b.slice(0,3).join(' · ') || (s.gp ? s.gp+' gp' : '-'); }
+function wlStatLine(p){ const s = p.st || {}; const b = []; if(s.py) b.push(s.py+' pyd'); if(s.ry > 20) b.push(s.ry+' ryd'); if(s.cy > 20) b.push(s.cy+' rec yd'); const td = (s.ptd||0)+(s.rtd||0)+(s.ctd||0); if(td) b.push(td+' TD'); if(s.tk) b.push(s.tk+' tkl'); if(s.tfl) b.push(s.tfl+' TFL'); if(s.sk) b.push(s.sk+' sk'); if(s.int) b.push(s.int+' INT'); if(s.snp) b.push(s.snp+' snaps'); return b.slice(0,3).join(' · ') || (s.gp ? s.gp+' gp' : '-'); }
 function wlGoSign(id){ closeModal(); G.activePage = 'gm'; gmTab = 'fa'; render(); try { toggleFAOffer(id); } catch(e){} }
 let wlPos = 'ALL';
 function setWlPos(v){ wlPos = v; render(); }
@@ -5141,7 +5141,7 @@ const AT_XI = { o:[['QB','QB',1],['RB','RB',1],['WR','WR',3],['TE','TE',1],['OL'
 function atByPos(pos){ return Object.values(G.allTime||{}).filter(e => e.pos === pos).sort((a,b) => atScore(b) - atScore(a)); }
 function atPin(slot, id){ G.atPins = G.atPins || {}; if(id === '') delete G.atPins[slot]; else G.atPins[slot] = +id; save(); render(); }
 function atActive(id){ const f = findPlayer(id); return f && f.p ? (f.t ? f.t.abbr : 'FA') : 'Retired'; }
-function atLine(e){ const s = e.st||{}, b = []; if(s.py) b.push(s.py.toLocaleString()+' pass yds, '+(s.ptd||0)+' TD'); if(s.ry > 150) b.push(s.ry.toLocaleString()+' rush yds'); if(s.cy > 150) b.push(s.cy.toLocaleString()+' rec yds'); if((s.rtd||0)+(s.ctd||0) && !s.py) b.push(((s.rtd||0)+(s.ctd||0))+' TD'); if(s.tk) b.push(s.tk+' tkl'); if(s.sk) b.push(s.sk+' sk'); if(s.int) b.push(s.int+' INT'); if(s.fgm) b.push(s.fgm+' FG'); if(s.pu) b.push(s.pu+' punts'); return b.slice(0,3).join(' · ') || (s.snp ? s.snp.toLocaleString()+' snaps' : s.gp ? s.gp+' games' : 'starter'); }
+function atLine(e){ const s = e.st||{}, b = []; if(s.py) b.push(s.py.toLocaleString()+' pass yds, '+(s.ptd||0)+' TD'); if(s.ry > 150) b.push(s.ry.toLocaleString()+' rush yds'); if(s.cy > 150) b.push(s.cy.toLocaleString()+' rec yds'); if((s.rtd||0)+(s.ctd||0) && !s.py) b.push(((s.rtd||0)+(s.ctd||0))+' TD'); if(s.tk) b.push(s.tk+' tkl'); if(s.tfl) b.push(s.tfl+' TFL'); if(s.sk) b.push(s.sk+' sk'); if(s.int) b.push(s.int+' INT'); if(s.fgm) b.push(s.fgm+' FG'); if(s.pu) b.push(s.pu+' punts'); return b.slice(0,3).join(' · ') || (s.snp ? s.snp.toLocaleString()+' snaps' : s.gp ? s.gp+' games' : 'starter'); }
 function ccAllTimeHTML(){
   const AT = G.allTime || {}; if(!Object.keys(AT).length) return ccBox('My all-time team', '', '<p class="sub">Builds at the end of each season you coach.</p>');
   const pins = G.atPins || {};
@@ -7463,7 +7463,7 @@ function userGame(){
 /* ---------- player stats, stat-driven development, market value ---------- */
 const ST_STAT_KEYS = ['kr','kry','krtd','pr','pry','prtd','pu','puy','pin'];
 const ALL_STAT_KEYS = ['py','ptd','ry','rtd','cy','ctd','tk','sk','int','ff','fgm','pen','peny','cmp','att','pint','car','rec','tgt','fga','xpm','xpa','drp','dtd'].concat(ST_STAT_KEYS);
-function blankStats(){ return {snp:0,dtd:0,drp:0,cmp:0,att:0,pint:0,car:0,rec:0,tgt:0,fga:0,xpm:0,xpa:0,gp:0,py:0,ptd:0,ry:0,rtd:0,cy:0,ctd:0,tk:0,sk:0,int:0,ff:0,fgm:0,pen:0,peny:0,kr:0,kry:0,krtd:0,pr:0,pry:0,prtd:0,pu:0,puy:0,pin:0}; }
+function blankStats(){ return {snp:0,dtd:0,drp:0,cmp:0,att:0,pint:0,car:0,rec:0,tgt:0,fga:0,xpm:0,xpa:0,gp:0,py:0,ptd:0,ry:0,rtd:0,cy:0,ctd:0,tk:0,tfl:0,sk:0,int:0,ff:0,fgm:0,pen:0,peny:0,kr:0,kry:0,krtd:0,pr:0,pry:0,prtd:0,pu:0,puy:0,pin:0}; }
 function stOf(p){ if(!p.st) p.st = blankStats(); return p.st; }
 function statScore(p){
   const s = p.st; if(!s) return 0;
@@ -7662,7 +7662,9 @@ function recordGameStats(ai, bi, as, bs, liveBox){
     });
     const rushersD = dls.concat(lbs.filter(p=>p.spot==='OLB'));
     let sacks = clamp(Math.round(R(0,4.4) * (1 + (defPass(t)-offPass(o))/80)), 0, 7);
-    while(sacks-- > 0 && rushersD.length){ const p = pick(rushersD), s = stOf(p); s.sk++; const hot = Math.random()<.35; trackMe(p, {sk:1}); if(bumpDev(p, hot)) risers.push(p); }
+    while(sacks-- > 0 && rushersD.length){ const p = pick(rushersD), s = stOf(p); s.sk++; s.tfl = (s.tfl||0) + 1; const hot = Math.random()<.35; trackMe(p, {sk:1, tfl:1}); if(bumpDev(p, hot)) risers.push(p); }
+    { let n = RI(0, 3); const pool = dls.concat(dls, lbs, lbs, ss);
+      while(n-- > 0 && pool.length){ const p = pick(pool), s = stOf(p); s.tfl = (s.tfl||0) + 1; trackMe(p, {tfl:1}); } }
     let ints = Math.random() < .38 ? RI(1, 2) : 0;
     const balls = cbs.concat(ss);
     intsBy[oi] = ints;
@@ -9638,14 +9640,14 @@ function attributePlay(res, offIdx, dIdx, isTD){
     const carrier = res.carrier || (res.qbKeep && qb) || pmTouchPick(rbs, pickWeighted(rbs)) || qb;
     if(carrier){ res.carrier = carrier; creditLive(offIdx, carrier, { ry: res.yards, rtd: isTD?1:0, car:1, rlg:res.yards }); }
     const tackler = res.noTackle ? null : (res.tackler || pickWeighted(defenders));
-    if(tackler && (res.tackler || res.yards <= 8)){ creditLive(dIdx, tackler, { tk: 1 }); res.tackP = tackler; }
+    if(tackler && (res.tackler || res.yards <= 8)){ creditLive(dIdx, tackler, res.yards < 0 ? { tk: 1, tfl: 1 } : { tk: 1 }); res.tackP = tackler; }
   } else if(res.type === 'pass'){
     if(qb){ res.qbP = qb; creditLive(offIdx, qb, { py: res.yards, ptd: isTD?1:0, cmp:1, att:1 }); }
     const target = res.target || pmTouchPick(recvs, pickWeighted(recvs));
     if(target){ res.target = target; creditLive(offIdx, target, { cy: res.yards, ctd: isTD?1:0, rec:1, tgt:1, clg:res.yards }); }
     if(!isTD && !res.noTackle){
       const tackler = res.tackler || pickWeighted(defenders);
-      if(tackler){ creditLive(dIdx, tackler, { tk: 1 }); res.tackP = tackler; }
+      if(tackler){ creditLive(dIdx, tackler, res.yards < 0 ? { tk: 1, tfl: 1 } : { tk: 1 }); res.tackP = tackler; }
     }
   } else if(res.type === 'inc'){
     if(res.nul) return;
@@ -9661,7 +9663,7 @@ function attributePlay(res, offIdx, dIdx, isTD){
   } else if(res.type === 'sack'){
     if(qb) res.qbP = qb;
     const sacker = (res.sackBy && def.roster.includes(res.sackBy) ? res.sackBy : null) || pickWeighted(dls.concat(lbs));
-    if(sacker){ res.sackBy = sacker; creditLive(dIdx, sacker, { sk: 1 }); }
+    if(sacker){ res.sackBy = sacker; creditLive(dIdx, sacker, { sk: 1, tfl: 1 }); }
   } else if(res.type === 'fumble'){
     const forcer = res.forcer || pickWeighted(defenders);
     if(forcer) creditLive(dIdx, forcer, { ff: 1 });
@@ -10734,7 +10736,7 @@ function awardLine(p){
   if(p.pos==='QB') return (s.py||0)+' pass yds, '+(s.ptd||0)+' TD';
   if(p.pos==='RB') return (s.ry||0)+' rush yds, '+((s.rtd||0)+(s.ctd||0))+' TD';
   if(p.pos==='WR'||p.pos==='TE') return (s.cy||0)+' rec yds, '+(s.ctd||0)+' TD';
-  if(DEF_POS[p.pos]) return (s.tk||0)+' tkl, '+(s.sk||0)+' sk, '+(s.int||0)+' INT';
+  if(DEF_POS[p.pos]) return (s.tk||0)+' tkl, '+(s.tfl||0)+' TFL, '+(s.sk||0)+' sk, '+(s.int||0)+' INT';
   if(p.pos==='K') return (s.fgm||0)+' FGM';
   if(p.pos==='P') return (s.pu?Math.round((s.puy||0)/s.pu*10)/10:0)+' avg, '+(s.pin||0)+' in 20';
   return p.rating+' OVR';
@@ -12712,6 +12714,7 @@ function statsHTML(){
   s += board('Rushing', by(s=>s.ry), s=>s.ry+' yds · '+s.rtd+' TD');
   s += board('Receiving', by(s=>s.cy), s=>s.cy+' yds · '+s.ctd+' TD');
   s += board('Tackles', by(s=>s.tk), s=>s.tk+' tkl');
+  s += board('Tackles for loss', by(s=>s.tfl||0), s=>(s.tfl||0)+' TFL');
   s += board('Sacks', by(s=>s.sk), s=>s.sk+' sacks');
   s += board('Interceptions', by(s=>s.int), s=>s.int+' INT');
   s += board('Kicking', by(s=>s.fgm), s=>s.fgm+' FGM');
@@ -12809,7 +12812,9 @@ function gameLineText(l, posIn){
   if(l.ry || l.rtd) bits.push((l.ry||0)+' rush yds'+(l.rtd?' · '+l.rtd+' '+tdLab(pos,'r'):''));
   if(l.cy || l.ctd) bits.push((l.cy||0)+' rec yds'+(l.ctd?' · '+l.ctd+' '+tdLab(pos,'c'):''));
   if(l.tk) bits.push(l.tk+' tkl');
+  if(l.tfl) bits.push(l.tfl+' TFL');
   if(l.sk) bits.push(l.sk+' sk');
+  if(l.ff) bits.push(l.ff+' FF');
   if(l.int) bits.push(l.int+' INT');
   if(l.fgm) bits.push(l.fgm+' FGM');
   if(l.pu) bits.push(l.pu+' punts, '+Math.round((l.puy||0)/l.pu*10)/10+' avg');
@@ -12955,8 +12960,8 @@ function boxScoreHTML(r){
       row:l => [l.car!=null?l.car:'-', l.ry||0, l.car ? avg(l.ry||0,l.car) : '-', l.rtd||0, l.rlg!=null&&l.car ? l.rlg : '-'] },
     { h:'Receiving', f:l => l.rec || l.cy || l.tgt, sort:l => (l.cy||0)+(l.rec||0)*.1+(l.tgt||0)*.01, cols:['REC','YDS','AVG','TD','LONG','TGTS'],
       row:l => [l.rec!=null?(l.rec||0):'-', l.cy||0, l.rec ? avg(l.cy||0,l.rec) : '0.0', l.ctd||0, l.rec ? lg(l.clg) : '-', l.tgt!=null?(l.tgt||0):'-'] },
-    { h:'Defense', f:l => l.tk || l.sk || l.int || l.ff, sort:l => (l.tk||0) + (l.sk||0)*2 + (l.int||0)*3 + (l.ff||0)*2, cols:['TCK','SACK','INT','FF'],
-      row:l => [l.tk||0, f1(l.sk||0), l.int||0, l.ff||0] },
+    { h:'Defense', f:l => l.tk || l.sk || l.int || l.ff, sort:l => (l.tk||0) + (l.sk||0)*2 + (l.int||0)*3 + (l.ff||0)*2, cols:['TCK','TFL','SACK','INT','FF'],
+      row:l => [l.tk||0, l.tfl||0, f1(l.sk||0), l.int||0, l.ff||0] },
     { h:'Kick Returns', f:l => l.kr, sort:l => l.kry||0, cols:['NO','YDS','AVG','TD','LONG'],
       row:l => [l.kr, l.kry||0, avg(l.kry||0,l.kr), l.krtd||0, lg(l.krlg)] },
     { h:'Punt Returns', f:l => l.pr, sort:l => l.pry||0, cols:['NO','YDS','AVG','TD','LONG'],
@@ -13002,6 +13007,7 @@ function statLine(s, pos){
   if(s.ry) bits.push(s.ry+' rush yds, '+s.rtd+' TD');
   if(s.cy) bits.push(s.cy+' rec yds, '+s.ctd+' TD');
   if(s.tk) bits.push(s.tk+' tackles');
+  if(s.tfl) bits.push(s.tfl+' TFL');
   if(s.sk) bits.push(s.sk+' sacks');
   if(s.int) bits.push(s.int+' INT');
   if(s.fgm) bits.push(s.fgm+' FGM');
@@ -13182,7 +13188,7 @@ function trainMenuHTML(pid){
 }
 /* ---- per-game lines ---- */
 const KS = {QB:[['py','pass yds'],['ptd','TD'],['pint','INT'],['ry','rush yds'],['rtd','rush TD']], RB:[['ry','rush yds'],['rtd','TD'],['rec','rec'],['cy','rec yds'],['ctd','rec TD']], WR:[['rec','rec'],['cy','yds'],['ctd','TD'],['drp','drops']], TE:[['rec','rec'],['cy','yds'],['ctd','TD'],['drp','drops']],
-  OL:[['gp','games'],['pen','penalties'],['peny','pen yds']], DL:[['tk','tackles'],['sk','sacks'],['ff','FF'],['int','INT']], LB:[['tk','tackles'],['sk','sacks'],['int','INT'],['ff','FF']], CB:[['tk','tackles'],['int','INT'],['ff','FF'],['dtd','def TD']], S:[['tk','tackles'],['int','INT'],['ff','FF'],['dtd','def TD']],
+  OL:[['gp','games'],['pen','penalties'],['peny','pen yds']], DL:[['tk','tackles'],['tfl','TFL'],['sk','sacks'],['ff','FF'],['int','INT']], LB:[['tk','tackles'],['tfl','TFL'],['sk','sacks'],['int','INT'],['ff','FF']], CB:[['tk','tackles'],['tfl','TFL'],['int','INT'],['ff','FF'],['dtd','def TD']], S:[['tk','tackles'],['tfl','TFL'],['int','INT'],['ff','FF'],['dtd','def TD']],
   K:[['fgm','FG'],['fga','FGA'],['xpm','XP'],['xpa','XPA']], P:[['pu','punts'],['puy','yds'],['pin','in 20']], LS:[['gp','games']]};
 function ksOf(p){ const base = KS[p.pos] || KS.WR; if(!['QB','RB','WR','TE'].includes(p.pos)) return base;
   const has = k => (p.st && p.st[k]) || (p.cst && p.cst[k]) || (p.seasonLog||[]).some(l => l.st && l.st[k]);
@@ -13190,7 +13196,7 @@ function ksOf(p){ const base = KS[p.pos] || KS.WR; if(!['QB','RB','WR','TE'].inc
   return extra.length ? base.concat(extra) : base; }
 function glLine(l, pos){
   if(!l) return '-';
-  const lab = {py:'pass yds',ptd:tdLab(pos,'p'),pint:'INT',ry:'rush yds',rtd:tdLab(pos,'r'),rec:'rec',cy:'yds',ctd:tdLab(pos,'c'),drp:'drop',tk:'tk',sk:'sk',ff:'FF',int:'INT',dtd:'def TD',fgm:'FG',xpm:'XP',pu:'punts',pin:'in 20',kry:'KR yds',pry:'PR yds'};
+  const lab = {py:'pass yds',ptd:tdLab(pos,'p'),pint:'INT',ry:'rush yds',rtd:tdLab(pos,'r'),rec:'rec',cy:'yds',ctd:tdLab(pos,'c'),drp:'drop',tk:'tk',tfl:'TFL',sk:'sk',ff:'FF',int:'INT',dtd:'def TD',fgm:'FG',xpm:'XP',pu:'punts',pin:'in 20',kry:'KR yds',pry:'PR yds'};
   const keys = (KS[pos]||KS.WR).map(k=>k[0]).concat(['ptd','rtd','ctd'].filter(k => !(KS[pos]||KS.WR).some(x => x[0] === k))).concat(['kry','pry']), bits = [];
   keys.forEach(k => { if(l[k] && lab[k] && k !== 'gp') bits.push((k==='py'&&l.cmp!=null?l.cmp+'/'+(l.att||0)+' · ':'')+l[k]+' '+lab[k]); });
   return bits.length ? bits.slice(0,5).join(' · ') : 'played';
@@ -24102,7 +24108,7 @@ function pmTeamEnd(e, stats){
     head = e.td ? 'TOUCHDOWN' : e.how === 'fumble' ? 'FUMBLE' : (mine ? 'YOUR TACKLE · ' : (res.type === 'pass' ? 'CATCH · ' : 'RUN · ')) + y + ' YARD' + (Math.abs(y) !== 1 ? 'S' : '');
     if(e.oob) sub = 'out of bounds';
   }
-  const g = lr.side === 'def' ? [[stats.tk,'tackles'],[stats.sk,'sacks'],[stats.int,'picks'],[stats.pbu,'breakups']]
+  const g = lr.side === 'def' ? [[stats.tk,'tackles'],[stats.tfl||0,'TFL'],[stats.sk,'sacks'],[stats.ff||0,'forced fumbles']].concat(stats.int || stats.pbu ? [[stats.int,'picks'],[stats.pbu,'breakups']] : [])
     : pass ? [[stats.won,'reps won'],[stats.lost,'reps lost'],[stats.press ? 'yes' : 'no','beaten']] : [[stats.pancake,'pancakes'],[e.how === 'tackle' && !e.td ? Math.max(0, res.yards || 0) : '-','run yards'],[stats.won,'reps won']];
   const card = document.createElement('div'); card.className = 'lr-res'; card.id = 'lrRes';
   card.innerHTML = '<div class="lr-res-in"><b class="disp">'+head+'</b>'+(sub ? '<span class="sub">'+sub+'</span>' : '') +
@@ -26229,7 +26235,7 @@ function liveTeamStart(wrap, o){
   qApplySpeeds(fig, o.speeds, ME);
   const run={kind:'team', wrap, o, fig, t:0, last:performance.now(), phase:'pre', joy:{x:0,y:0}, sprint:false, stam:100, cd:{mv:0}, act:null, ended:null, raf:0, ball:null, carrier:null, look:null, lookT:0,
     snapT:o.cadence?(1.9+Math.random()*1.3):0, shedR:null, locked:false, odds:null, gob:0, gotOff:!o.cadence, myPhase:'', icons:[], meshes:[],
-    stats:{tk:0,sk:0,int:0,pbu:0,ff:0,won:0,lost:0,pancake:0,press:0,jam:0,getoff:null}, ol:null};
+    stats:{tk:0,tfl:0,sk:0,int:0,pbu:0,ff:0,won:0,lost:0,pancake:0,press:0,jam:0,getoff:null}, ol:null};
   qRun=run; qbLiveStop();
   const mkRing=(c,a,b)=>{ const m=new THREE.Mesh(new THREE.RingGeometry(a||.75,b||.98,36),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.95,depthWrite:false,toneMapped:false})); m.rotation.x=-Math.PI/2; Q3.scene.add(m); run.meshes.push(m); return m; };
   const ringMe=new THREE.Group(); Q3.scene.add(ringMe); run.meshes.push(ringMe);
@@ -26380,12 +26386,12 @@ function liveTeamStart(wrap, o){
         const near=fig.filter(d=>d.role==='def'&&d.stun<=0&&(d===M&&side==='def'?(d.eng<0?(mDist<.95||(mDist<1.5&&mToward)):mDist<1):(d.eng<0&&Math.hypot(d.x-holder.x,d.z-holder.z)<.95)));
         if(near.length){ const mine=side==='def'&&near.includes(M), grab=mine&&M.eng>=0, a=run.act&&tt-run.act.t<.5?run.act.k:null, isSack=holder===Q&&!C;
           let p, fum=0;
-          if(mine){ if(isSack){ p=a==='sack'?.9:a==='strip'?.55:.68; if(a==='strip') fum=.38; } else { p=a==='tackle'?.8+(R.my.tk-holder.rt)/80:a==='hit'?.64+(R.my.tk-holder.rt)/90:a==='strip'?.42:.5+(R.my.tk-holder.rt)/100; if(a==='hit') fum=.2; if(a==='strip') fum=.3; } run.act=null; }
+          if(mine){ const stripF=Math.max(.18,Math.min(.45,.3+((isSack?R.my.rush:R.my.tk)-70)/200)); if(isSack){ p=a==='sack'?.9:a==='strip'?.55:a==='tackle'?.82:.68; if(a==='strip') fum=stripF; else if(a==='sack'||a==='tackle') fum=.08; } else { p=a==='tackle'?.8+(R.my.tk-holder.rt)/80:a==='hit'?.64+(R.my.tk-holder.rt)/90:a==='strip'?.42:.5+(R.my.tk-holder.rt)/100; if(a==='hit') fum=.2; if(a==='strip') fum=stripF; if(a==='tackle') fum=.05; } run.act=null; }
           else { const d=near[0]; p=isSack?.72:.66+(d.rt-holder.rt)/70+(near.length-1)*.2; }
           if(grab){ p*=.55; fum=0; }
           p=Math.max(.12,Math.min(.95,p));
-          if(mine&&fum&&Math.random()<fum){ run.stats.ff++; if(!isSack) run.stats.tk++; else run.stats.sk++; end({how:'fumble', x:holder.x, carrier:holder.i, by:'me', sack:isSack}); ev('fumble'); qbPlace(holder.i,holder.x,holder.z,dt,null,1); }
-          else if(Math.random()<p){ const by=mine?'me':'ai'; if(mine){ if(isSack) run.stats.sk++; else run.stats.tk++; }
+          if(mine&&fum&&Math.random()<fum){ run.stats.ff++; if(!isSack) run.stats.tk++; else run.stats.sk++; if(isSack||holder.x<los) run.stats.tfl++; end({how:'fumble', x:holder.x, carrier:holder.i, by:'me', sack:isSack}); ev('fumble'); qbPlace(holder.i,holder.x,holder.z,dt,null,1); }
+          else if(Math.random()<p){ const by=mine?'me':'ai'; if(mine){ if(isSack) run.stats.sk++; else run.stats.tk++; if(isSack||holder.x<los) run.stats.tfl++; }
             end({how:isSack?'sack':'tackle', x:holder.x, carrier:holder.i, by, air:run.air}); ev(isSack?(mine?'sack':'sacked'):(mine?'tackle':'')); qbPlace(holder.i,holder.x,holder.z,dt,null,1); }
           else { near.forEach(x=>{ x.stun=.6; x.fallen=Math.random()<.4; }); ev(mine?'missed':'broke'); } }
         if(!run.ended&&Math.abs(holder.z)>26.4) end({how:'tackle', x:holder.x, carrier:holder.i, oob:true, air:run.air});
