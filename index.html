@@ -1634,7 +1634,7 @@ tr.pr-scouted{background:rgba(76,175,110,.06)}
 
 .lr-b.rng{border:4px solid #2ACB5A;background:rgba(42,203,90,.85);color:#0b0f1a;box-shadow:0 0 16px rgba(42,203,90,.9)}
 
-.oc-wrap{display:flex;gap:10px;width:100%;height:640px;min-height:380px}
+.oc-wrap{display:flex;gap:10px;width:100%;height:640px;min-height:170px}
 .oc-view{position:relative;flex:1;min-width:0;border-radius:10px;overflow:hidden;background:#0b1410}
 .oc-labels{position:absolute;inset:0;pointer-events:none;z-index:2}
 .oc-pin{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;pointer-events:auto;cursor:pointer;will-change:transform}
@@ -1659,6 +1659,16 @@ tr.pr-scouted{background:rgba(76,175,110,.06)}
 .oc-bt{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .oc-side .btn.tiny.primary{margin-top:8px}
 .oc-dash .panel{margin-bottom:10px!important}
+#app.oc-fit{padding-bottom:4px}
+@media (max-height:560px), (orientation:portrait) and (pointer:coarse) and (max-width:560px){
+ .oc-wrap{gap:6px}
+ .oc-tag{padding:2px 6px 3px;border-radius:6px}.oc-tag b{font-size:9.5px}.oc-tag small{display:none}.oc-chip{font-size:8px;padding:0 4px;margin-left:4px}
+ .oc-stem{height:6px}.oc-dot{width:5px;height:5px}.oc-al{width:9px;height:9px;top:-4px;right:-4px}
+ .oc-top{left:5px;top:5px;right:5px;gap:3px}.oc-stat{font-size:9.5px;padding:2px 5px;border-radius:6px}.oc-top .btn{padding:3px 8px;font-size:11px}
+ .oc-help{display:none}.oc-views{right:5px;bottom:5px;gap:3px}.oc-views button{padding:2px 6px;font-size:9.5px}
+ .oc-side{width:270px;flex:0 0 270px;padding:8px 10px;font-size:12px}.oc-h{font-size:14px}.oc-s{font-size:10px;margin-bottom:4px}.oc-r{font-size:11px;padding:3px 0}
+ .oc-side .panel{padding:8px!important}.oc-side .btn{font-size:11px}
+}
 </style>
 </head>
 <body>
@@ -5046,8 +5056,10 @@ function campusHTML(){ const me = meT(), sel = G.campusSel || 'hq', need = campu
     '<div class="oc-side" id="cpSide">'+campusCardHTML(sel)+'</div></div>'; }
 function campusSel(k){ G.campusSel = k; document.querySelectorAll('.oc-pin').forEach(e => e.classList.toggle('sel', e.dataset.k === k)); const sd = document.getElementById('cpSide'); if(sd){ sd.innerHTML = campusCardHTML(k); sd.scrollTop = 0; } }
 function campusNight(on){ G.campusNight = !!on; save(); render(); }
-function campusAfterRender(){ const v = document.getElementById('cpView'); if(!v) return; const w = document.getElementById('cpWrap');
-  const top = w.getBoundingClientRect().top + (window.scrollY||0); w.style.height = Math.max(380, window.innerHeight - top - 8)+'px';
+function campusAfterRender(){ const v = document.getElementById('cpView'), ap = document.getElementById('app'); if(ap) ap.classList.toggle('oc-fit', !!v); if(!v) return; const w = document.getElementById('cpWrap');
+  let H, top; if(uiRotated() && ap){ H = ap.clientHeight; top = 0; let e = w; while(e && e !== ap){ top += e.offsetTop; e = e.offsetParent; } top -= ap.scrollTop; }
+  else { H = window.innerHeight; top = w.getBoundingClientRect().top + (window.scrollY||0); }
+  w.style.height = Math.max(170, H - top - (H < 560 ? 4 : 8))+'px';
   const pins = [...document.querySelectorAll('#cpLabels .oc-pin')];
   try { S3D.campusMount(v, campusCfg(), () => { const A = S3D.campusAnchors(); pins.forEach(e => { const a = A[e.dataset.k]; const q = a && S3D.campusProject(a[0], a[1], a[2]); if(!q || !q.vis){ e.style.display = 'none'; return; } e.style.display = ''; const hw = (e.offsetWidth||160)/2, x = Math.max(hw + 4, Math.min(v.clientWidth - hw - 4, q.x)); e.style.transform = 'translate('+Math.round(x)+'px,'+Math.round(q.y)+'px) translate(-50%,-100%)'; }); }); }
   catch(e){ console.error('campus 3D', e); G.campusOff = true; return; }
@@ -25307,7 +25319,7 @@ function campusMount(host,cfg,onFrame){
 }
 function campusCam(k){ if(k==='top') orb.goal={tx:0,ty:0,tz:0,r:820,th:orb.th,ph:.06}; else { const g=Object.assign({},CAMPUS_CAM), a=pHost?pHost.clientWidth/Math.max(1,pHost.clientHeight):2; if(a<1.6) g.r*=Math.min(1.25,1.6/a); orb.goal=g; } }
 function campusProject(x,y,z){ if(!pCam||!pHost) return null; const v=new THREE.Vector3(x,y,z).project(pCam); return {x:(v.x+1)/2*pHost.clientWidth, y:(1-v.y)/2*pHost.clientHeight, vis:v.z<1&&v.z>-1}; }
-function campusPick(cx,cy){ if(!P3||!P3.hits||!pCam||!canvas) return null; const r=canvas.getBoundingClientRect(); const m=new THREE.Vector2((cx-r.left)/r.width*2-1,-((cy-r.top)/r.height)*2+1); const rc=new THREE.Raycaster(); rc.setFromCamera(m,pCam); const h=rc.intersectObjects(P3.hits,false)[0]; return h?h.object.userData.k:null; }
+function campusPick(cx,cy){ if(!P3||!P3.hits||!pCam||!canvas) return null; const r=canvas.getBoundingClientRect(), rot=!!(window.matchMedia&&matchMedia('(orientation:portrait) and (pointer:coarse)').matches); const u=rot?(cy-r.top)/r.height:(cx-r.left)/r.width, w=rot?(r.right-cx)/r.width:(cy-r.top)/r.height; const m=new THREE.Vector2(u*2-1,-w*2+1); const rc=new THREE.Raycaster(); rc.setFromCamera(m,pCam); const h=rc.intersectObjects(P3.hits,false)[0]; return h?h.object.userData.k:null; }
 function campusAnchors(){ return P3&&P3.anchors||{}; }
 /* ---------- build a scene ---------- */
 function buildScene(cfg){
