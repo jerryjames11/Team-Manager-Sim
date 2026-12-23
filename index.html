@@ -1659,6 +1659,36 @@ tr.pr-scouted{background:rgba(76,175,110,.06)}
 .oc-bt{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .oc-side .btn.tiny.primary{margin-top:8px}
 .oc-dash .panel{margin-bottom:10px!important}
+
+.oc-wrap{position:relative}
+.oc-side{width:auto;flex:0 0 44%;padding:9px 11px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.rd-hd{display:flex;align-items:center;gap:6px}.rd-hd b{font:700 16px Oswald,Arial,sans-serif;letter-spacing:.05em;text-transform:uppercase}.rd-hd .wk{margin-left:auto;font:600 11px Inter,sans-serif;color:#9aa6b4}
+.rd-g{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.rd-g div{background:rgba(255,255,255,.05);border-radius:6px;padding:4px 7px}
+.rd-g b{display:flex;justify-content:space-between;color:#fff;font:700 12px Inter,sans-serif}.rd-g i{display:block;height:3px;border-radius:2px;background:rgba(255,255,255,.12);margin-top:3px;overflow:hidden}.rd-g i:after{content:'';display:block;height:100%;width:var(--v);background:var(--c)}
+.rd-sec{font:700 10px Inter,sans-serif;letter-spacing:.08em;color:#9aa6b4;text-transform:uppercase;display:flex;align-items:center;gap:5px}
+.rd-sec em{font-style:normal;background:#E25555;color:#fff;border-radius:7px;padding:0 5px;font-size:9px;letter-spacing:0}
+.rd-need{display:flex;flex-direction:column;gap:4px;flex:0 0 auto}
+.rd-n{display:flex;align-items:center;gap:6px;background:rgba(226,85,85,.1);border:1px solid rgba(226,85,85,.45);border-radius:6px;padding:5px 7px;font:500 12px Inter,sans-serif;color:#fff}
+.rd-n.ok{background:rgba(61,190,108,.1);border-color:rgba(61,190,108,.45)}
+.rd-n span{flex:1;min-width:0;line-height:1.25;overflow:hidden}.rd-n span b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rd-n span small{display:block;color:#b9c3d0;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-b{border:0;border-radius:5px;padding:5px 9px;font:700 11px Inter,sans-serif;cursor:pointer;white-space:nowrap}.rd-b.y{background:#FFD447;color:#17150E}.rd-b.g{background:#2a3446;color:#fff;border:1px solid rgba(255,255,255,.18)}
+.rd-new{display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-height:0;overflow:hidden}
+.rd-l{display:flex;gap:6px;align-items:baseline;font:500 12px Inter,sans-serif;color:#e6ebf1;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.rd-l span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-l i{width:7px;height:7px;border-radius:50%;flex:0 0 7px;transform:translateY(-1px)}.rd-l small{margin-left:auto;color:#7f8a98;font-size:10.5px;white-space:nowrap;padding-left:6px}
+.rd-ch{display:flex;justify-content:space-between;align-items:center;gap:6px}.rd-ch .rd-b{font-family:Inter,sans-serif;letter-spacing:0;text-transform:none;padding:3px 8px}.rd-card .oc-bt{margin:6px 0 0}.rd-card .btn.tiny{padding:4px 9px}
+.rd-act{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;flex:0 0 auto}.rd-act .rd-b{padding:6px 2px}
+.oc-pop{position:absolute;inset:0;z-index:20;background:rgba(5,8,14,.55);display:flex;align-items:stretch;justify-content:flex-end}
+.oc-pop-in{width:min(640px,100%);background:#10161f;border:1px solid rgba(255,212,71,.45);border-radius:10px;padding:10px 12px;overflow-y:auto;position:relative}
+.oc-pop-x{position:sticky;top:0;float:right;z-index:2;margin-bottom:6px}
+@media (max-height:560px), (orientation:portrait) and (pointer:coarse) and (max-width:560px){
+ .oc-side{flex:0 0 46%;padding:6px 8px;gap:4px}
+ .rd-hd b{font-size:12.5px}.rd-hd .wk{font-size:9.5px}.rd-g div{padding:2px 6px}.rd-g b{font-size:10px}.rd-g i{margin-top:2px}
+ .rd-sec{font-size:8.5px}.rd-n{font-size:10px;padding:3px 6px;gap:4px}.rd-n span small{font-size:8.5px}.rd-b{font-size:9.5px;padding:4px 7px}
+ .rd-l{font-size:10px;padding:2px 0}.rd-l small{font-size:8.5px}.rd-act .rd-b{padding:4px 2px}
+ .rd-card .oc-h{font-size:12px}.rd-card .oc-s{display:none}.rd-card .oc-r{font-size:10px;padding:2px 0}.rd-card .btn.tiny{font-size:9.5px;padding:3px 7px;margin-top:3px}.rd-card .oc-bt{gap:4px;margin-top:3px}
+ .oc-pop-in{padding:6px 8px;font-size:12px}
+}
 #app.oc-fit{padding-bottom:4px}
 @media (max-height:560px), (orientation:portrait) and (pointer:coarse) and (max-width:560px){
  .oc-wrap{gap:6px}
@@ -1666,7 +1696,7 @@ tr.pr-scouted{background:rgba(76,175,110,.06)}
  .oc-stem{height:6px}.oc-dot{width:5px;height:5px}.oc-al{width:9px;height:9px;top:-4px;right:-4px}
  .oc-top{left:5px;top:5px;right:5px;gap:3px}.oc-stat{font-size:9.5px;padding:2px 5px;border-radius:6px}.oc-top .btn{padding:3px 8px;font-size:11px}
  .oc-help{display:none}.oc-views{right:5px;bottom:5px;gap:3px}.oc-views button{padding:2px 6px;font-size:9.5px}
- .oc-side{width:270px;flex:0 0 270px;padding:8px 10px;font-size:12px}.oc-h{font-size:14px}.oc-s{font-size:10px;margin-bottom:4px}.oc-r{font-size:11px;padding:3px 0}
+ .oc-side{font-size:12px}.oc-h{font-size:14px}.oc-s{font-size:10px;margin-bottom:4px}.oc-r{font-size:11px;padding:3px 0}
  .oc-side .panel{padding:8px!important}.oc-side .btn{font-size:11px}
 }
 </style>
@@ -5023,7 +5053,7 @@ function campusChip(k){ const fac = G.facilities || {}, me = meT();
   if(k === 'fin') return money(G.cash||0);
   if(k === 'stadium') return 'Tier '+((G.stadiumLevel||0)+1);
   if(k === 'prac') return 'Lv '+((fac.practice||0)+1);
-  if(k === 'scout') return 'Lv '+((fac.scouting||0)+1);
+  if(k === 'scout') return 'Cap '+money(capRoom(me));
   if(k === 'med'){ const n = campusInjured().length; return n ? n+' injured' : 'All healthy'; }
   if(k === 'hall'){ const n = teamTitles(G.userTeam).champs.length; return n+' title'+(n === 1 ? '' : 's'); }
   if(k === 'plaza') return 'Fans '+G.fanApproval;
@@ -5035,28 +5065,65 @@ function campusFacBox(key, label){ const lv = facilityLevel(key), T = FACILITY_T
 function campusCardHTML(k){ const me = meT(), go = (pg, tab) => (tab ? "frontTab='"+tab+"';" : '')+"openPage('"+pg+"')";
   const r = (a, v) => '<div class="oc-r"><span>'+a+'</span><b>'+v+'</b></div>', bt = (t, js, p) => '<button class="btn tiny'+(p ? ' primary' : '')+'" onclick="'+js+'">'+t+'</button>';
   const B = CAMPUS_B.find(x => x[0] === k) || CAMPUS_B[0]; let h = '<div class="oc-h">'+B[1]+'</div><div class="oc-s">'+B[2]+'</div>';
-  if(k === 'hq') return h + '<div class="oc-dash">'+ownerDashboardHTML()+'</div>';
-  if(k === 'fin') h += r('Cash', money(G.cash||0)) + r('Market', 'Size '+(me.market||3)) + r('Approval threshold', money(G.approvalThreshold||0)) + '<div class="oc-bt">'+bt('Finances', go('front','finances'), 1)+bt('Front office', go('front','summary'))+'</div><div class="oc-dash">'+budgetsHTML()+'</div>';
+  if(k === 'fin') h += r('Cash', money(G.cash||0)) + r('Market', 'Size '+(me.market||3)) + r('Approval threshold', money(G.approvalThreshold||0)) + '<div class="oc-bt">'+bt('Finances', go('front','finances'), 1)+bt('Budgets', "campusPop('budgets')")+bt('Front office', go('front','summary'))+'</div>';
   else if(k === 'stadium') h += r('Name', esc(stadiumName(G.userTeam))) + r('Tier', (G.stadiumLevel||0)+1) + '<div class="oc-bt">'+bt('Stadium Builder', go('front','stadium'), 1)+(ownerCanWatch() ? bt('Watch game', 'ownerWatchGame()') : '')+'</div>';
   else if(k === 'prac') h += campusFacBox('practice', 'Facility') + r('Effect', 'Player growth x'+practiceMult()) + '<div class="oc-bt">'+bt('Roster', "navTo('roster')")+bt('Depth chart', "navTo('depth')")+'</div>';
-  else if(k === 'scout') h += campusFacBox('scouting', 'Department') + '<div class="oc-bt">'+bt('Prospects', "navTo('prospects')", 1)+bt('Scouting', "navTo('gm')")+'</div>';
+  else if(k === 'scout') h += r('Cap space', money(capRoom(me))) + campusFacBox('scouting', 'Department') + '<div class="oc-bt">'+bt('Prospects', "navTo('prospects')", 1)+bt('Scouting', "navTo('gm')")+'</div>';
   else if(k === 'med'){ const inj = campusInjured().sort((a,b) => b.rating - a.rating);
-    h += (inj.length ? inj.slice(0, 8).map(p => r(esc(p.name)+' <span class="sub">'+p.pos+'</span>', 'Out '+p.injWeeks+' wk')).join('') : '<p class="sub" style="margin:6px 0">No injuries. Everyone is cleared.</p>') + '<div class="oc-bt">'+bt('Staff', "navTo('staff')", 1)+bt('Roster', "navTo('roster')")+'</div>'; }
-  else if(k === 'hall') h += '<div class="oc-bt">'+bt('League', "navTo('league')", 1)+'</div><div class="oc-dash">'+franchiseLegacyHTML()+'</div>';
+    h += (inj.length ? inj.slice(0, 3).map(p => r(esc(p.name)+' <span class="sub">'+p.pos+'</span>', 'Out '+p.injWeeks+' wk')).join('') : '<p class="sub" style="margin:6px 0">No injuries. Everyone is cleared.</p>') + '<div class="oc-bt">'+bt('Staff', "navTo('staff')", 1)+bt('Roster', "navTo('roster')")+'</div>'; }
+  else if(k === 'hall') h += r('Titles', teamTitles(G.userTeam).champs.length) + '<div class="oc-bt">'+bt('History', "campusPop('hall')", 1)+bt('League', "navTo('league')")+'</div>';
   else if(k === 'plaza') h += r('Fan approval', G.fanApproval+'/100') + campusFacBox('concourse', 'Concourse') + '<div class="oc-bt">'+bt('Stadium Builder', go('front','stadium'))+'</div>';
   return h; }
+
+let campusPopK = null;
+function campusNeedList(){ const L = [], me = meT();
+  try { if(hireBoardsHTML()) L.push({t:'Hire a '+(!G.gm ? 'GM' : 'Head Coach'), s:'Candidates are waiting on an offer.', b:[['Open', "campusPop('hire')", 'y']]}); } catch(e){}
+  if(G.pendingApproval){ const a = G.pendingApproval; L.push({t:a.summary, s:(a.reasoning||'').slice(0, 90), b:[['Approve', 'resolveApproval(true)', 'y'], ['Reject', 'resolveApproval(false)', 'g']]}); }
+  if(G.phase === 'offseason' && G.ownerReviewShown) L.push({t:'Season review', s:'Finished '+me.w+'-'+me.l+'. Mandate '+(mandateMet() ? 'met.' : 'not met.'), b:[['Review', "campusPop('full')", 'g'], ['Next season', 'ownerAdvance()', 'y']]});
+  if(G.succession) L.push({t:'A new era begins', s:'Ownership passed on.', b:[['Open', "campusPop('full')", 'y']]});
+  if(G.recentRetirees && G.recentRetirees.length) L.push({t:'Ring of Honor nominations', s:G.recentRetirees.length+' retired legend'+(G.recentRetirees.length > 1 ? 's' : '')+' to consider.', b:[['Open', "campusPop('full')", 'y']]});
+  return L; }
+function campusNewsList(){ const L = [], me = meT();
+  for(let i = (G.results||[]).length - 1; i >= 0 && L.length < 2; i--){ const r = G.results[i].find(x => x.a === G.userTeam || x.b === G.userTeam); if(!r) continue;
+    const home = r.a === G.userTeam, us = home ? r.as : r.bs, th = home ? r.bs : r.as, op = G.teams[home ? r.b : r.a], w = us > th, tie = us === th;
+    L.push({c: w ? '#3DBE6C' : tie ? '#9aa6b4' : '#E25555', t:'<b>'+(w ? 'W' : tie ? 'T' : 'L')+' '+us+'-'+th+'</b> '+(home ? 'vs ' : 'at ')+esc(op.city), w:'Wk '+(i+1)}); }
+  meT().roster.filter(p => (p.injWeeks||0) > 0).sort((a,b) => b.rating - a.rating).slice(0, 2).forEach(p => L.push({c:'#E25555', t:esc(p.pos+' '+p.name)+' out '+p.injWeeks+' wk', w:'Injury'}));
+  (G.ownerLog||[]).slice(0, 4).forEach(e => L.push({c: /fired|reject|veto/i.test(e.t) ? '#E25555' : /approved|signed|hired|upgrade/i.test(e.t) ? '#8fdcff' : '#FFD447', t:esc(e.t), w:(e.m ? e.m+' ' : '')+e.y}));
+  return L; }
+function ownerDeskHTML(sel){ const me = meT(), need = campusNeedList();
+  const g = (a, v, pct, c) => '<div><b>'+a+'<span>'+v+'</span></b><i style="--v:'+clamp(pct,0,100)+'%;--c:'+c+'"></i></div>';
+  const gc = Math.round(G.gmConfidence||60), cap = capRoom(me);
+  let h = '<div class="rd-hd"><b>Owner\'s Desk</b><span class="wk">'+(G.phase === 'hub' ? 'Week '+G.week+' · ' : '')+me.w+'-'+me.l+'</span></div>' +
+    '<div class="rd-g">'+g('Fans', G.fanApproval, G.fanApproval, G.fanApproval >= 50 ? '#3DBE6C' : '#E25555')+g('GM conf', gc, gc, gc >= 50 ? '#3DBE6C' : '#E25555')+g('Cash', money(G.cash||0), Math.min(100, (G.cash||0)*2), '#FFD447')+'</div>' +
+    '<div class="rd-need"><div class="rd-sec">Needs you'+(need.length ? ' <em>'+need.length+'</em>' : '')+'</div>' +
+    (need.length ? need.slice(0, 3).map(n => '<div class="rd-n"><span><b>'+n.t+'</b><small>'+n.s+'</small></span>'+n.b.map(b => '<button class="rd-b '+b[2]+'" onclick="'+b[1]+'">'+b[0]+'</button>').join('')+'</div>').join('')
+      : '<div class="rd-n ok"><span>Nothing needs you. Cap space '+money(cap)+'.</span></div>') + '</div>';
+  if(sel && sel !== 'hq') h += '<div class="rd-new rd-card">'+campusCardHTML(sel).replace(/^<div class="oc-h">([^<]*)<\/div>/, '<div class="oc-h rd-ch">$1<button class="rd-b g" onclick="campusSel(\'hq\')">✕ Back to desk</button></div>')+'</div>';
+  else { const N = campusNewsList(); h += '<div class="rd-new"><div class="rd-sec">What\'s new</div>'+(N.length ? N.map(n => '<div class="rd-l"><i style="background:'+n.c+'"></i><span>'+n.t+'</span><small>'+n.w+'</small></div>').join('') : '<div class="rd-l"><span class="sub">Quiet so far.</span></div>')+'</div>'; }
+  h += '<div class="rd-act"><button class="rd-b g" onclick="frontTab=\'duties\';openPage(\'front\')">Assignments</button><button class="rd-b g" onclick="campusPop(\'budgets\')">Budgets</button><button class="rd-b g" onclick="campusPop(\'mandate\')">Mandate</button><button class="rd-b g" onclick="campusPop(\'full\')">Full office</button></div>';
+  return h; }
+function campusPopHTML(k){
+  let b = '';
+  if(k === 'hire') b = hireBoardsHTML();
+  else if(k === 'budgets') b = budgetsHTML() + '<div class="panel" style="margin-bottom:12px"><div class="hd disp">Approval Threshold</div><p class="sub">Moves worth '+money(G.approvalThreshold)+'+ pause for your sign-off.</p><input type="range" min="3" max="40" step="1" value="'+G.approvalThreshold+'" style="width:100%" onchange="setApprovalThreshold(this.value)"></div>';
+  else if(k === 'mandate') b = '<div class="panel"><div class="hd disp">Mandate</div><p class="sub">What you expect from the GM this season.</p><div style="display:flex;gap:6px;flex-wrap:wrap">' + ['compete','rebuild','stay'].map(m => '<button class="btn'+(G.mandate===m?' primary':'')+'" onclick="setMandate(\''+m+'\')">'+({compete:'Compete Now',rebuild:'Rebuild',stay:'Stay the Course'})[m]+'</button>').join('') + '</div></div>';
+  else if(k === 'hall') b = franchiseLegacyHTML();
+  else b = ownerDashboardHTML();
+  if(!b) { campusPopK = null; return ''; }
+  return '<div class="oc-pop"><div class="oc-pop-in"><button class="rd-b g oc-pop-x" onclick="campusPop(null)">✕ Close</button>'+b+'</div></div>'; }
+function campusPop(k){ campusPopK = k; const w = document.getElementById('cpWrap'); if(!w){ render(); return; } const old = w.querySelector('.oc-pop'); if(old) old.remove(); if(k) w.insertAdjacentHTML('beforeend', campusPopHTML(k)); }
 function campusHTML(){ const me = meT(), sel = G.campusSel || 'hq', need = campusNeeds();
   const st = (a, v) => '<div class="oc-stat"><span>'+a+'</span>'+v+'</div>';
   const labels = CAMPUS_B.map(b => '<div class="oc-pin'+(b[0] === sel ? ' sel' : '')+'" data-k="'+b[0]+'" onclick="campusSel(\''+b[0]+'\')"><div class="oc-tag"><b>'+b[1]+'<span class="oc-chip">'+campusChip(b[0])+'</span></b><small>'+b[2]+'</small>'+(b[0] === 'hq' && need ? '<i class="oc-al"></i>' : '')+'</div><div class="oc-stem"></div><div class="oc-dot"></div></div>').join('');
   return '<div class="oc-wrap" id="cpWrap"><div class="oc-view" id="cpView"><div class="oc-labels" id="cpLabels">'+labels+'</div>' +
-    '<div class="oc-top">'+st('', G.year+(G.phase === 'hub' ? ' · Wk '+G.week : G.phase === 'playoffs' ? ' · Playoffs' : '')).replace('<span></span>','')+(0?st('Season', G.year+' · '+(G.phase === 'hub' ? 'Week '+G.week : (OFFICE_PHASE_INFO[G.phase] ? OFFICE_PHASE_INFO[G.phase][0] : G.phase)))+0:'')+st('Record', me.w+'-'+me.l)+st('Fans', G.fanApproval+'/100')+st('GM conf', Math.round(G.gmConfidence||60)+'/100')+st('Cash', money(G.cash||0)) +
+    '<div class="oc-top">'+st('', G.year+(G.phase === 'hub' ? ' · Wk '+G.week : G.phase === 'playoffs' ? ' · Playoffs' : '')).replace('<span></span>','')+(0?st('Season', G.year+' · '+(G.phase === 'hub' ? 'Week '+G.week : (OFFICE_PHASE_INFO[G.phase] ? OFFICE_PHASE_INFO[G.phase][0] : G.phase)))+0:'')+st('Record', me.w+'-'+me.l)+
     '<div style="flex:1"></div>'+(ownerCanWatch() ? '<button class="btn" onclick="ownerWatchGame()">Watch Game</button>' : '')+'<button class="btn primary" onclick="if(G.pendingApproval){ campusSel(\'hq\'); return; } ownerAdvance()">Advance →</button></div>' +
     '<div class="oc-help">Drag rotate · Shift-drag pan · Scroll zoom · Tap a building</div>' +
     '<div class="oc-views"><button class="'+(!G.campusNight ? 'on' : '')+'" onclick="campusNight(false)">Day</button><button class="'+(G.campusNight ? 'on' : '')+'" onclick="campusNight(true)">Night</button><button onclick="S3D.campusCam(\'top\')">Top down</button><button onclick="S3D.campusCam(\'home\')">Reset</button><button onclick="G.campusOff=true;save();render()">List view</button></div></div>' +
-    '<div class="oc-side" id="cpSide">'+campusCardHTML(sel)+'</div></div>'; }
-function campusSel(k){ G.campusSel = k; document.querySelectorAll('.oc-pin').forEach(e => e.classList.toggle('sel', e.dataset.k === k)); const sd = document.getElementById('cpSide'); if(sd){ sd.innerHTML = campusCardHTML(k); sd.scrollTop = 0; } }
+    '<div class="oc-side" id="cpSide">'+ownerDeskHTML(sel)+'</div>'+(campusPopK ? campusPopHTML(campusPopK) : '')+'</div>'; }
+function campusSel(k){ G.campusSel = k; document.querySelectorAll('.oc-pin').forEach(e => e.classList.toggle('sel', e.dataset.k === k)); const sd = document.getElementById('cpSide'); if(sd){ sd.innerHTML = ownerDeskHTML(k); sd.scrollTop = 0; } }
 function campusNight(on){ G.campusNight = !!on; save(); render(); }
-function campusAfterRender(){ const v = document.getElementById('cpView'), ap = document.getElementById('app'); if(ap) ap.classList.toggle('oc-fit', !!v); if(!v) return; const w = document.getElementById('cpWrap');
+function campusAfterRender(){ const v = document.getElementById('cpView'), ap = document.getElementById('app'); if(ap) ap.classList.toggle('oc-fit', !!v); if(!v){ campusPopK = null; return; } const w = document.getElementById('cpWrap');
   let H, top; if(uiRotated() && ap){ H = ap.clientHeight; top = 0; let e = w; while(e && e !== ap){ top += e.offsetTop; e = e.offsetParent; } top -= ap.scrollTop; }
   else { H = window.innerHeight; top = w.getBoundingClientRect().top + (window.scrollY||0); }
   w.style.height = Math.max(170, H - top - (H < 560 ? 4 : 8))+'px';
